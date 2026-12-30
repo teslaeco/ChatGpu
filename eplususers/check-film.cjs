@@ -71,8 +71,36 @@ async function check() {
     assert.match(await get('macro-info').innerText(),/siatka/)
     await shoot('macro-s')
     assert(await p.locator('dialog').evaluate(d=>d.scrollWidth<=d.clientWidth))
+    await p.goto('about:blank')
+    requests.length=0
+    await p.goto('http://127.0.0.1:'+server.address().port+'/blog/Plususers-LED.html#planeta')
+    assert(await movie.isVisible())
+    assert(await movie.evaluate(t=>t.paused))
+    assert(!requests.some(u=>/weather\.mp4|alphabet\.glb|Plususers-Trailer\.mp4/.test(u)))
+    assert.equal(await get('trailer-download').getAttribute('download'),'Plususers-Planeta.mp4')
+    assert.equal(await get('chapters').locator('button').last().getAttribute('aria-label'),'Ziemia · 1:00')
+    await shoot('feature')
+    await get('trailer-captions').click()
+    await get('chapters').locator('button').nth(4).click()
+    await p.waitForFunction(()=>{
+      const t=document.querySelector('plus-users').shadowRoot.getElementById('trailer')
+      return !t.paused && !t.seeking && t.currentTime>=46 && t.textTracks[0]?.cues?.length>0
+    })
+    assert.deepEqual(await movie.evaluate(t=>[t.muted,t.duration,t.videoWidth,t.videoHeight,t.textTracks[0].mode]),
+      [false,66,1920,1080,'showing'])
+    await movie.evaluate(t=>{t.pause();t.currentTime=52.5})
+    await p.waitForFunction(()=>!document.querySelector('plus-users').shadowRoot.getElementById('trailer').seeking)
+    assert.match(await movie.evaluate(t=>t.textTracks[0].activeCues[0].text),/Dziesięć rzek/)
+    await shoot('rivers')
+    assert(await p.locator('dialog').evaluate(d=>d.scrollWidth<=d.clientWidth))
+    await get('other-film').click()
+    await p.waitForFunction(()=>{
+      const t=document.querySelector('plus-users').shadowRoot.getElementById('trailer')
+      return t.duration===24 && !t.paused && t.currentTime>0
+    })
+    assert.equal(await movie.evaluate(t=>t.textTracks[0].mode),'showing')
     assert.deepEqual(errors,[])
-    console.log('OK direct movie link, mobile subtitles, archive magnifier')
+    console.log('OK direct movie links, chapters, mobile subtitles, film switch, archive magnifier')
   }finally{await browser.close();server.close()}
 }
 check().catch(e=>{console.error(e);process.exitCode=1})

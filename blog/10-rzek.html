@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Dziesięć rzek na pustyniach · Terraforming Planet</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#f1f2df;background:#071e1d;font:17px/1.55 system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:0 4vw}
+header,footer,.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1em}
+header,footer{padding:23px 0;border-bottom:1px solid #405552}
+header strong,b{font:600 13px ui-monospace,monospace;letter-spacing:.12em;color:#bafd84}
+a{color:#b2ecdd;text-underline-offset:4px}
+header a{font-weight:600;text-decoration:none;font-size:15px}
+h1{font:normal clamp(40px,5.55vw,74px)/1 Georgia,serif;letter-spacing:-.04em;margin:.55em 0 .3em}
+p{color:#bfd1ca;margin:.5em 0}
+.lead{max-width:760px;margin-bottom:24px;text-wrap:pretty}
+figure{margin:0}
+#valley{position:relative;aspect-ratio:16/9;overflow:hidden;isolation:isolate;background:#172e2c;touch-action:pan-y;cursor:ew-resize;user-select:none}
+img{position:absolute;width:100%;height:100%;object-fit:cover}
+#water{clip-path:inset(0 0 0 0)}
+#green{clip-path:inset(0 50% 0 0)}
+.numbers{position:absolute;inset:8% 0 auto;display:grid;grid-template-columns:repeat(10,1fr);justify-items:center}
+.numbers span{background:#041d1cca;color:#fffbe0;font:clamp(10px,1.3vw,16px) monospace;border:1px solid #c8efdc77;padding:.35em}
+#marker{position:absolute;left:50%;top:0;bottom:0;border-left:2px solid ivory;pointer-events:none}
+#marker::before{content:'↔';position:absolute;top:50%;left:-1px;transform:translate(-50%,-50%);background:ivory;color:#082724;padding:3px 10px 5px;line-height:1.22;border-radius:22px;font:24px system-ui}
+.controls{margin:16px 0 12px}
+input{min-width:145px;flex:1;accent-color:#bafd84;cursor:ew-resize;min-height:32px}
+button{background:none;color:#e8efdd;font:600 15px system-ui;border:1px solid #63847a;border-radius:25px;padding:10px 19px;cursor:pointer}
+button[aria-pressed=true],button:hover{color:#052222;background:#bafd84;border-color:#bafd84}
+:focus-visible{outline:3px solid #ffbf72;outline-offset:3px}
+figcaption,footer{font-size:14px;color:#adc8bc}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:3vw;margin:2em 0}
+article{border-top:1px solid #45625b;padding-top:15px}
+h2{font-size:22px;line-height:1.2;letter-spacing:-.035em;margin:.5em 0}
+footer{border-top:1px solid #45625b;border-bottom:none}
+@media(max-width:720px){header{gap:7px}section{grid-template-columns:1fr}body{font-size:16px}.controls{gap:6px}button{padding:10px 12px;font-size:14px}input{flex-basis:100%}#marker::before{font-size:16px}#valley{margin-inline:-4vw}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>TERRAFORMING PLANET</strong><a href="https://teslaeco.github.io/ChatGpu/blog/Plususers-LED.html#planeta">▷ Film „Od iskry do rzek” · 1:06</a></header>
+<h1>Dziesięć rzek na pustyniach</h1>
+<p class="lead">Na scenie było dziesięć świateł. Tu każdy promień wyznacza drogę jednej rzeki. Przesuń suwak, by zobaczyć, jak w naszej wizji zmieniają się doliny.</p>
+<figure>
+<div id="valley" role="img" aria-label="Widok z góry na dziesięć pustynnych dolin. Woda wypełnia koryta i zbiorniki, a wzdłuż brzegów pojawia się zieleń.">
+<img src="river-sand.webp" alt="">
+<img id="water" src="river-water.webp" alt="">
+<img id="green" src="river-green.webp" alt="">
+<div id="marker"></div>
+<div class="numbers" aria-hidden="true"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span><span>09</span><span>10</span></div>
+</div>
+<div class="controls">
+<button type="button" value="0">Pustynia</button>
+<button type="button" value="100">Woda</button>
+<button type="button" value="200">Zieleń</button>
+<input id="progress" type="range" min="0" max="200" value="150" aria-label="Porównaj etapy zmian w dolinach">
+</div>
+<figcaption>Sceny z filmu +USERS. Numery oznaczają umowne koryta rzek. Ich przebieg i tempo wzrostu roślin są częścią wizji artystycznej.</figcaption>
+</figure>
+<section aria-label="Od wizji do próby w terenie">
+<article><b>01 / TEREN</b><h2>Gdzie zaczyna się dolina?</h2><p>Najpierw wspólnie z mieszkańcami trzeba wybrać miejsce na małą próbę. Sprawdzić nachylenie terenu, naturalne drogi spływu i siedliska, które wymagają ochrony.</p></article>
+<article><b>02 / RETENCJA</b><h2>Skąd wziąć wodę?</h2><p>Poszerzenia koryt na rysunku pokazują zbiorniki. Zanim powstaną, trzeba porównać dopływ w porze suchej z parowaniem, wsiąkaniem i potrzebami ludzi oraz przyrody w dole rzeki.</p></article>
+<article><b>03 / ROŚLINNOŚĆ</b><h2>Co przetrwa suszę?</h2><p>Na krótkim odcinku brzegu można przetestować miejscowe gatunki odporne na suszę. Po kolejnych porach suchych warto porównać przeżywalność roślin, zużycie wody i zasolenie gleby.</p></article>
+</section>
+<footer><span>ChatGPU &nbsp; / &nbsp; +USERS</span><a href="https://github.com/teslaeco/Terraforming-Planet-Mont-and-rivers-Solutions-/blob/63c9da2ba6561c48a7238a27b5462f8f8b54e7b7/README.md#L61-L85">Pomysł autora na doliny i rzeki ↗</a></footer>
+</main>
+<script>
+const byId = id => document.getElementById(id)
+const slider = byId('progress')
+const stops = document.querySelectorAll('button')
+function update() {
+  const position=slider.valueAsNumber
+  const split=position%100
+  byId('water').style.clipPath='inset(0 '+Math.max(0,100-position)+'% 0 0)'
+  byId('green').style.clipPath='inset(0 '+Math.min(100,200-position)+'% 0 0)'
+  byId('marker').hidden=split===0
+  byId('marker').style.left=split+'%'
+  stops.forEach(b=>b.setAttribute('aria-pressed',String(b.value===slider.value)))
+  const i=Math.floor(position/100)
+  const description=split ? stops[i+1].textContent+' po lewej, '+split+'%. '+stops[i].textContent+' po prawej.' : stops[i].textContent
+  slider.setAttribute('aria-valuetext',description)
+}
+stops.forEach(b=>b.onclick=()=>{slider.value=b.value;update()})
+slider.oninput=update
+const panel=byId('valley')
+let start
+panel.ondragstart=()=>false
+panel.onpointerdown=e=>{
+  if(!e.isPrimary || e.button!==0)return
+  panel.setPointerCapture(e.pointerId)
+  start={x:e.clientX,value:slider.valueAsNumber}
+}
+panel.onpointermove=e=>{
+  if(!e.isPrimary || !panel.hasPointerCapture(e.pointerId))return
+  slider.value=start.value+100*(e.clientX-start.x)/panel.clientWidth
+  update()
+}
+update()
+</script>
+</body>
+</html>

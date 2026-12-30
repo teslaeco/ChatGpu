@@ -2,6 +2,10 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 const root = path=>new URL(path,import.meta.url)
 const media = [
+  ['public/Plususers-Planeta.mp4','video/mp4'],
+  ['public/planet-scenes.webp','image/webp'],
+  ['public/planet-poster.webp','image/webp'],
+  ['public/planeta-pl.vtt','text/vtt'],
   ['public/plususers-detail.svg','image/svg+xml'],
   ['public/trailer-pl.vtt','text/vtt'],
   ['public/plususers-archiwum.png','image/png'],
@@ -36,7 +40,7 @@ function embeddedAsset(name) {
   return mediaTable[name]=URL.createObjectURL(new Blob(chunks,{type}))
 }`
 const page = readFileSync(root('Plususers-LED.html'),'utf8')
-const license=['cinema/TRAILER-CREDITS.md','type3d/LICENSE-DejaVu.txt','public/ocr/NOTICE.txt','public/ocr/LICENSE.txt']
+const license=['cinema/earth.md','cinema/TRAILER-CREDITS.md','type3d/LICENSE-DejaVu.txt','public/ocr/NOTICE.txt','public/ocr/LICENSE.txt']
   .map(name=>readFileSync(root('../eplususers/'+name),'utf8')).join('\n\n')
 writeFileSync(process.argv[2],page.replace("'use strict'",()=>"'use strict'\n"+table+'\n')
   .replace('</main>',()=>'<details><summary>Źródła dźwięków oraz licencje fontu i OCR</summary><pre style="white-space:pre-wrap">'+license.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre></details></main>'))

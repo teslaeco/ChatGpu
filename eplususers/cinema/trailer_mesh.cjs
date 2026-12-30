@@ -136,6 +136,26 @@ class GlyphBuffer{
           buf[offset]=(aa*tex[idx+0]+ab*tex[idx+4]+ba*tex[below+0]+bb*tex[below+4])*(metal+l)+spec+tr*led+hot*102
           buf[offset+1]=(aa*tex[idx+1]+ab*tex[idx+5]+ba*tex[below+1]+bb*tex[below+5])*(metal+l)+spec+tg*led+hot*27
           buf[offset+2]=(aa*tex[idx+2]+ab*tex[idx+6]+ba*tex[below+2]+bb*tex[below+6])*(metal+l)+spec+tb*led+hot*4
+          // Melted couverture over the original relief. The leading meniscus
+          // curves around each praline and catches the strip light.
+          if(o.cocoa>0){
+            const u=U/N,v=V/N,x=col/r
+            const front=o.front===undefined?40:o.front-x+6*Math.sin(row*.057/r+u*9)
+            const amount=o.cocoa*clamp(.5+front*.28)
+            const rim=1/(1+front*front*.017)
+            const edge=Math.min(u,1-u,v,1-v)
+            const band=.52+.48*Math.cos((u*.76+v*.45+ry*.22+t*.085)*8)
+            const strip=band**13
+            const texture=(.48*buf[offset]+.37*buf[offset+1]+.15*buf[offset+2])/255
+            const foil=clamp(2.9*texture-1.28)
+            const body=(.37+.64*light+.3*edge-.25*bevel)*(.83+.32*band+.14*texture)
+            const gloss=glint*90+strip*(14+26*edge)+bevel*light*55+rim*119
+            const gold=foil*(o.sugar||.72)
+            const shade=1-amount
+            buf[offset]=buf[offset]*shade+amount*(body*124+gloss+gold*175)
+            buf[offset+1]=buf[offset+1]*shade+amount*(body*53+gloss*.79+gold*135)
+            buf[offset+2]=buf[offset+2]*shade+amount*(body*26+gloss*.68+gold*74)
+          }
           buf[offset+3]=alpha
         }
      }

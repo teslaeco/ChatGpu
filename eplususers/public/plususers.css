@@ -539,3 +539,10 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
 #macro-plate span {width:min(100%,360px,39vh);display:block}
 #macro-info {text-align:center;color:#435b58}
 #vector-link {display:inline-block;margin-top:14px}
+
+#open-planet,#open-trailer {display:block;width:100%;margin-top:8px}
+:host([data-theme=led]) #open-trailer:hover {color:#082035}
+#concept-note {max-width:740px;margin:14px auto 0;text-align:center;color:var(--muted);font-size:13px}
+#concept-note a {display:inline-block;color:#bafd84;padding:5px 0 9px;text-underline-offset:3px}
+.film-switch {display:flex;justify-content:center}
+:host([data-theme=led]) #other-film {font-size:13px;padding:8px 16px;min-height:38px;color:#a7f2dc;border-radius:22px}

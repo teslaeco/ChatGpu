@@ -21,7 +21,9 @@ export function ledStudio(root, asset) {
   const overlay = get('elements')
   const effects = overlay.getContext('2d')
   let show = true, animate
-  let filmLink = location.hash==='#film'
+  let feature=location.hash==='#planeta'
+  let filmLink=feature || location.hash==='#film'
+  const openPlanet=get('open-planet')
   function sheet(w,h){
     const layer=document.createElement('canvas')
     layer.width=w
@@ -163,7 +165,9 @@ export function ledStudio(root, asset) {
   }
   // Only a direct click starts audio, including when the tab becomes visible again.
   const chapters=get('chapters')
-  const cues=[['Rysunek',0],['Mgła',3],['Piorun',6],['Fala',10],['Wir',13],['Kosmos',18]]
+  const shortCues=[['Rysunek',0],['Mgła',3],['Piorun',6],['Fala',10],['Wir',13],['Kosmos',18]]
+  const longCues=[['Burza',0],['Wir',13],['Praliny',24],['Festiwal',35],['10 rzek',46],['Ziemia',60]]
+  let cues=shortCues
   const jumps=cues.map(([title,at],i)=>{
     const b=document.createElement('button')
     b.type='button'
@@ -175,7 +179,7 @@ export function ledStudio(root, asset) {
     label.textContent=time
     still.append(label)
     b.append(still,title)
-    b.onclick=()=>showTrailer(true,at)
+    b.onclick=()=>showTrailer(true,cues[i][1])
     chapters.append(b)
     return b
   })
@@ -190,23 +194,45 @@ export function ledStudio(root, asset) {
   function showTrailer(start=true,at=0){
     if(!visible || document.hidden) return
     trailerPanel.hidden=false
-    openTrailer.setAttribute('aria-expanded','true')
+    openTrailer.setAttribute('aria-expanded',String(!feature))
+    openPlanet.setAttribute('aria-expanded',String(feature))
     play()
     get('trailer-error').hidden=true
-    if(!trailer.hasAttribute('src') || trailer.error){
-      trailer.poster=asset('poster.webp')
-      const strip=asset('scenes.webp')
+    const file=feature?'Plususers-Planeta.mp4':'Plususers-Trailer.mp4'
+    if(trailer.dataset.file!==file || trailer.error){
+      const title=feature?'Od iskry do rzek':'Litery i żywioły'
+      get('film-title').textContent=title
+      get('film-length').textContent=(feature?'1:06':'0:24')+' · Full HD'
+      trailer.setAttribute('aria-label',title+' · polski lektor i napisy')
+      get('concept-note').hidden=!feature
+      get('other-film').textContent=feature?'Zobacz krótką wersję · 24 s':'Zobacz cały film · 1:06'
+      cues=feature?longCues:shortCues
+      currentScene=-1
+      jumps.forEach((jump,i)=>{
+        const [title,at]=cues[i]
+        const time=Math.floor(at/60)+':'+String(at%60).padStart(2,'0')
+        jump.setAttribute('aria-label',title+' · '+time)
+        jump.setAttribute('aria-current',String(i===0))
+        jump.querySelector('small').textContent=time
+        jump.lastChild.nodeValue=title
+      })
+      trailer.pause()
+      trailer.dataset.file=file
+      trailer.poster=asset(feature?'planet-poster.webp':'poster.webp')
+      const strip=asset(feature?'planet-scenes.webp':'scenes.webp')
       chapters.style.setProperty('--strip','url("'+strip+'")')
-      if(!trailer.querySelector('track')){
-        const track=document.createElement('track')
-        track.kind='captions'
-        track.srclang='pl'
-        track.label='Polski'
-        track.src=asset('trailer-pl.vtt')
-        trailer.append(track)
-      }
-      trailer.src=asset('Plususers-Trailer.mp4')
+      const cc=polishTrack()?.mode==='showing'
+      const track=document.createElement('track')
+      track.kind='captions'
+      track.srclang='pl'
+      track.label='Polski'
+      track.src=asset(feature?'planeta-pl.vtt':'trailer-pl.vtt')
+      trailer.replaceChildren(track)
+      if(cc)track.track.mode='showing'
+      trailer.src=asset(file)
       get('trailer-download').href=trailer.src
+      get('trailer-download').download=file
+      get('trailer-download').textContent=feature?'Pobierz film MP4':'Pobierz zwiastun MP4'
     }
     if(start) trailer.currentTime=at
     get('trailer-replay').textContent=start?'↻ Od początku':'▷ Odtwórz'
@@ -220,6 +246,7 @@ export function ledStudio(root, asset) {
     trailer.pause()
     trailerPanel.hidden=true
     openTrailer.setAttribute('aria-expanded','false')
+    openPlanet.setAttribute('aria-expanded','false')
   }
   const captionButton=get('trailer-captions')
   const polishTrack=()=>Array.from(trailer.textTracks).find(t=>t.kind==='captions' && t.language==='pl')
@@ -238,13 +265,15 @@ export function ledStudio(root, asset) {
     if(!trailerVisible()) trailer.pause()
     else get('trailer-error').hidden=true
   }
-  openTrailer.onclick=()=>showTrailer()
+  openTrailer.onclick=()=>{feature=false;showTrailer()}
+  openPlanet.onclick=()=>{feature=true;showTrailer()}
+  get('other-film').onclick=()=>{feature=!feature;showTrailer()}
   get('trailer-replay').onclick=()=>showTrailer()
   get('trailer-back').onclick=()=>{
     hideTrailer()
     init??=load()
     play()
-    openTrailer.focus()
+    if(feature)openPlanet.focus();else openTrailer.focus()
   }
   function changeWord(line) {
     const content=Array.from(line.normalize('NFC')).filter(k=>symbols.some(s=>s.includes(k))||k===' ').slice(0,14)

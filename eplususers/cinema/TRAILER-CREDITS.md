@@ -1,4 +1,4 @@
-# +USERS · Litery i żywioły
+# +USERS · Litery i żywioły oraz Od iskry do rzek
 
 ## Nagrania terenowe wykorzystane w zwiastunie
 
@@ -31,13 +31,47 @@ Głos powstał lokalnie w Piper TTS 1.9.3 i ONNX Runtime 1.32.0. Użyliśmy mode
 | 20,450–21,361 | Plus Users. |
 | 21,530–23,482 | Każdy znak ma swoją historię. |
 
-## Jak odtworzyć miks
+## Jak odtworzyć miks zwiastuna 24 s
 
-Potrzebujesz Pythona 3, NumPy, SciPy oraz FFmpeg z filtrem ebur128. Przygotuj w katalogu roboczym 24-sekundowy plik `voice.wav` z narracją zsynchronizowaną z filmem. Oryginalny podkład głosowy to mono PCM 24 bity, 48 kHz, −17,64 LUFS i −2,84 dBTP. W katalogu `eplususers/cinema` wykonaj poniższe polecenia.
+Potrzebujesz Pythona 3, NumPy, SciPy oraz FFmpeg z filtrem ebur128. Do repozytorium dołączono zsynchronizowany głos [voice-pl.wav](voice-pl.wav). Oryginalny podkład głosowy to mono PCM 24 bity, 48 kHz, −17,64 LUFS i −2,84 dBTP. W katalogu `eplususers/cinema` wykonaj poniższe polecenia.
 
 ```sh
+WORK=$(mktemp -d /tmp/plususers-audio.XXXXXX)
+cp voice-pl.wav "$WORK/voice.wav"
 python3 trailer_sound.py "$WORK/sfx.wav"
 python3 trailer_mix.py "$WORK" --fetch
 ```
 
 Zmienna `WORK` wskazuje katalog roboczy. Przy pierwszym uruchomieniu opcja `--fetch` pobiera wyłącznie osiem plików z podanych rewizji repozytoriów. Skrypt sprawdza ich sumy SHA-256. Z gotowym katalogiem `field` można pominąć tę opcję i odtworzyć miks bez sieci. Plik wynikowy `mix.wav` ma dwa kanały, częstotliwość próbkowania 48 kHz i rozdzielczość 24 bitów.
+
+## Od iskry do rzek · dodatkowe 42 sekundy
+
+Pierwsze 24 sekundy pochodzą ze zwiastuna opisanego powyżej. [Instrukcja montażu](README.md#montaż-pełnej-wersji) obejmuje cały film i [polskie napisy](../public/planeta-pl.vtt).
+
+### Obraz
+
+Tła [pracowni](atelier.png), [sceny festiwalowej](stage.png) i [wydm](dune.png) wygenerowano w OpenAI ImageGen. [Renderer festiwalu](festival.cjs) animuje bryły liter z [alfabetu +USERS](../type3d/alphabet.glb), światła i konfetti. [Animacja dolin](valleys.cpp) ilustruje wizję dziesięciu rzek i zazielenienia brzegów.
+
+W [ujęciu orbitalnym](earth.cpp) wykorzystano zmodyfikowaną teksturę [NASA Blue Marble Next Generation](https://earthobservatory.nasa.gov/features/BlueMarble) oraz dane miast [GeoNames](https://www.geonames.org/) na licencji [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Światła wyliczono z położenia miast i liczby mieszkańców. [Opis danych, zmian i licencji](earth.md) zawiera też odsyłacze do koncepcji Terraforming Planet. Trasy rzek są fikcyjne.
+
+### Muzyka i efekty
+
+Oryginalną muzykę do tego filmu skomponowano i zsyntetyzowano w [festival_music.py](festival_music.py). Od 24. sekundy słychać fortepian elektryczny, rytm hip-hopowy, bas 808 i skrecze, a dalej rytm klubowy w tempie 128 BPM i przejście drum and bass. W finale muzyka cichnie pod głosem. Wszystkie partie powstały w kodzie, również dźwięk wirtualnej płyty. Nie wykorzystano cudzych utworów ani sampli muzycznych.
+
+[festival_fx.py](festival_fx.py) syntezuje przelewanie czekolady, szelest folii, lądowanie pralinek i fajerwerki. Do okrzyków, oklasków i przyrody użyto fragmentów poniższych nagrań na licencji [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Dopasowano ich poziom, panoramę, tempo i pogłos.
+
+| Nagranie | Autor | Źródło pliku |
+|---|---|---|
+| [Crowd Cheering](https://freesound.org/s/730908/) | SoundBiterSFX | [yiri-star](https://github.com/laolaomove-okok/yiri-star/blob/4b5906926eaf65f6cf4db12fe4ea7559f78d9162/README.md) |
+| [Applause about 25-50 people #1](https://bigsoundbank.com/applause-about-25-50-people-1-s0812.html) | Joseph Sardin, BigSoundBank | [SoundDeck](https://github.com/tilakp/SoundDeck/blob/c151a6df22f5c60ca27f210bbe8dd385cd0ec027/README.md) |
+| [Birds](https://freesound.org/people/kvgarlic/sounds/156826/) | kvgarlic, montaż Porrumentzio | [Blanket](https://github.com/rafaelmardojai/blanket/blob/88127f234de8471d5593dc482e2f2fddf1981045/SOUNDS_LICENSING.md) |
+
+[river-voice.wav](river-voice.wav) zawiera 19,5 s polskiej narracji tym samym głosem Piper MC Speech, syntezowane krople oraz nagrania ptaków, [wiatru](https://freesound.org/people/felix.blume/sounds/217506/) i [strumienia](https://freesound.org/people/gluckose/sounds/333987/). Wiatr i strumień pochodzą z opisanej wyżej kolekcji Blanket. Ten plik zawiera już efekty przyrodnicze. Podczas montażu dołączamy go po 22,5 s dźwięków festiwalu. Program łączy obie części z muzyką w `combined.wav` o długości 42 s, stereo PCM 24 bity, 48 kHz.
+
+| Czas od początku filmu | Tekst |
+|---|---|
+| 47,150–49,196 s | A gdyby te światła stały się wodą? |
+| 51,500–53,578 s | Dziesięć rzek na pustyniach. |
+| 55,500–56,511 s | Najpierw woda. |
+| 57,280–58,849 s | Potem wraca zieleń. |
+| 60,650–63,566 s | Tak wyobrażamy sobie przyszłość naszej planety. |

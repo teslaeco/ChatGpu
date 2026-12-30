@@ -104,7 +104,7 @@ class PlusUsers extends HTMLElement {
           <section id="led-studio" aria-label="Studio liter 3D" hidden>
             <div class="studio-top"><b>+USERS</b> <span>Studio liter 3D</span></div>
             <section id="trailer-panel" aria-label="Zwiastun +USERS" hidden>
-              <div class="film-heading"><h3>Litery i żywioły</h3><span>24 s · Full HD</span></div>
+              <div class="film-heading"><h3 id="film-title">Litery i żywioły</h3><span id="film-length">24 s · Full HD</span></div>
               <video id="trailer" controls playsinline preload="none" aria-label="Litery i żywioły. Zwiastun z polskim lektorem i napisami, 24 sekundy"></video>
               <div class="trailer-tools">
                 <button id="trailer-back" type="button">← Wróć do studia</button>
@@ -113,7 +113,9 @@ class PlusUsers extends HTMLElement {
                 <a id="trailer-download" download="Plususers-Trailer.mp4">Pobierz zwiastun MP4</a>
               </div>
               <nav id="chapters" aria-label="Przejdź do sceny"></nav>
-              <p class="screening-info">Polski lektor syntetyczny · Stereo · Film zawiera błyski i grzmoty. &nbsp; <a href="https://github.com/teslaeco/ChatGpu/blob/main/eplususers/cinema/TRAILER-CREDITS.md" target="_blank" rel="noreferrer">Autorzy dźwięków</a></p>
+              <div class="film-switch"><button id="other-film" type="button"></button></div>
+              <p id="concept-note" hidden><a href="https://teslaeco.github.io/ChatGpu/blog/10-rzek.html" target="_blank" rel="noopener">Porównaj trzy etapy zazieleniania ↗</a><br>Trasy rzek są umowne. Film powstał niezależnie od organizatorów Tomorrowland i Sunburn Festival.</p>
+              <p class="screening-info">Lektor syntetyczny · Napisy PL · Błyski i grzmoty &nbsp; <a href="https://github.com/teslaeco/ChatGpu/blob/main/eplususers/cinema/TRAILER-CREDITS.md" target="_blank" rel="noreferrer">Autorzy i źródła</a></p>
               <p id="trailer-error" hidden role="status">Nie udało się odtworzyć zwiastuna. Spróbuj ponownie lub pobierz plik MP4.</p>
             </section>
             <div class="studio-main">
@@ -134,7 +136,8 @@ class PlusUsers extends HTMLElement {
               <div class="editor">
                 <div class="overline">+users &nbsp; / &nbsp; 129 modeli</div>
                 <h3>Litery i żywioły</h3>
-                <button id="open-trailer" class="primary" type="button" aria-expanded="false" aria-controls="trailer-panel" aria-describedby="trailer-hint">▶ Zwiastun z lektorem · 24 s</button>
+                <button id="open-planet" type="button" class="primary" aria-expanded="false" aria-controls="trailer-panel" aria-describedby="trailer-hint">▷ Od iskry do rzek · 1:06</button>
+                <button id="open-trailer" class="short-film" type="button" aria-expanded="false" aria-controls="trailer-panel" aria-describedby="trailer-hint">Litery i żywioły · 24 s</button>
                 <small id="trailer-hint">Polski głos i napisy. Film zawiera błyski i grzmoty.</small>
                 <p>Co trzy sekundy kolejny znak pokazuje krajobraz, a poprzedni odzyskuje swoją fakturę.</p>
                 <div id="scene" role="group" aria-label="Pogoda"></div>
@@ -421,7 +424,7 @@ class PlusUsers extends HTMLElement {
     get('modern').onclick = () => setTheme(false)
     get('classic').onclick = () => setTheme(true)
     get('led').onclick = () => setTheme(false,true)
-    const chosen = ({'#stary':'old','#nowy':'new','#led':'led','#film':'led','#detale':'old'})[location.hash] || this.dataset.theme
+    const chosen = ({'#stary':'old','#nowy':'new','#led':'led','#film':'led','#planeta':'led','#detale':'old'})[location.hash] || this.dataset.theme
     setTheme(chosen==='old',chosen==='led')
     const syncPlayer = () => studio?.(this.isConnected && this.dataset.theme==='led' && dialog.open && get('archive').hidden && !dialog.classList.contains('reviewing'))
     this.syncPlayer = syncPlayer
