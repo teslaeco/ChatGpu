@@ -78,3 +78,74 @@ export function records(csv) {
     return { name, email, role, school, group, firstname, lastname, phone }
   })
 }
+
+// Drafts from photos and text files can have gaps. Keep the original line numbers
+// so the editor can repair one row without changing any other lines.
+export function reviewContacts(text, existing = new Set()) {
+  const batch = []
+  const problem = (message, line, complete) => ({ batch, message, line, complete })
+  if (text.length > maxBytes || new TextEncoder().encode(text).byteLength > maxBytes)
+    return problem('Lista może mieć do 2 MB.')
+  const lines = text.split(/\r\n?|\n/)
+  const seen = new Set(existing.keys())
+  let header, delimiter, started = false
+  for (let i = 0; i < lines.length; i++) {
+    const line = i + 1
+    if (!lines[i].trim()) continue
+    if (batch.length >= capacity) return problem('Lista może mieć do ' + capacity + ' osób.', line)
+    if (lines[i].length > 1024 || /[\p{Cc}\uFFFD]/u.test(lines[i].replaceAll('\t', '')))
+      return problem('Sprawdź długość wiersza i kodowanie UTF-8.', line)
+    // Never strip a numeric prefix from a CSV field, e.g. 12.anna@example.test.
+    const raw = header ? lines[i] : lines[i].trim().replace(/^(?:\(?\d+\s*[.):;,|–-]|\d+(?=\s)|[•·*-])\s*/u, '')
+    const sep = delimiter || raw.match(/[;,|\t]/)?.[0]
+    let parts
+    try {
+      parts = sep ? fields(raw, sep, line) : raw.split(/\s+/)
+    } catch (error) { return problem(error.message, line) }
+    if (!started) {
+      started = true
+      const keys = parts.map(part => part.toLowerCase()).map(key => columnAliases.get(key) ?? key)
+      if (keys.includes('firstname') && keys.includes('lastname')) {
+        if (new Set(keys).size !== keys.length || keys.some(key => !['firstname','lastname','email','phone'].includes(key)))
+          return problem('Sprawdź nagłówki. Użyj pól imię, nazwisko, email i telefon.', line)
+        if (sep) {
+          delimiter = sep
+          // A list of names can be completed in place, one email at a time.
+          header = keys.includes('email') ? keys : [...keys, 'email']
+        }
+        continue
+      }
+    }
+    let first, last, address, phone, complete
+    if (header) {
+      if (parts.length > header.length) return problem('Za dużo kolumn.', line)
+      ;[first,last,address,phone] = ['firstname','lastname','email','phone'].map(k => parts[header.indexOf(k)])
+      complete = mail => {
+        parts[header.indexOf('email')] = mail
+        return parts.map(p => p.includes(delimiter) || p.includes('"') ? '"' + p.replaceAll('"','""') + '"' : p).join(delimiter)
+      }
+    } else {
+      // The first two tokens are the minimum name. A phone may span several tokens.
+      const words = parts.join(' ').trim().split(/\s+/)
+      const boundary = words.findIndex(w => /[@\d+]/.test(w))
+      const names = boundary < 0 ? words : words.slice(0, boundary)
+      const rest = words.slice(names.length)
+      first = names.shift()
+      last = names.join(' ')
+      if (rest[0]?.includes('@')) address = rest.shift()
+      phone = rest.join(' ')
+      complete = mail => [first,last,mail,phone].filter(Boolean).join(' ')
+    }
+    const name = first + ' ' + last
+    if (!first || !last || name.length > 120 || ![first,last].every(p => /^\p{L}[\p{L}\p{M}’ʼ'. -]*$/u.test(p)))
+      return problem('Sprawdź imię i nazwisko.', line)
+    const email = address?.toLowerCase()
+    if (!email) return problem('Brakuje adresu e-mail.', line, complete)
+    if (!validEmail(email)) return problem('Popraw adres e-mail.', line)
+    if (phone && !validPhone(phone)) return problem('Popraw telefon lub usuń numer.', line)
+    if (seen.has(email)) return problem('Powtórzony adres e-mail.', line)
+    seen.add(email)
+    batch.push({ name, firstname: first, lastname: last, email, phone: phone || '' })
+  }
+  return batch.length ? { batch } : problem('Wpisz co najmniej jedną osobę.')
+}

@@ -10,6 +10,8 @@ import numpy as np
 import shapely as shp
 from shapely import Polygon
 
+import contours
+
 HERE = Path(__file__).resolve().parent
 FONT = Path('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf')
 POLISH = 'ĄĆĘŁŃÓŚŹŻ'
@@ -39,6 +41,11 @@ class Contours(BasePen):
 
 
 def outline(font, key):
+    if key in contours.PATHS:
+        result = shp.set_precision(contours.normalized(key), .000001).simplify(.00013)
+        x0, _, x1, _ = result.bounds
+        return shp.orient_polygons(result), round(x1 - x0 + .075, 6)
+
     gs = font.getGlyphSet()
     cmap = font.getBestCmap()
     cap = font['glyf'][cmap[ord('H')]].yMax
@@ -51,12 +58,9 @@ def outline(font, key):
         poly = Polygon(np.asarray(ring) / cap)
         (inner if poly.exterior.is_ccw else outer).append(poly)
     result = shp.build_area(shp.union_all([p.boundary for p in outer + inner]))
-    if key == '+':
-        # Narrow equal arms, aligned to the centre of the capital letters.
-        result = shp.union(shp.box(-0.5, -.062, .5, .062), shp.box(-.062, -.5, .062, .5))
     result = shp.set_precision(result, .000001).simplify(.00013)
     x0, _, x1, _ = result.bounds
-    result = shp.transform(result, lambda a: a - [(x0+x1)/2, 0 if key == '+' else .5])
+    result = shp.transform(result, lambda a: a - [(x0+x1)/2, .5])
     advance = max(font['hmtx'][name][0] / cap, x1-x0 + .075)
     return shp.orient_polygons(result), round(advance, 6)
 
@@ -125,15 +129,7 @@ def generate(font_path):
 
 
 def logo(glyphs):
-    keys = ['U','S','E','R','S2']
-    widths = [float(np.ptp(glyphs[k]['vertices'][:,0])) for k in keys]
-    gap = .133
-    cursor = -(sum(widths)+gap*(len(keys)-1))/2
-    result = [('+', glyphs['+'],0,.995,1.85)]
-    for key, width in zip(keys,widths):
-        result.append((key,glyphs[key],cursor+width/2,-.53,1))
-        cursor += width+gap
-    return result
+    return [(key, glyphs[key], *contours.placement(key)) for key in contours.PATHS]
 
 
 def table(glyphs):
@@ -165,14 +161,16 @@ def export(scene, font_path, out):
         index = []
         for key in scene:
             shape, _ = outline(font,key)
-            glyph = prepare(key,scene[key],shape,1024 if key in FEATURES else 384)
+            glyph = prepare(key,scene[key],shape,512 if key in FEATURES else 384)
             code = 'U+%04X' % ord(key[0]) + ('-2' if key=='S2' else '')
             name = code+'.glb'
             archive.writestr(info(name),encode([(key,glyph,0,0,1)],code))
             index.append((key,name))
             glyphs[key] = glyph
         archive.writestr(info('index.json'),json.dumps(dict(index),ensure_ascii=False,indent=2))
-    (out/'plus-users.glb').write_bytes(encode(logo(glyphs),'+USERS'))
+        assembled = encode(logo(glyphs),'+USERS')
+        archive.writestr(info('plus-users.glb'),assembled)
+    (out/'plus-users.glb').write_bytes(assembled)
     (out/'alphabet.glb').write_bytes(encode(table(glyphs),'+USERS · 129'))
 
 

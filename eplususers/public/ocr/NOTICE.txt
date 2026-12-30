@@ -1,0 +1,77 @@
+Browser OCR for +users
+
+core.js and core.wasm are the unmodified tesseract-core-lstm.js and
+tesseract-core-lstm.wasm from npm tesseract.js-core@7.0.0.
+https://github.com/naptha/tesseract.js-core
+https://github.com/tesseract-ocr/tesseract
+
+pol.traineddata was decompressed from 4.0.0_best_int/pol.traineddata.gz
+in npm @tesseract.js-data/pol@1.0.0. No JavaScript from that package is used.
+https://github.com/naptha/tessdata
+https://github.com/tesseract-ocr/tessdata_fast
+
+eng.traineddata is a reduced character model for reading email addresses.
+Source: Debian tesseract-ocr-eng 1:4.1.0-2 from tessdata_fast, Apache 2.0.
+Copyright 1988-1995 Hewlett Packard Company, 2006-2022 Google Inc.
+Original SHA-256 7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2
+The original file was unpacked and repacked with combine_tessdata using
+only the lstm, lstm-unicharset, lstm-recoder and version components.
+The dictionaries were omitted because the second pass reads email symbols.
+
+Tesseract.js-core, Tesseract and upstream Tesseract data are licensed
+under the Apache License 2.0. See LICENSE.txt.
+
+SHA-256
+b2111851cd6036f42297df1f1ddf946985f8656a73600f3b92411c32f691cab0  eng.traineddata
+6510efc4e8b45c5465df30679b9911ffe0071cd2ee982fa064e6f5136ef2de85  core.js
+66b17df6e20c5329a17ffa9c202a47eaa3e32500b253d4c7f38e7f2bc01457c3  core.wasm
+02b89cad819f1374631b4a3c92bdac79c214150f97a3686df78de6c8c30782db  pol.traineddata
+
+@tesseract.js-data/pol package (MIT)
+Balearica and contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Leptonica
+
+/*====================================================================*
+ -  Copyright (C) 2001 Leptonica.  All rights reserved.
+ -
+ -  Redistribution and use in source and binary forms, with or without
+ -  modification, are permitted provided that the following conditions
+ -  are met:
+ -  1. Redistributions of source code must retain the above copyright
+ -     notice, this list of conditions and the following disclaimer.
+ -  2. Redistributions in binary form must reproduce the above
+ -     copyright notice, this list of conditions and the following
+ -     disclaimer in the documentation and/or other materials
+ -     provided with the distribution.
+ -
+ -  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ -  ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ -  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ -  A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL ANY
+ -  CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ -  EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ -  PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+ -  PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+ -  OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+ -  NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ -  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *====================================================================*/

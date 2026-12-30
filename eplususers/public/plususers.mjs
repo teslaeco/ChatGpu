@@ -1,17 +1,51 @@
-import { capacity, maxBytes, records, InputError, validEmail, validPhone } from './contacts.mjs'
+import { createGroups } from './groups.mjs'
+import { capacity, maxBytes, records, reviewContacts, InputError, validEmail, validPhone } from './contacts.mjs'
+import { scanList } from './scan.mjs'
 
 import { ledStudio } from './led.mjs'
+
+// A static, deterministic mist layer for the reconstructed EPLUSUSER banner.
+function paintArchiveMist(canvas) {
+  const ctx=canvas.getContext('2d')
+  if (!ctx) return
+  const {width,height}=canvas
+  const field=new Float32Array(256*256)
+  let seed=12032023
+  for (let i=0;i<field.length;i++) {
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    field[i]=seed/4294967296-.5
+  }
+  function noise(x,y) {
+    const i=Math.floor(x), j=Math.floor(y)
+    const a=i&255, b=(i+1)&255, c=(j&255)<<8, d=((j+1)&255)<<8
+    x-=i
+    y-=j
+    x*=x*(3-2*x)
+    y*=y*(3-2*y)
+    return (1-y)*((1-x)*field[a+c]+x*field[b+c])+y*((1-x)*field[a+d]+x*field[b+d])
+  }
+  const mist=ctx.createImageData(width,height)
+  let p=0
+  for(let j=0;j<height;j++) for(let i=0;i<width;i++){
+    const x=i/width*8, y=j/height*4.5
+    const u=x+.7*noise(x,y)+.21*noise(3*x,3*y)
+    const v=y+.61*noise(y+13,x)+.18*noise(4*y,4*x)
+    const fog=noise(u,v)+.55*noise(2*u,2*v)+.3*noise(4*u,4*v)+.18*noise(9*u,9*v)+.09*noise(24*u,24*v)
+    const tone=130+185*fog+10*field[(i+341*j)&65535]
+    mist.data[p++]=tone
+    mist.data[p++]=tone
+    mist.data[p++]=tone
+    mist.data[p++]=255
+  }
+  ctx.putImageData(mist,0,0)
+}
 
 // No personal data leaves the demo. The same component runs in the
 // article, the standalone file and the local dashboard. Only static HTML is parsed.
 class PlusUsers extends HTMLElement {
   connectedCallback() {
-    if (this.shadowRoot) return
+    if (this.shadowRoot) return this.syncPlayer()
     const root = this.attachShadow({ mode: 'open' })
-    const textureText = text => [...text].map((ch, i) =>
-      '<span class="letter l-' + ch + (ch === 'S' && i === text.length - 1 ? ' last-s' : '') + '">' + ch + '</span>'
-    ).join('')
-    const cross = '<span class="cross"><i></i><b></b></span>'
     root.innerHTML = `
       <section class="launch">
         <div><b>+users</b><span>Jeden formularz dla całej grupy</span></div>
@@ -26,18 +60,23 @@ class PlusUsers extends HTMLElement {
         <button id="history" type="button" aria-controls="archive" aria-expanded="false">Historia</button>
         <button id="close" aria-label="Zamknij formularz" type="button">×</button>
         <section id="archive" aria-label="Historia projektu" hidden>
-          <div class="archive-cover" aria-label="EPLUSUSER, rekonstrukcja typograficzna">
-            <div class="cover-letters" aria-hidden="true">${textureText('EPLUSUSER')}</div>
+          <div class="archive-cover" role="img" aria-label="EPLUSUSER, rekonstrukcja baneru">
+            <canvas id="archive-mist" width="732" height="454" aria-hidden="true"></canvas>
+            <div class="cover-letters" aria-hidden="true">
+              <span data-art="grid">E</span><span data-art="grid">P</span><span data-art="grid">L</span>
+              <span data-art="u">U</span><span data-art="circuit">S</span><span data-art="u">U</span>
+              <span data-art="mosaic">S</span><span data-art="e">E</span><span data-art="r">R</span>
+            </div>
           </div>
           <div class="archive-text">
             <div class="overline">terraforming_planet &nbsp; / &nbsp; <time datetime="2023-03-12">12 marca 2023</time></div>
             <h2 tabindex="-1" id="archive-title">Od EPLUSUSER do +users</h2>
             <p>Na zrzucie z Instagrama widać napis EPLUSUSER i opis „Wieloosobowa rejestracja użytkowników”. Autor wspomina, że obie grafiki narysował w GIMP-ie, a kod pierwszej strony napisał sam, bez pomocy AI.</p>
             <p>Na białym projekcie widać znak plus nad napisem USERS, cztery pary pól i małe kolorowe kwadraty. W lipcu 2024 r. opis +users pojawił się też w repozytorium ChatGpu.</p>
-            <p>Stary motyw odtwarza ten układ w HTML i CSS. W tej wersji dwa wiersze służą do wpisania dwóch osób. Baner i litery to współczesne rekonstrukcje. Pierwotnego pliku HTML nie udało się dotąd odnaleźć.</p>
+            <p>W motywie Stary znak +USERS, próbki pod polami i mały plus pochodzą z rysunku autora. Bez dostępu do oryginału na GitHubie strona korzysta z mniejszej kopii archiwalnej. Dwa wiersze formularza służą do wpisania dwóch osób. Baner EPLUSUSER powyżej jest rekonstrukcją. Pierwotnego pliku HTML nie udało się dotąd odnaleźć.</p>
             <details id="source"><summary>Zobacz archiwalny rysunek +USERS</summary>
               <img id="evidence" width="576" height="325" alt="Zachowany na zrzucie ekranu projekt z czterema parami pól">
-              <p>Fragment zrzutu repozytorium Terraforming-Planet. <a href="https://github.com/user-attachments/assets/67fbe3db-515d-4576-ab0d-1536004077e3" target="_blank" rel="noreferrer">Otwórz grafikę na GitHubie ↗</a></p>
+              <p>Fragment zrzutu repozytorium Terraforming-Planet. <a id="original-art" referrerpolicy="no-referrer" href="https://github.com/user-attachments/assets/67fbe3db-515d-4576-ab0d-1536004077e3" target="_blank" rel="noreferrer">Otwórz grafikę na GitHubie ↗</a></p>
             </details>
             <details id="load-art">
               <summary>Pokaż własne pliki z GIMP-a</summary>
@@ -55,6 +94,15 @@ class PlusUsers extends HTMLElement {
         <div class="shell">
           <section id="led-studio" aria-label="Studio liter 3D" hidden>
             <div class="studio-top"><b>+USERS</b> <span>Studio liter 3D</span></div>
+            <section id="trailer-panel" aria-label="Zwiastun +USERS" hidden>
+              <video id="trailer" controls playsinline preload="none" aria-label="Litery i żywioły. Zwiastun z dźwiękiem, 24 sekundy"></video>
+              <div class="trailer-tools">
+                <button id="trailer-back" type="button">← Wróć do studia</button>
+                <button id="trailer-replay" type="button">↻ Od początku</button>
+                <a id="trailer-download" download="Plususers-Trailer.mp4">Pobierz zwiastun MP4</a>
+              </div>
+              <p id="trailer-error" hidden role="status">Nie udało się odtworzyć zwiastuna. Spróbuj ponownie lub pobierz plik MP4.</p>
+            </section>
             <div class="studio-main">
               <div class="visual">
                 <div id="display" role="group">
@@ -73,6 +121,8 @@ class PlusUsers extends HTMLElement {
               <div class="editor">
                 <div class="overline">+users &nbsp; / &nbsp; 129 modeli</div>
                 <h3>Litery i żywioły</h3>
+                <button id="open-trailer" class="primary" type="button" aria-expanded="false" aria-controls="trailer-panel" aria-describedby="trailer-hint">▶ Zwiastun z dźwiękiem · 24 s</button>
+                <small id="trailer-hint">W filmie są błyski i odgłosy burzy.</small>
                 <p>Co trzy sekundy kolejny znak pokazuje krajobraz, a poprzedni odzyskuje swoją fakturę.</p>
                 <div id="scene" role="group" aria-label="Pogoda"></div>
                 <label for="inscription">Twój napis</label>
@@ -91,7 +141,7 @@ class PlusUsers extends HTMLElement {
             <div class="downloads">
               <span>Pobierz</span>
               <a data-model="Plususers-Zywioly-HD.mp4" download>Film HD · 12 s</a>
-              <a data-model="plus-users.glb" download>Logo GLB</a>
+              <a data-model="plus-users.glb" download>+USERS · rysunek autora w 3D (GLB)</a>
               <a data-model="alphabet.glb" download>Alfabet GLB</a>
               <a data-model="glyphs.zip" download>129 modeli w ZIP</a>
             </div>
@@ -111,9 +161,8 @@ class PlusUsers extends HTMLElement {
           <div class="panel">
             <div class="old-head">
               <div class="classic-logo" role="img" aria-label="+ USERS">
-                <div class="type-logo" aria-hidden="true">${cross}<div class="word">${textureText('USERS')}</div></div>
+                <span data-art="logo" aria-hidden="true">+USERS</span>
               </div>
-              <span class="credit">Rekonstrukcja HTML · według projektu autora</span>
             </div>
             <div class="overline" id="step">01 &nbsp; / &nbsp; Organizator</div>
             <h2 id="title" tabindex="-1">Rejestracja grupowa</h2>
@@ -127,6 +176,27 @@ class PlusUsers extends HTMLElement {
                   <option>Wyjazd firmowy</option><option>Szkoła</option><option>Turniej</option>
                 </select>
               </div>
+              <section class="rosters" aria-label="Podział listy">
+                <div id="group-nav" hidden>
+                  <label>Aktywna grupa<select id="group"></select></label>
+                  <label>Nazwa grupy<input type="text" id="group-name" maxlength="48" autocomplete="off"></label>
+                </div>
+                <details id="group-settings">
+                  <summary>Podziel listę na grupy <span id="group-caption">10 × 100</span></summary>
+                  <p>Ustaw liczbę grup i miejsc. Podzielimy listę po kolei. Import z pliku zapełni najpierw wybraną grupę, potem kolejne. Na końcu wróci do pierwszej.</p>
+                  <div class="group-plan">
+                    <label>Liczba grup<input id="group-number" type="number" min="1" max="2500" step="1" value="10"></label>
+                    <label>Miejsc w grupie<input id="group-size" type="number" min="1" max="2500" step="1" value="100"></label>
+                    <button type="button" id="group-split">Utwórz grupy</button>
+                  </div>
+                  <div class="group-plan-footer">
+                    <button type="button" class="text" id="group-sample">Demo · 10 grup po 100 osób</button>
+                    <button type="button" class="text" id="group-reset" hidden>Połącz w jedną listę</button>
+                  </div>
+                  <div id="group-error" role="alert"></div>
+                </details>
+                <p id="group-total" role="status" hidden></p>
+              </section>
               <form id="person" autocomplete="off" novalidate>
                 <div class="fields" id="row-one" role="group" aria-label="Pierwsza osoba">
                   <label>Imię<input id="first" required maxlength="119" placeholder="Anna" dir="auto"></label>
@@ -140,14 +210,41 @@ class PlusUsers extends HTMLElement {
                   <label><span>E-mail drugiej osoby</span><input id="email2" type="email" maxlength="254" placeholder="jan@example.test"></label>
                   <label><span>Telefon drugiej osoby (opcjonalnie)</span><input id="phone2" type="tel" maxlength="32" placeholder="+48 000 000 000"></label>
                 </div>
-                <div class="chips" aria-hidden="true">${[1,2,3,4].map(n=>'<span>'+ '<i></i>'.repeat(n) +'</span>').join('')}</div>
+                <div class="chips" aria-hidden="true"><span data-art="one"></span><span data-art="two"></span><span data-art="three"></span><span data-art="four"></span></div>
                 <div class="actions">
                   <button id="add" type="submit">+ Dodaj osobę</button>
                   <input type="file" id="file" accept=".csv,text/csv" hidden>
                   <button type="button" id="upload">Wczytaj CSV</button>
+                  <input type="file" id="attachment" accept="image/png,image/jpeg,image/webp,.txt,text/plain,.csv,text/csv" hidden>
+                  <button type="button" id="attach" aria-controls="attachment-panel" aria-expanded="false">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11 10.5 20.5a6 6 0 0 1-8.5-8.5l10-10a4 4 0 0 1 5.7 5.7l-9.5 9.5a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+                    Zdjęcie lub TXT
+                  </button>
                   <button type="button" class="text" id="sample">Wstaw 100 osób</button>
                 </div>
+                <span class="corner" data-art="corner" aria-hidden="true"></span>
               </form>
+              <section id="attachment-panel" aria-labelledby="attachment-title" hidden>
+                <div class="attachment-top">
+                  <h3 id="attachment-title" tabindex="-1">Sprawdź listę</h3>
+                  <button type="button" id="attachment-cancel">Anuluj</button>
+                </div>
+                <p>Plik zostaje na tym urządzeniu. Sprawdź pisownię imion, adresy e-mail i telefony przed dodaniem osób.</p>
+                <progress id="attachment-progress" max="1" aria-label="Odczyt pliku"></progress>
+                <div id="attachment-editor" hidden>
+                  <label for="attachment-text">Jedna osoba w każdym wierszu</label>
+                  <textarea id="attachment-text" rows="5" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Anna Nowak anna@example.test +48 000 000 000" aria-describedby="attachment-status"></textarea>
+                </div>
+                <div class="attachment-result">
+                  <p role="status" id="attachment-status"></p>
+                  <button type="button" id="attachment-jump" hidden>Pokaż wiersz</button>
+                </div>
+                <form id="attachment-fix" autocomplete="off" hidden>
+                  <label>Brakujący e-mail<input type="email" id="attachment-email" placeholder="anna@example.test" maxlength="254" spellcheck="false" required></label>
+                  <button>Uzupełnij</button>
+                </form>
+                <button class="primary" type="button" id="attachment-add" hidden>Dodaj do listy</button>
+              </section>
               <div id="error" role="alert"></div>
               <div class="line">
                 <h3>Lista uczestników <span id="count" aria-live="polite">0</span></h3>
@@ -178,7 +275,6 @@ class PlusUsers extends HTMLElement {
               </div>
             </div>
           </div>
-          <span class="corner" aria-hidden="true">${cross}</span>
         </div>
       </dialog>`
     const inline = document.getElementById('plus-style')
@@ -206,9 +302,52 @@ class PlusUsers extends HTMLElement {
       get('alphabet').setAttribute('aria-expanded',String(!get('character-grid').hidden))
       get('alphabet').textContent=get('character-grid').hidden?'Alfabet ↓':'Zwiń ↑'
     }
-    let studio
+    // Pixel rectangles [left, top, width, height] measured separately on both images.
+    const archiveCrops = {
+      logo:[146,0,289,199], one:[56,258,13,14], two:[207,258,27,14],
+      three:[347,258,28,26], four:[495,259,26,26], corner:[0,300,25,25],
+      grid:[58,260,9,10], u:[147,129,54,67], circuit:[383,131,51,67],
+      mosaic:[208,129,51,68], e:[267,133,43,63], r:[319,133,59,64]
+    }
+    const originalCrops = {
+      logo:[491,0,952,656], one:[190,861,37,37], two:[691,862,82,37],
+      three:[1159,862,82,80], four:[1648,864,80,80], corner:[3,996,82,82],
+      grid:[192,863,33,33], u:[491,431,176,219], circuit:[1274,438,169,218],
+      mosaic:[692,430,168,222], e:[889,442,144,210], r:[1063,443,194,210]
+    }
+    function crop(image, [x,y,w,h], width=image.naturalWidth, height=image.naturalHeight) {
+      image.style.left = -100*x/w+'%'
+      image.style.top = -100*y/h+'%'
+      image.style.width = 100*width/w+'%'
+      image.style.height = 100*height/h+'%'
+    }
+    async function loadArtwork() {
+      // Show the bundled copy while loading. A blocked or unavailable original leaves it intact.
+      let upgraded=false
+      async function show(url, rectangles, width, height) {
+        const image = new Image()
+        image.referrerPolicy='no-referrer'
+        image.alt=''
+        image.src=url
+        try { await image.decode() } catch { return }
+        if (upgraded || image.naturalWidth!==width || image.naturalHeight!==height) return
+        upgraded=rectangles===originalCrops
+        for (const part of root.querySelectorAll('[data-art]')) {
+          crop(image, rectangles[part.dataset.art])
+          part.replaceChildren(image.cloneNode())
+        }
+      }
+      const backup=show(asset('plususers-archiwum.png'), archiveCrops, 576, 325)
+      const hosted=inline && location.protocol==='https:' && !/^(localhost|127\.|\[::1\])/.test(location.hostname)
+      if (hosted && navigator.onLine && typeof embeddedAsset!=='function') {
+        await show(get('original-art').href, originalCrops, 1920, 1080)
+      }
+      await backup
+    }
+    let studio, artwork, mistReady=false
     function theme(old, led=false) {
       this.dataset.theme = led ? 'led' : old ? 'old' : 'new'
+      if (old) artwork??=loadArtwork()
       get('led-studio').hidden=!led
       get('led').setAttribute('aria-pressed', String(led))
       if(led) studio??=ledStudio(root,asset)
@@ -226,11 +365,18 @@ class PlusUsers extends HTMLElement {
     get('led').onclick = () => setTheme(false,true)
     const chosen = ({'#stary':'old','#nowy':'new','#led':'led'})[location.hash] || this.dataset.theme
     setTheme(chosen==='old',chosen==='led')
-    const syncPlayer = () => studio?.(this.dataset.theme==='led' && dialog.open && get('archive').hidden && !dialog.classList.contains('reviewing'))
+    const syncPlayer = () => studio?.(this.isConnected && this.dataset.theme==='led' && dialog.open && get('archive').hidden && !dialog.classList.contains('reviewing'))
     this.syncPlayer = syncPlayer
 
     const history = open => {
       get('archive').hidden = !open
+      if (open) {
+        artwork??=loadArtwork()
+        if (!mistReady) {
+          paintArchiveMist(get('archive-mist'))
+          mistReady=true
+        }
+      }
       syncPlayer()
       root.querySelector('.shell').hidden = open
       root.querySelector('.switcher').hidden = open
@@ -247,12 +393,13 @@ class PlusUsers extends HTMLElement {
     const logo = root.querySelector('.classic-logo')
     const cover = root.querySelector('.archive-cover')
     const restore = container => {
-      const previous = container.querySelector('img')
+      const previous = container.querySelector(':scope > img')
       if (previous) {
         URL.revokeObjectURL(previous.src)
         previous.remove()
       }
       container.classList.remove('has-file', 'full-design', 'phone-shot')
+      if (container === cover) cover.setAttribute('aria-label','EPLUSUSER, rekonstrukcja baneru')
     }
     for (const [field, container] of [['logo-file',logo],['cover-file',cover]]) {
       get(field).onchange = async event => {
@@ -274,9 +421,14 @@ class PlusUsers extends HTMLElement {
         }
         restore(container)
         const ratio = image.naturalWidth / image.naturalHeight
-        container.classList.toggle('full-design', container === logo && Math.abs(ratio - 16/9) < .03)
+        if (container === logo && Math.abs(ratio - 16/9) < .03) {
+          container.classList.add('full-design')
+          if (image.naturalWidth===576 && image.naturalHeight===325) crop(image,archiveCrops.logo)
+          else crop(image,originalCrops.logo,1920,1080)
+        }
         container.classList.toggle('phone-shot', container === cover && Math.abs(ratio - 916/2048) < .02)
         container.classList.add('has-file')
+        if (container === cover) cover.setAttribute('aria-label','EPLUSUSER, wczytany baner')
         container.append(image)
         get('remove-art').hidden = false
         get('art-status').textContent = container === logo ? 'Projekt wczytany. Wróć do formularza i wybierz Stary.' : 'Baner wczytany. Zobacz go u góry.'
@@ -285,10 +437,89 @@ class PlusUsers extends HTMLElement {
     get('remove-art').onclick = () => {
       restore(logo)
       restore(cover)
-      get('art-status').textContent = 'Przywrócono rekonstrukcję.'
+      get('art-status').textContent = 'Przywrócono rysunek +USERS i domyślny baner.'
       get('remove-art').hidden = true
     }
-    const people = new Map()
+    const plan = createGroups(capacity)
+    let active = 0, people = plan.groups[0].people
+    const groupSelect = get('group')
+    function groupOption(i) {
+      const g = plan.groups[i]
+      return g.name + ' · ' + g.people.size + '/' + plan.size
+    }
+    function updateGroups() {
+      const n = plan.groups.length, single = n === 1 && plan.size === capacity
+      get('group-nav').hidden = get('group-total').hidden = get('group-reset').hidden = single
+      get('group-sample').disabled = plan.total() > 0 || given()
+      if (single) return
+      if (groupSelect.options.length !== n) {
+        const opts = document.createDocumentFragment()
+        for (let i=0;i<n;i++) opts.append(new Option(groupOption(i),i))
+        groupSelect.replaceChildren(opts)
+      } else {
+        plan.groups.forEach((group,i)=>{
+          const item=groupSelect.options[i], text=groupOption(i)
+          if(item.textContent!==text)item.textContent=text
+        })
+      }
+      groupSelect.selectedIndex=active
+      get('group-total').textContent='Łącznie '+plan.total()+' z '+(n*plan.size)+' miejsc. Poniższa lista i zaproszenia dotyczą wybranej grupy.'
+    }
+    function selectGroup(i) {
+      closeAttachment()
+      active=i
+      const g=plan.groups[i]
+      people=g.people
+      get('group-name').value=g.name
+      get('list').replaceChildren(...[...people.values()].map(row))
+      get('list').scrollTop=0
+      clearError()
+      get('group-error').textContent=''
+      count()
+    }
+    function canChangeGroup() {
+      if (given() || !get('attachment-panel').hidden || get('upload').disabled) {
+        fail('Najpierw dodaj lub usuń dane z formularza i zakończ podgląd załącznika.')
+        return false
+      }
+      return true
+    }
+    groupSelect.onchange=()=>{
+      if (!canChangeGroup()) {groupSelect.selectedIndex=active;return}
+      selectGroup(groupSelect.selectedIndex)
+    }
+    get('group-name').onchange=e=>{
+      const name=e.target.value.trim()
+      if(!name || plan.groups.some((g,i)=>i!==active && g.name.toLowerCase()===name.toLowerCase())){
+        e.target.value=plan.groups[active].name
+        fail('Wpisz unikalną nazwę grupy.')
+        return
+      }
+      plan.groups[active].name=e.target.value=name
+      clearError()
+      updateGroups()
+    }
+    function splitGroups(n,size) {
+      if(!canChangeGroup())return false
+      if ((plan.groups.length>1 || [...people.values()].some(p=>p.badge)) &&
+          !window.confirm('Ponownie podzielić listę? Dane osób zostaną zachowane, a nazwy grup i potwierdzenia z symulacji zostaną wyzerowane.'))return false
+      const error=plan.split(n,size)
+      get('group-error').textContent=error
+      if(error)return false
+      const single=n===1 && size===capacity
+      get('group-number').value=single?10:n
+      get('group-size').value=single?100:size
+      get('group-caption').textContent=single?'10 × 100':n+' × '+size
+      get('group-settings').open=false
+      selectGroup(0)
+      if(!single)groupSelect.focus()
+      return true
+    }
+    get('group-split').onclick=()=>splitGroups(get('group-number').valueAsNumber,get('group-size').valueAsNumber)
+    get('group-reset').onclick=()=>splitGroups(1,capacity)
+    get('group-sample').onclick=()=>{
+      if(plan.total()===0 && splitGroups(10,100)) insert(samplePeople(1000,0))
+    }
     const labels = new Intl.PluralRules('pl')
     const tickets = () => get('kind').value === 'festival'
     const context = () => get('kind').selectedOptions[0].textContent
@@ -310,11 +541,12 @@ class PlusUsers extends HTMLElement {
     }
     function count() {
       const n = people.size
+      updateGroups()
       get('amount').textContent = get('count').textContent = n
       get('unit').textContent = quantity()
       get('empty').hidden = n > 0
       get('clear').hidden = get('list').hidden = n === 0
-      get('sample').disabled = n > 0 || given()
+      get('sample').disabled = n > 0 || given() || plan.size < 100
       const action = tickets() ? 'Przygotuj zamówienie' : 'Przygotuj zaproszenia'
       get('prepare').textContent = action + (n && !given() ? ' · ' + n + ' ' + quantity() : '') + ' →'
     }
@@ -326,7 +558,7 @@ class PlusUsers extends HTMLElement {
       const status = document.createElement('small')
       status.className = 'accepted'
       status.textContent = 'Udział potwierdzony'
-      status.hidden = true
+      status.hidden = !person.badge
       details.append(person.name, email, status)
       const remove = document.createElement('button')
       remove.type = 'button'
@@ -344,25 +576,15 @@ class PlusUsers extends HTMLElement {
       item.append(details, remove)
       return item
     }
-    function insert(batch) {
+    function insert(batch, distribute=true) {
       clearError()
-      if (batch.length + people.size > capacity) {
-        fail('Lista może mieć do 2500 osób.')
+      const error=plan.add(batch,active,distribute)
+      if(error){
+        fail(error, !distribute && batch.length===1 && error.startsWith('Powtórzony') ? get('email') : null)
         return false
       }
-      const seen = new Set(people.keys())
-      for (const p of batch) {
-        if (seen.has(p.email)) {
-          fail('Powtórzony adres e-mail. Lista pozostała bez zmian.', batch.length === 1 && given() ? get('email') : null)
-          return false
-        }
-        seen.add(p.email)
-      }
-      const fragment = document.createDocumentFragment()
-      for (const p of batch) {
-        people.set(p.email, p)
-        fragment.append(row(p))
-      }
+      const fragment=document.createDocumentFragment()
+      for(const person of batch) if(people.has(person.email)) fragment.append(row(person))
       get('list').append(fragment)
       count()
       return true
@@ -385,7 +607,7 @@ class PlusUsers extends HTMLElement {
         batch.push({ name, email, phone })
       }
       if (!batch.length) return fail('Wpisz imię.', get('first'))
-      if (!insert(batch)) return false
+      if (!insert(batch,false)) return false
       get('person').reset()
       if (get('modern').getAttribute('aria-pressed') === 'true') {
         get('row-two').hidden = true
@@ -399,33 +621,156 @@ class PlusUsers extends HTMLElement {
       e.preventDefault()
       if (addPerson()) get('first').focus()
     }
-    get('sample').onclick = () => {
+    get('sample').onclick = () => insert(samplePeople(100,active*plan.size),false)
+    function samplePeople(length, offset) {
       const first = ['Anna', 'Jan', 'Zofia', 'Igor', 'Agata', 'Oskar', 'Helena', 'Adam', 'Nina', 'Hubert']
       const last = ['Nowak', 'Lis', 'Wójcik', 'Wilk', 'Zając', 'Kot', 'Kruk', 'Maj', 'Krawiec', 'Kowal']
-      insert(Array.from({ length: 100 }, (_, i) => ({
-        name: first[i % 10] + ' ' + last[Math.floor(i / 10)],
-        email: 'osoba' + (i + 1) + '@example.test'
-      })))
+      return Array.from({ length }, (_, i) => ({
+        name: first[i % 10] + ' ' + last[Math.floor(i / 10)%10],
+        email: 'osoba' + (offset+i+1) + '@example.test'
+      }))
     }
+    // Drafts never enter the group before review. Switching groups or discarding a
+    // draft also invalidates any outstanding File.text() / recognition callback.
+    const panel = get('attachment-panel')
+    const draft = get('attachment-text')
+    const status = get('attachment-status')
+    const emailFix = get('attachment-email')
+    const progress = get('attachment-progress')
+    let readId = 0
+    function lockImport(busy) {
+      for (const id of ['attach', 'upload', 'prepare']) get(id).disabled = busy
+    }
+    function closeAttachment() {
+      readId++
+      lockImport(false)
+      panel.hidden = true
+      get('attach').setAttribute('aria-expanded','false')
+      draft.value = emailFix.value = status.textContent = ''
+      emailFix.setCustomValidity('')
+    }
+    get('attachment-cancel').onclick = () => {
+      closeAttachment()
+      get('attach').focus()
+    }
+    function checkAttachment() {
+      const result = reviewContacts(draft.value, new Map(plan.groups.flatMap(g=>[...g.people])))
+      const { batch, line, complete, message } = result
+      status.textContent = message ? (line ? 'Wiersz ' + line + '. ' : '') + message : 'Osoby gotowe do dodania · ' + batch.length
+      status.classList.toggle('warning', !!message)
+      get('attachment-add').disabled = !!message
+      get('attachment-fix').hidden = !complete
+      get('attachment-jump').hidden = !line
+      return result
+    }
+    function preview(text) {
+      panel.hidden = progress.hidden = false
+      get('attach').setAttribute('aria-expanded','true')
+      get('attachment-editor').hidden = get('attachment-add').hidden = true
+      get('attachment-fix').hidden = get('attachment-jump').hidden = true
+      const title = get('attachment-title')
+      title.textContent = text === undefined ? 'Odczyt pliku' : 'Sprawdź listę'
+      if (text === undefined) {
+        progress.removeAttribute('value')
+        status.classList.remove('warning')
+        status.textContent = 'Trwa odczyt na tym urządzeniu…'
+      } else {
+        progress.hidden = true
+        get('attachment-editor').hidden = get('attachment-add').hidden = false
+        draft.value = text
+        checkAttachment()
+      }
+      title.focus({preventScroll:true})
+      panel.scrollIntoView({block:'nearest'})
+    }
+    get('attachment-jump').onclick = () => {
+      const { line } = checkAttachment()
+      if (!line) return
+      const lines = draft.value.split('\n')
+      const start = lines.slice(0, line-1).reduce((n, row) => n + row.length + 1, 0)
+      draft.focus()
+      draft.setSelectionRange(start, start + lines[line-1].length)
+    }
+    draft.oninput = () => {
+      emailFix.value = ''
+      emailFix.setCustomValidity('')
+      checkAttachment()
+    }
+    emailFix.oninput = () => emailFix.setCustomValidity('')
+    get('attachment-fix').onsubmit = event => {
+      event.preventDefault()
+      const { line, complete } = checkAttachment()
+      if (!complete) return
+      const email = emailFix.value.trim().toLowerCase()
+      if (!validEmail(email)) {
+        emailFix.setCustomValidity('Sprawdź adres e-mail.')
+        return emailFix.reportValidity()
+      }
+      const lines = draft.value.split('\n')
+      lines[line-1] = complete(email)
+      draft.value = lines.join('\n')
+      emailFix.value = ''
+      const result = checkAttachment()
+      if (result.complete) emailFix.focus()
+      else if (result.line) get('attachment-jump').click()
+      else if (!result.message) get('attachment-add').focus()
+    }
+    get('attachment-add').onclick = () => {
+      const { batch, message } = checkAttachment()
+      if (message || !insert(batch)) return
+      closeAttachment()
+      get('list').scrollTop = get('list').scrollHeight
+      get('attach').focus({preventScroll:true})
+      get('list').scrollIntoView({block:'nearest'})
+    }
+    get('attach').onclick = () => get('attachment').click()
     get('upload').onclick = () => get('file').click()
-    get('file').onchange = async e => {
+    get('file').onchange = get('attachment').onchange = async e => {
       const file = e.target.files[0]
+      const csv = e.target === get('file')
       e.target.value = ''
       if (!file) return
-      if (file.size > maxBytes) return fail('Wybierz plik CSV do 2 MB.')
-      get('upload').disabled = get('prepare').disabled = true
+      clearError()
+      const photo = !csv && (/^image\//.test(file.type) || /\.(png|jpe?g|webp)$/i.test(file.name))
+      if (!photo && !csv && !/\.(txt|csv)$/i.test(file.name) && !['text/plain','text/csv'].includes(file.type))
+        return fail('Wybierz zdjęcie JPG, PNG lub WebP albo listę TXT lub CSV.')
+      if (!photo && file.size > maxBytes) return fail('Wybierz plik TXT lub CSV do 2 MB.')
+      const id = ++readId
+      lockImport(true)
+      if (photo) preview()
       try {
-        const batch = records(await file.text())
-        if (!batch[0].firstname) return fail('Użyj osobnych kolumn imię, nazwisko, email i opcjonalnie telefon.')
-        insert(batch)
+        const text = photo ? await scanList(file, asset, fraction => {
+          if (id === readId) progress.value = fraction
+        }) : await file.text()
+        if (id !== readId) return
+        if (csv) {
+          // Preserve one-click import for validated CSV. Headerless or incomplete
+          // lists go through the editable draft instead of being partially added.
+          try {
+            const batch = records(text)
+            lockImport(false)
+            if (!batch[0].firstname) return fail('Użyj osobnych kolumn imię, nazwisko, email i opcjonalnie telefon.')
+            insert(batch)
+            return
+          } catch (error) {
+            if (!(error instanceof InputError)) throw error
+          }
+        }
+        preview(text)
       } catch (error) {
-        fail(error instanceof InputError ? error.message : 'Nie udało się odczytać pliku CSV.')
-      } finally {
-        get('upload').disabled = get('prepare').disabled = false
+        if (id !== readId) return
+        if (photo) {
+          preview('')
+          status.textContent = error.message
+        } else {
+          closeAttachment()
+          fail('Nie udało się odczytać pliku.')
+        }
       }
     }
     get('clear').onclick = () => {
-      if (!window.confirm('Usunąć całą listę i potwierdzenia z tej symulacji?')) return
+      if (!window.confirm('Usunąć listę i potwierdzenia tylko z wybranej grupy?')) return
+      closeAttachment()
       people.clear()
       get('list').replaceChildren()
       get('person').reset()
@@ -436,7 +781,7 @@ class PlusUsers extends HTMLElement {
     }
     get('kind').onchange = () => {
       // A decision for one group cannot carry over to a different invitation.
-      for (const person of people.values()) delete person.badge
+      for (const g of plan.groups) for (const person of g.people.values()) delete person.badge
       get('list').querySelectorAll('.accepted').forEach(el => { el.hidden = true })
       count()
     }
@@ -449,7 +794,7 @@ class PlusUsers extends HTMLElement {
       const person = people.get(recipient.value)
       const n = people.size
       const confirmed = [...people.values()].filter(p => p.badge).length
-      get('summary').textContent = context() + ' · ' + n + ' ' + quantity() +
+      get('summary').textContent = (plan.groups.length>1 ? plan.groups[active].name+' · ' : '') + context() + ' · ' + n + ' ' + quantity() +
         '. Potwierdzenia ' + confirmed + ' z ' + n + '. Pozostało ' + (n - confirmed) + '.'
       get('progress').max = n
       get('progress').value = confirmed
@@ -461,6 +806,7 @@ class PlusUsers extends HTMLElement {
         ? 'Udział potwierdzony. Ta wiadomość jest przeznaczona dla ' + person.email + '.'
         : (tickets() ? 'Twoje zgłoszenie na festiwal jest gotowe.' : 'Masz zaproszenie do grupy „' + context() + '”.') +
           ' Sprawdź dane i dokończ rejestrację dla adresu ' + person.email + '.'
+      if(plan.groups.length>1)get('body').textContent+=' Grupa „'+plan.groups[active].name+'”.'
       get('finish').hidden = Boolean(person.badge)
       get('next').disabled = n < 2
       get('checkin').hidden = true
@@ -525,7 +871,10 @@ class PlusUsers extends HTMLElement {
     get('launch').onclick = () => this.open()
     get('close').onclick = () => dialog.close()
     dialog.oncancel = event => {
-      if (!get('archive').hidden) {
+      if (!get('trailer-panel').hidden) {
+        event.preventDefault()
+        get('trailer-back').click()
+      } else if (!get('archive').hidden) {
         event.preventDefault()
         history(false)
       }
@@ -533,6 +882,9 @@ class PlusUsers extends HTMLElement {
     dialog.onclose = () => { if (!get('archive').hidden) history(false); syncPlayer() }
     count()
     if (this.hasAttribute('autostart') || location.hash === '#plususers') this.open()
+  }
+  disconnectedCallback() {
+    this.syncPlayer?.()
   }
   open() {
     const root = this.shadowRoot

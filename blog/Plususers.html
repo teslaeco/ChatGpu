@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data: https://github.com/user-attachments/assets/67fbe3db-515d-4576-ab0d-1536004077e3 https://github-production-user-asset-6210df.s3.amazonaws.com https://user-images.githubusercontent.com; media-src 'self' blob:; connect-src 'self' blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; form-action 'none'; base-uri 'none'">
 <title>+USERS · Rejestracja grupowa i studio liter 3D</title>
 <meta name="description" content="Wybierz stary projekt z GIMP-a, współczesny formularz lub LED 3D. Zobacz alfabet i sześć animowanych krajobrazów w projekcie ChatGPU.">
 <link rel="icon" href="data:,">
@@ -178,19 +178,18 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
   #history { left:13px;right:auto }
 }
 
-/* A CSS typesetting study of the author's white GIMP layout. */
+/* The author's white GIMP artwork, with live registration fields. */
 :host([data-theme=old]) { --ink:#101033; --muted:#42425a; --mint:#e0ecff }
 :host([data-theme=old]) dialog:not(:has(#archive:not([hidden]))) {
   width:100vw;max-width:100%;max-height:100vh;max-height:100dvh;height:100%;margin:0;padding:0;
-  border-radius:0;box-shadow:none;scrollbar-gutter:stable;overflow-x:hidden
+  border-radius:0;box-shadow:none;overflow-x:hidden
 }
 :host([data-theme=old]) .shell { display:flex;flex-direction:column;align-items:stretch;min-height:100%;padding:0 0 17px;position:relative }
 :host([data-theme=old]) .side { order:3;padding:15px 5vw 5px;background:none;text-align:center;display:block }
 :host([data-theme=old]) .side .brand,:host([data-theme=old]) .side .pass { display:none }
 :host([data-theme=old]) #privacy { color:#545469;margin:0 auto }
-:host([data-theme=old]) .panel { padding:0 clamp(18px,2vw,46px);position:static }
-:host([data-theme=old]) .old-head { display:block;text-align:center;margin-bottom:clamp(15px,2.4vw,48px) }
-:host([data-theme=old]) .credit { position:absolute;left:2.1vw;top:29px;font-size:12px;letter-spacing:.015em;color:#525571 }
+:host([data-theme=old]) .panel { --gutter:clamp(18px,2vw,46px);padding:0 var(--gutter);position:static }
+:host([data-theme=old]) .old-head { display:block;text-align:center;margin-bottom:clamp(15px,3vw,60px) }
 :host([data-theme=old]) #step,:host([data-theme=old]) #title { position:absolute;width:1px;height:1px;clip-path:inset(100%);overflow:hidden;margin:0 }
 :host([data-theme=old]) #edit { display:flex;flex-direction:column;align-items:stretch }
 :host([data-theme=old]) #person { order:-2 }
@@ -204,59 +203,54 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
 :host([data-theme=old]) #row-two { margin-top:clamp(4px,.42vw,12px) }
 :host([data-theme=old]) #row-two span { position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden }
 :host([data-theme=old]) .chips { display:grid;margin:clamp(11px,1vw,23px) 0 0;--chip:clamp(18px,1.8vw,38px) }
-.chips span { display:flex;flex-wrap:wrap;gap:4px;margin:0 auto;align-content:start;justify-content:flex-start;width:calc(var(--chip)*2 + 4px) }
-.chips i { width:var(--chip); height:var(--chip); display:block }
-.chips span:first-child i { margin:auto }
+.chips span { display:block;justify-self:center;align-self:start;width:calc(var(--chip)*82/35);aspect-ratio:82/80 }
+.chips span:first-child { width:calc(var(--chip)*37/35);aspect-ratio:1 }
+.chips span:nth-child(2) { aspect-ratio:82/37 }
+.chips span:last-child { width:calc(var(--chip)*80/35);aspect-ratio:1 }
 :host([data-theme=old]) .actions { justify-content:center;gap:12px;margin-top:18px }
 :host([data-theme=old]) .purpose,:host([data-theme=old]) #empty,:host([data-theme=old]) .line,:host([data-theme=old]) #list,:host([data-theme=old]) #prepare,:host([data-theme=old]) #review { width:min(100%,710px);margin-left:auto;margin-right:auto }
 :host([data-theme=old]) .purpose { margin-top:18px;padding:8px 14px;background:#f1f3fa;margin-bottom:2px }
 :host([data-theme=old]) .line { margin-top:10px }
 :host([data-theme=old]) button.primary,:host([data-theme=old]) .actions button:first-child { background:#11113c;border:1px solid #11113c;color:#fff }
 :host([data-theme=old]) #count { color:#132054;background:#e5ebff }
-:host([data-theme=old]) .corner { display:block;width:clamp(43px,4.3vw,82px);position:absolute;bottom:4px;left:4px }
+:host([data-theme=old]) .corner { display:block;width:clamp(43px,4.3vw,82px);aspect-ratio:1;position:absolute;bottom:3px;left:3px }
 :host([data-theme=old]) dialog.reviewing .old-head { padding-top:60px;margin-bottom:14px }
 :host([data-theme=old]) dialog.reviewing .classic-logo { width:154px }
 :host([data-theme=old]) dialog.reviewing #title { position:static;clip-path:none;width:auto;height:auto;text-align:center;margin-inline:0 }
 
-/* Texture is applied to live text. No archived pixels or external fonts are required. */
-.classic-logo { position:relative;margin:auto;width:min(50vw,71vh,1020px);aspect-ratio:950/650;container-type:inline-size;overflow:hidden }
-.type-logo { position:absolute;inset:0 }
-.cross { display:block;margin:auto;position:relative;width:44.5%;aspect-ratio:1.025 }
-.cross i,.cross b,.cross::before,.cross::after { position:absolute;display:block;content:"" }
-.cross i { inset:.5% 40.5% 2% 47.5%;background:
- repeating-linear-gradient(0deg,transparent 0 3px,#e7e99577 3px 4px,#4441ea99 4px 5px),
- repeating-linear-gradient(98deg,#ffe34570 0 2px,transparent 2px 6px,#01c44980 6px 7px),
- repeating-linear-gradient(90deg,#130472 0 10%,#faf53d 10% 13%,#1815ad 13% 24%,#b52a77 24% 31%,#1695d8 31% 35%);border-inline:2px solid #181778 }
-.cross i::before { content:"";position:absolute;inset:53% -2px 0;background:#735b7985 }
-.cross b { inset:42% 0 45.5%; background:
- radial-gradient(ellipse 6% 55% at 31% 48%,white,transparent 53%),radial-gradient(ellipse 7% 55% at 15% 48%,#fff,transparent 55%),
- repeating-conic-gradient(from 15deg at 31% 48%,transparent 0deg 6deg,#a3b2ff7a 7deg 8deg),
- linear-gradient(90deg,#1a10a3,#4944f4 29%,#1415e0 43%,#101332 48%,#020429 100%);
- border-block:1cqw solid #100879 }
-.cross b::after { content:"";position:absolute;inset:0 0 0 58%;background:repeating-linear-gradient(90deg,#09003280 0 2px,#00d8e8 2px 3px,transparent 3px 6px),repeating-linear-gradient(21deg,#0f1699 0 2px,#09cfc6 2px 3px,#000 3px 5px);opacity:.9 }
-.cross b::before { content:"";position:absolute;z-index:1;left:47%;top:53%;width:12%;height:42%;background:linear-gradient(115deg,#040313 27%,white 28% 34%,#101010 35% 57%,#28aba7 58%) }
-.cross::before { width:13%;aspect-ratio:1;border-radius:50%;top:42%;left:0;background:radial-gradient(white 43%,#f7f5ee 54%,#b6bac3 65%,#d7d9e8 69%);z-index:1 }
-.cross::after { bottom:0;left:47%;width:13%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 27% 68%,#446812 2%,#c5d857 6%,transparent 15%),repeating-radial-gradient(ellipse at 70% 67%,transparent 0 8%,#33178b6b 10% 14%),conic-gradient(#662877,#7864bc,#70c2d4,#85c040,#7d5145,#51285c) }
-.word,.cover-letters { display:flex;align-items:center;justify-content:space-between;line-height:.8;font-family:Arial,Helvetica,sans-serif;font-weight:bold }
-.word { position:absolute;left:-1.3%;right:-1%;bottom:0;font-size:31.6cqw;height:34% }
+/* Clip the original image at the six measured rectangles, without redrawing the letters. */
+.classic-logo { position:relative;margin:auto;width:min(49.5833vw,88.15vh,1020px);aspect-ratio:952/656;overflow:hidden }
+[data-art] { position:relative;overflow:hidden }
+[data-art="logo"] { display:block;width:100%;height:100%;font:bold 7vw Arial,sans-serif }
+[data-art] img,.classic-logo.full-design > img { position:absolute;display:block;max-width:none;max-height:none }
+@media(min-width:1081px) {
+  :host([data-theme=old]) #person { position:relative }
+  :host([data-theme=old]) .corner { left:calc(3px - var(--gutter));top:calc(100% - 3px);bottom:auto }
+  .classic-logo { left:.36vw }
+  .chips span:first-child { transform:translateX(-50%) }
+  .chips span:nth-child(2) { transform:translateX(19%) }
+  .chips span:last-child { transform:translateX(5%) }
+}
+
+/* Live text in the LED fallback. */
 .letter { display:inline-block;flex:1 1 0;min-width:0;position:relative;letter-spacing:-.045em;text-align:center }
-.l-U,.l-L,.chips i:first-child {
+.l-U,.l-L {
   background:repeating-linear-gradient(90deg,transparent 0 2px,#8a99c9c9 2px 3px,transparent 3px 8px,#95e24c 8px 9px,transparent 9px 13px),
    repeating-linear-gradient(0deg,transparent 0 2px,#000033cf 2px 5px,#00ccd6 5px 6px,transparent 6px 11px),
    repeating-linear-gradient(98deg,#050724 0 5px,#0512a1 6px 9px,#05062d 10px 12px,#c3f43f 12px 13px)
 }
-.l-S,.chips i:nth-child(2) {
+.l-S {
   background:conic-gradient(from 36deg at 34% 62%,#35c73c99,#150a9399,#15546c99,#b3fc1c99,#00145799,#45dce299,#273f6199) 0 0 / 33px 29px,
     repeating-conic-gradient(from -35deg at 67% 31%,#14215a 0 21deg,#86ac2b 22deg 60deg,#040d38 61deg 102deg,#1b95c0 103deg 148deg,#5cfb8b 149deg 187deg,#e6d76e 188deg 211deg,#121346 212deg 242deg) 0 0 / 41px 37px
 }
-.l-E,.chips i:nth-child(3) { background:
+.l-E { background:
  repeating-linear-gradient(0deg,#000 0 1px,transparent 1px 6px),
  repeating-linear-gradient(104deg,#030305 0 5px,#fff 5px 8px,#020205 8px 11px) }
 .l-R { background:
  repeating-linear-gradient(36deg,#060909 0 2px,transparent 2px 4px,#1e3f1a 4px 5px),
  repeating-linear-gradient(90deg,#0b073a 0 1px,#263688 1px 2px,#000 2px 4px) }
 .l-R::after { content:"01010 10101 01010 10101 01010 10101 01010 10101 01010 10101 01010 10101 01010";font:bold .036em/1.55 ui-monospace,monospace;display:block;position:absolute;left:12%;top:7%;width:4.6em;height:86%;overflow:hidden;color:#fafafa;-webkit-text-stroke:0;background:#000;text-align:center;letter-spacing:0 }
-.last-s,.chips i:nth-child(4) {
+.last-s {
   background:repeating-linear-gradient(80deg,transparent 0 2px,#8bff4790 2px 3px,transparent 3px 6px),
     repeating-linear-gradient(0deg,#030122 0 2px,transparent 2px 4px,#00dcf5 4px 5px,transparent 5px 9px),
     repeating-linear-gradient(90deg,#070631 0 2px,#0b189a 2px 6px,#61e311 6px 7px)
@@ -267,7 +261,6 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
   .l-R { -webkit-text-stroke:.014em black }
   .l-S:not(.last-s) { -webkit-text-stroke:.01em #263b65;filter:drop-shadow(1px 1px 1px #7786a9) }
 }
-.corner .cross { width:100%;container-type:inline-size }
 :host([data-theme=old]) .switcher { background:#edf0f8 }
 :host([data-theme=old]) #close { background:#f0f2f6 }
 :host([data-theme=old]) #history,:host([data-theme=old]) .switcher button[aria-pressed=false] { color:#14143b }
@@ -276,34 +269,58 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
 /* Archive cover and optional unmodified local artwork. */
 #archive { padding:0 0 1px }
 .archive-cover {
-  display:grid;align-items:center;position:relative;overflow:hidden;min-height:210px;aspect-ratio:3.35;container-type:inline-size;
-  background:radial-gradient(ellipse 45% 96% at 13% 53%,#2532e7bb,transparent 60%),
-    radial-gradient(ellipse 31% 108% at 33% 32%,#33b6a6ad,transparent 68%),
-    radial-gradient(ellipse 54% 90% at 90% 58%,#ef7d28cf,transparent 72%),
-    radial-gradient(ellipse 52% 87% at 61% 46%,#ffc74c7d,transparent 74%),
-    conic-gradient(from -25deg at 41% 50%,#126937,#3a5131,#473411,#092619,#080e1c,#106647)
+  position:relative;overflow:hidden;isolation:isolate;aspect-ratio:916/568;container-type:inline-size;
+  background:radial-gradient(ellipse 33% 35% at 19% 49%,#001bc9 8%,#1059ffe8 34%,transparent 78%),
+    radial-gradient(ellipse 30% 46% at 29% 31%,#6efbfa 9%,#15afa5b8 42%,transparent 75%),
+    radial-gradient(ellipse 36% 39% at 39% 52%,#4887ba 4%,transparent 83%),
+    radial-gradient(ellipse 20% 35% at 9% 41%,#5ee4ff 5%,transparent 83%),
+    radial-gradient(ellipse 35% 27% at 67% 48%,#db9166 2%,transparent 82%),
+    radial-gradient(ellipse 40% 42% at 83% 51%,#df7623 5%,#bf300fc9 38%,transparent 80%),
+    radial-gradient(ellipse 36% 71% at 86% 34%,#ffc833 6%,transparent 82%),
+    radial-gradient(ellipse 32% 53% at 43% 74%,#1ebe41 8%,transparent 84%),
+    linear-gradient(132deg,#111505,#1a8a40 18%,#9c8826 42%,#111114 62%,#842f13);
 }
-.cover-letters { padding:2.5% 3%;font-size:15cqw;background:linear-gradient(108deg,#2d6affae,#5fe4dd7a,#fd836d9c);mix-blend-mode:hard-light }
+#archive-mist { position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:hard-light;opacity:.61 }
+.archive-cover:not(.has-file)::after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(#0b130586,#07100660 29.4%,transparent 29.5% 64%,#0b100992 64.2%,#080906dd);
+}
+.cover-letters {
+  position:absolute;left:4.1%;right:2.6%;top:37%;height:19.2%;display:flex;justify-content:space-between;
+  mix-blend-mode:multiply;opacity:.88;font:bold 15cqw/.86 Arial,sans-serif;color:#111;
+}
+.cover-letters span { width:10.3% }
+.cover-letters span:first-child,.cover-letters [data-art="e"] { width:8.5% }
+.cover-letters span:nth-child(2) { width:9.6% }
+.cover-letters span:nth-child(3) { width:7.9% }
+.cover-letters [data-art="r"] { width:11.6% }
+.cover-letters [data-art="grid"]:has(img)::after {
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,#062b0f88 0 1px,transparent 1px 3px,#9fb23966 3px 4px,transparent 4px 6px),
+    repeating-linear-gradient(#040124b0 0 2px,transparent 2px 4px,#04b3b755 4px 5px);
+}
+.cover-letters span:first-child:has(img) { clip-path:polygon(0 0,100% 0,100% 18%,28% 18%,28% 40%,89% 40%,89% 58%,28% 58%,28% 82%,100% 82%,100% 100%,0 100%) }
+.cover-letters span:nth-child(2):has(img) { clip-path:polygon(evenodd,0 0,59% 0,79% 3%,91% 10%,98% 19%,100% 32%,97% 44%,90% 53%,77% 60%,58% 63%,27% 63%,27% 100%,0 100%,0 0,27% 18%,27% 46%,57% 46%,70% 42%,74% 33%,72% 24%,61% 18%,27% 18%) }
+.cover-letters span:nth-child(3):has(img) { clip-path:polygon(0 0,34% 0,34% 82%,100% 82%,100% 100%,0 100%) }
 .archive-text { margin:0 auto;max-width:740px;padding:24px clamp(18px,5vw,36px) }
 .archive-text p { margin:10px 0;font-size:15px }
 .archive-text details { margin:16px 0 0;border-top:1px solid #dce4dd;padding-top:12px }
 .archive-text summary { cursor:pointer;font-size:15px;font-weight:650 }
 .art-inputs { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:12px }
 .art-inputs input { font-size:13px }
-.classic-logo.has-file .type-logo,.archive-cover.has-file .cover-letters { display:none }
-.has-file img { width:100%;height:100%;display:block;object-fit:contain }
-.classic-logo.full-design img { width:200%;height:auto;margin-left:-50% }
+.classic-logo.has-file [data-art],.archive-cover.has-file .cover-letters,.archive-cover.has-file canvas { display:none }
+.has-file > img { width:100%;height:100%;display:block;object-fit:contain }
 .archive-cover.has-file { background:#0a2521;display:block;min-height:0;aspect-ratio:2.05 }
-.archive-cover.phone-shot img { width:100%;height:auto;position:absolute;top:-103% }
+/* The 916×2048 Instagram capture contains unobscured artwork from y=390 to y=870. */
+.archive-cover.phone-shot { aspect-ratio:916/480 }
+.archive-cover.phone-shot > img { width:100%;height:auto;position:absolute;top:-81.25% }
 
 @media(max-width:1080px) {
-  :host([data-theme=old]) .credit { position:static;display:block;margin-top:10px;font-size:11px }
   :host([data-theme=old]) .old-head { padding-top:60px;margin-bottom:14px }
   :host([data-theme=old]) .fields,.chips { column-gap:3vw }
   .classic-logo { width:min(60vw,61vh) }
 }
 @media(max-width:740px) {
-  :host([data-theme=old]) .credit { font-size:11px }
   :host([data-theme=old]) .switcher { right:60px }
   .classic-logo { width:min(74vw,44vh) }
   :host([data-theme=old]) .fields { grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px }
@@ -322,8 +339,6 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
   :host([data-theme=old]) .chips { margin-top:15px }
   :host([data-theme=old]) .actions { gap:6px;margin-top:10px }
   :host([data-theme=old]) .purpose { margin-top:7px }
-  .archive-cover { min-height:174px }
-  .cover-letters { margin-top:25px }
 }
 @media(max-width:395px) {
   :host([data-theme=old]) .fields label { align-self:end }
@@ -372,6 +387,18 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
 .studio-top {height:76px;display:flex;align-items:center;gap:16px;color:#91a8bf}
 .studio-top b {letter-spacing:-.06em;font-size:23px;color:#cdfff7}
 .studio-top span {font-size:13px;padding-left:16px;border-left:1px solid #354862}
+#open-trailer {margin:5px 0 0;padding-inline:10px}
+#trailer-hint {margin:6px 0 14px;text-align:center;color:var(--muted)}
+:host([data-theme=led]) #open-trailer:hover {background:#cefff3}
+#trailer-panel:not([hidden]) ~ * {display:none!important}
+#trailer {display:block;width:100%;aspect-ratio:16/9;object-fit:contain;max-height:calc(100dvh - 160px);min-height:144px;background:#000;border-radius:14px}
+.trailer-tools {display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+#trailer-download {color:var(--mint);text-underline-offset:4px;font-size:14px;margin-left:auto}
+#trailer-error {color:#f7d586}
+@media(max-width:520px) {
+  .trailer-tools button {flex:1;padding-inline:4px;font-size:13px}
+  #trailer-download {width:100%;text-align:center;padding:5px}
+}
 .studio-main {display:grid;grid-template-columns:minmax(0,1fr) minmax(282px,29%);gap:clamp(16px,2.3vw,40px);align-items:center}
 .visual {background:#101e31;border:1px solid #2a4155;border-radius:18px;overflow:hidden}
 #display {position:relative;isolation:isolate;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:radial-gradient(ellipse at 56% 70%,#245881,#091321)}
@@ -466,6 +493,56 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
 .moments {display:flex;flex-wrap:wrap;gap:0 18px}
 :host([data-theme=led]) #drops,:host([data-theme=led]) #effects {min-height:30px;font-size:12px;background:none;color:#9bf5db;border:0;text-decoration:underline;text-underline-offset:3px;padding:5px 0;margin-top:6px}
 :host([data-theme=led]) #effects[aria-pressed=false] {color:#b5cbde}
+
+/* File review. Use the active theme’s ink, borders and action colours. */
+#attach { display:inline-flex;align-items:center;justify-content:center;gap:6px }
+#attachment-panel {
+  width:min(100%,710px);margin:16px auto 0;padding:15px 17px;
+  border:1px solid var(--line);border-radius:15px;background:#f5f9f6;scroll-margin:16px;
+}
+:host([data-theme=old]) #attachment-panel { order:-1;background:#f6f7fc }
+:host([data-theme=led]) #attachment-panel { order:-1;margin-inline:0;background:#0c192a }
+.attachment-top,.attachment-result,#attachment-fix { display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px }
+.attachment-top { margin-bottom:6px }
+#attachment-cancel,#attachment-jump { min-height:32px;padding:6px 10px;font-size:13px }
+#attachment-title { outline:none }
+#attachment-editor { margin-top:14px }
+#attachment-text {
+  color:var(--ink);background:white;border-radius:9px;border:1px solid #b5cac2;width:100%;
+  font:400 16px/1.6 system-ui,sans-serif;display:block;resize:vertical;min-height:92px;max-height:43vh;
+  padding:9px 11px;margin:5px 0;tab-size:2;
+}
+:host([data-theme=led]) #attachment-text { border-color:#38536c;background:#112036 }
+#attachment-status { font-size:14px;font-weight:600;color:var(--ink);margin:6px 0 }
+#attachment-status.warning { color:#a22913 }
+:host([data-theme=led]) #attachment-status.warning { color:#ffbea8 }
+#attachment-fix { align-items:flex-end;margin-top:8px }
+#attachment-fix label { flex:1 1 180px }
+#attachment-add { margin-top:11px }
+@media (max-width:510px) {
+  #attachment-panel { padding:12px }
+  #attachment-fix button { flex-grow:1 }
+}
+
+.rosters { width:min(710px,100%);margin:0 auto 16px;font-size:14px }
+.rosters details {border:1px solid var(--line);border-radius:12px;padding:10px 13px}
+.rosters summary {cursor:pointer;font-weight:650;line-height:1.6}
+#group-caption {float:right;font-variant-numeric:tabular-nums;font-weight:500;color:var(--muted)}
+#group-nav,.group-plan {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end;margin-bottom:12px}
+.group-plan {grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+.group-plan-footer {display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between}
+#group-split {background:var(--ink);color:white}
+#group-total {font-size:13px;margin:10px 0}
+#group-error:not(:empty) {margin-top:10px;color:#ad351a}
+:host([data-theme=led]) #group-error {color:#ffd0ac}
+:host([data-theme=led]) #group-split {background:var(--mint);color:#06211c}
+:host(:not([data-theme=new])) .rosters {margin:12px auto}
+@media(max-width:600px) {
+  .group-plan {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #group-split {grid-column:1/-1}
+  #group-nav {grid-template-columns:1fr}
+  .rosters summary {font-size:13px}
+}
 </style></template>
 <script>(() => {
 'use strict'
@@ -548,6 +625,315 @@ function records(csv) {
         group.length > 100 || /[\p{Cc}\uFFFD]/u.test(line)) throw new InputError(`Nieprawidłowe dane w wierszu ${row}.`)
     return { name, email, role, school, group, firstname, lastname, phone }
   })
+}
+
+// Drafts from photos and text files can have gaps. Keep the original line numbers
+// so the editor can repair one row without changing any other lines.
+function reviewContacts(text, existing = new Set()) {
+  const batch = []
+  const problem = (message, line, complete) => ({ batch, message, line, complete })
+  if (text.length > maxBytes || new TextEncoder().encode(text).byteLength > maxBytes)
+    return problem('Lista może mieć do 2 MB.')
+  const lines = text.split(/\r\n?|\n/)
+  const seen = new Set(existing.keys())
+  let header, delimiter, started = false
+  for (let i = 0; i < lines.length; i++) {
+    const line = i + 1
+    if (!lines[i].trim()) continue
+    if (batch.length >= capacity) return problem('Lista może mieć do ' + capacity + ' osób.', line)
+    if (lines[i].length > 1024 || /[\p{Cc}\uFFFD]/u.test(lines[i].replaceAll('\t', '')))
+      return problem('Sprawdź długość wiersza i kodowanie UTF-8.', line)
+    // Never strip a numeric prefix from a CSV field, e.g. 12.anna@example.test.
+    const raw = header ? lines[i] : lines[i].trim().replace(/^(?:\(?\d+\s*[.):;,|–-]|\d+(?=\s)|[•·*-])\s*/u, '')
+    const sep = delimiter || raw.match(/[;,|\t]/)?.[0]
+    let parts
+    try {
+      parts = sep ? fields(raw, sep, line) : raw.split(/\s+/)
+    } catch (error) { return problem(error.message, line) }
+    if (!started) {
+      started = true
+      const keys = parts.map(part => part.toLowerCase()).map(key => columnAliases.get(key) ?? key)
+      if (keys.includes('firstname') && keys.includes('lastname')) {
+        if (new Set(keys).size !== keys.length || keys.some(key => !['firstname','lastname','email','phone'].includes(key)))
+          return problem('Sprawdź nagłówki. Użyj pól imię, nazwisko, email i telefon.', line)
+        if (sep) {
+          delimiter = sep
+          // A list of names can be completed in place, one email at a time.
+          header = keys.includes('email') ? keys : [...keys, 'email']
+        }
+        continue
+      }
+    }
+    let first, last, address, phone, complete
+    if (header) {
+      if (parts.length > header.length) return problem('Za dużo kolumn.', line)
+      ;[first,last,address,phone] = ['firstname','lastname','email','phone'].map(k => parts[header.indexOf(k)])
+      complete = mail => {
+        parts[header.indexOf('email')] = mail
+        return parts.map(p => p.includes(delimiter) || p.includes('"') ? '"' + p.replaceAll('"','""') + '"' : p).join(delimiter)
+      }
+    } else {
+      // The first two tokens are the minimum name. A phone may span several tokens.
+      const words = parts.join(' ').trim().split(/\s+/)
+      const boundary = words.findIndex(w => /[@\d+]/.test(w))
+      const names = boundary < 0 ? words : words.slice(0, boundary)
+      const rest = words.slice(names.length)
+      first = names.shift()
+      last = names.join(' ')
+      if (rest[0]?.includes('@')) address = rest.shift()
+      phone = rest.join(' ')
+      complete = mail => [first,last,mail,phone].filter(Boolean).join(' ')
+    }
+    const name = first + ' ' + last
+    if (!first || !last || name.length > 120 || ![first,last].every(p => /^\p{L}[\p{L}\p{M}’ʼ'. -]*$/u.test(p)))
+      return problem('Sprawdź imię i nazwisko.', line)
+    const email = address?.toLowerCase()
+    if (!email) return problem('Brakuje adresu e-mail.', line, complete)
+    if (!validEmail(email)) return problem('Popraw adres e-mail.', line)
+    if (phone && !validPhone(phone)) return problem('Popraw telefon lub usuń numer.', line)
+    if (seen.has(email)) return problem('Powtórzony adres e-mail.', line)
+    seen.add(email)
+    batch.push({ name, firstname: first, lastname: last, email, phone: phone || '' })
+  }
+  return batch.length ? { batch } : problem('Wpisz co najmniej jedną osobę.')
+}
+
+// All rosters live in memory. A failed import or split leaves every group intact.
+function createGroups(limit) {
+  const empty = index => ({name:'Grupa '+(index+1), people:new Map()})
+  let groups = [empty(0)], size = limit
+  const all = () => groups.flatMap(group => [...group.people.values()])
+  const total = () => groups.reduce((sum,g)=>sum+g.people.size,0)
+  function split(number, perGroup) {
+    if (!Number.isInteger(number) || !Number.isInteger(perGroup) || number < 1 || perGroup < 1 || number*perGroup > limit)
+      return 'Wpisz dodatnie liczby całkowite. Łącznie grupy mogą mieć do '+limit+' miejsc.'
+    if (number*perGroup < total()) return 'Za mało miejsc dla obecnej listy. Zwiększ liczbę lub wielkość grup.'
+    const next = Array.from({length:number},(_,i)=>empty(i))
+    all().forEach((person,index)=>{
+      const copy = {...person}
+      delete copy.badge
+      next[Math.floor(index/perGroup)].people.set(copy.email,copy)
+    })
+    groups=next
+    size=perGroup
+    return ''
+  }
+  function add(batch, index, distribute) {
+    if (batch.length+total() > size*groups.length)
+      return 'Za mało miejsc. Zmień podział na grupy lub zmniejsz listę. Limit wynosi '+limit+' osób.'
+    if (!distribute && groups[index].people.size+batch.length>size)
+      return 'Brakuje miejsc w tej grupie. Wybierz inną grupę.'
+    const used=new Set(all().map(p=>p.email))
+    for(const person of batch){
+      if(used.has(person.email))return 'Powtórzony adres e-mail. Lista pozostała bez zmian.'
+      used.add(person.email)
+    }
+    let cursor=index
+    for(const person of batch){
+      while(groups[cursor].people.size===size)cursor=(cursor+1)%groups.length
+      groups[cursor].people.set(person.email,person)
+    }
+    return ''
+  }
+  return {get groups(){return groups},get size(){return size},total,split,add}
+}
+
+// One photo, one short-lived worker. No upload, persistent storage or third-party loader.
+// The offline export supplies blob URLs in place of same-origin static asset paths.
+async function scanList(file, asset, progress = () => {}) {
+  if (!file || file.size > 16 * 1024 * 1024) throw new Error('Wybierz zdjęcie do 16 MB.')
+  const head = new Uint8Array(await file.slice(0, 12).arrayBuffer())
+  const starts = (...bytes) => bytes.every((b, i) => head[i] === b)
+  const signature = String.fromCharCode(...head)
+  const type = starts(255, 216, 255) ? 'image/jpeg'
+    : starts(137, 80, 78, 71, 13, 10, 26, 10) ? 'image/png'
+    : signature.startsWith('RIFF') && signature.endsWith('WEBP') ? 'image/webp' : ''
+  if (!type || (file.type && type !== file.type)) throw new Error('Wybierz zdjęcie JPG, PNG lub WebP.')
+  progress(0)
+
+  // A printed register can have a continuous grid, even in a slightly tilted photo.
+  // Find connected dark strokes spanning much of the page and erase only thin rules
+  // or sparse grids, not broad shadows. Work on the bounded canvas, never the file.
+  function removeGrid(ctx, width, height) {
+    const pixels = ctx.getImageData(0, 0, width, height)
+    const rgba = pixels.data
+    const mask = new Uint8Array(width * height)
+    for (let i = 0; i < mask.length; i++) mask[i] = rgba[i * 4 + 1] < 190
+    const queue = new Int32Array(mask.length)
+    for (let i = 0; i < mask.length; i++) {
+      if (!mask[i]) continue
+      let left = width, right = 0, top = height, bottom = 0, size = 1
+      mask[i] = 0
+      queue[0] = i
+      for (let j = 0; j < size; j++) {
+        const pos = queue[j], x = pos % width, y = Math.floor(pos / width)
+        left = Math.min(x, left)
+        right = Math.max(x, right)
+        top = Math.min(y, top)
+        bottom = Math.max(y, bottom)
+        for (let row = Math.max(0, y - 1); row <= Math.min(y + 1, height - 1); row++) {
+          const end = row * width + Math.min(x + 1, width - 1)
+          for (let k = row * width + Math.max(x - 1, 0); k <= end; k++) {
+            if (!mask[k]) continue
+            mask[k] = 0
+            queue[size++] = k
+          }
+        }
+      }
+      const w = right - left + 1, h = bottom - top + 1
+      if (w < Math.max(120, width * 0.35) && h < Math.max(120, height * 0.4)) continue
+      if (Math.min(w, h) > 8 && size > w * h * 0.15) continue
+      for (let j = 0; j < size; j++) {
+        const offset = queue[j] * 4
+        rgba[offset] = rgba[offset + 1] = rgba[offset + 2] = 255
+      }
+    }
+    ctx.putImageData(pixels, 0, 0)
+  }
+
+  // Flatten transparency and apply EXIF orientation before discarding the metadata.
+  const canvas = document.createElement('canvas')
+  let bitmap
+  try {
+    bitmap = await createImageBitmap(file)
+    const { width, height } = bitmap
+    if (width * height > 48000000) throw new Error()
+    const scale = Math.min(2, Math.max(1, 1600 / width), 3000 / Math.max(width, height),
+      Math.sqrt(6000000 / (width * height)))
+    canvas.width = Math.round(width * scale)
+    canvas.height = Math.round(height * scale)
+    const ctx = canvas.getContext('2d', { alpha: false })
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    removeGrid(ctx, canvas.width, canvas.height)
+  } catch {
+    throw new Error('Nie można otworzyć zdjęcia. Wybierz czytelne zdjęcie do 48 megapikseli.')
+  } finally {
+    bitmap?.close()
+  }
+  const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
+  canvas.width = canvas.height = 1
+  if (!png) throw new Error('Nie udało się odczytać zdjęcia. Spróbuj mniejszego pliku.')
+  const image = await png.arrayBuffer()
+  progress(0.1)
+
+  // This function runs in a classic worker alongside the pinned Tesseract core.
+  function recognize() {
+    self.onmessage = async ({ data: { wasm, language, symbols, image } }) => {
+      try {
+        let secondPass = false
+        const core = await TesseractCore({
+          wasmBinary: new Uint8Array(wasm),
+          print() {}, printErr() {},
+          TesseractProgress(percent) {
+            const fraction = Math.max(0, Math.min(1, (percent - 30) / 70))
+            self.postMessage({ fraction: secondPass ? 0.72 + 0.25 * fraction : 0.35 + 0.37 * fraction })
+          }
+        })
+        core.FS.writeFile('/pol.traineddata', new Uint8Array(language))
+        core.FS.writeFile('/input', new Uint8Array(image))
+        const api = new core.TessBaseAPI()
+        if (api.Init(null, 'pol', 1, null) === -1) throw new Error()
+        api.SetVariable('user_defined_dpi', '300')
+        // Estimate camera tilt, then read as a single block so names and emails stay on one row.
+        api.SetVariable('tessedit_pageseg_mode', '3')
+        if (api.SetImageFile(1, 0) === 1) throw new Error()
+        api.FindLines()
+        const angle = api.GetGradient()
+        const deskew = Math.abs(angle) >= 0.005 && Math.abs(angle) < 0.24 ? angle : 0
+        api.SetVariable('tessedit_pageseg_mode', '6')
+        if (api.SetImageFile(1, deskew) === 1) throw new Error()
+        self.postMessage({ fraction: 0.35 })
+        api.Recognize(null)
+        let text = api.GetUTF8Text()
+        api.End()
+
+        // The Polish character set has no @. Never invent an address by swapping Q for @.
+        // Accept a symbol only when a second OCR pass reads it in the same word and
+        // the rest of that word is identical, preserving all Polish spellings.
+        if (/\S\.[a-z]{2,}/i.test(text)) {
+          secondPass = true
+          core.FS.writeFile('/eng.traineddata', new Uint8Array(symbols))
+          const email = new core.TessBaseAPI()
+          if (email.Init(null, 'eng', 1, null) === -1) throw new Error()
+          email.SetVariable('user_defined_dpi', '300')
+          email.SetVariable('tessedit_pageseg_mode', '6')
+          if (email.SetImageFile(1, deskew) === 1) throw new Error()
+          email.Recognize(null)
+          const lines = email.GetUTF8Text().split('\n')
+          email.End()
+          const rows = text.split('\n')
+          if (lines.length === rows.length) {
+            text = rows.map((row, i) => {
+              const expected = lines[i].match(/\S+/g) || []
+              if (expected.length !== (row.match(/\S+/g) || []).length) return row
+              let word = 0
+              return row.replace(/\S+/g, token => {
+                const candidate = expected[word++]
+                const at = candidate.indexOf('@')
+                if (at < 1 || !candidate.slice(at).includes('.')) return token
+                const check = token.slice(0, at) + '@' + token.slice(at + 1)
+                return check.toLowerCase() === candidate.toLowerCase() ? check : token
+              })
+            }).join('\n')
+          }
+        }
+        self.postMessage({ text })
+      } catch {
+        self.postMessage({ failed: true })
+      }
+    }
+  }
+
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 90000)
+  const load = async (name, integrity) => {
+    const url = new URL(asset('ocr/' + name), document.baseURI)
+    if (url.protocol !== 'blob:' && (url.origin !== location.origin || !['https:', 'http:'].includes(url.protocol))) {
+      throw new Error()
+    }
+    const response = await fetch(url, {
+      signal: controller.signal, credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', integrity
+    })
+    if (!response.ok) throw new Error()
+    return response.arrayBuffer()
+  }
+
+  let worker, src
+  try {
+    const [js, wasm, language, symbols] = await Promise.all([
+      load('core.js', 'sha256-ZRDvxOi0XFRl3zBnm5kR/+AHHNLumC+gZOb1E27y3oU='),
+      load('core.wasm', 'sha256-ZrF99uIMUymhf/qcICpH6qPjJQCyU9TH845/K8AUV8M='),
+      load('pol.traineddata', 'sha256-AricrYGfE3RjG0o8kr2secIUFQ+Xo2ht943myMMHgts='),
+      load('eng.traineddata', 'sha256-shEYUc1gNvQil98fHd+UaYX4ZWpzYA87kkEcMvaRyrA=')
+    ])
+    progress(0.25)
+    src = URL.createObjectURL(new Blob([js, '\n(', recognize.toString(), ')()'], { type: 'text/javascript' }))
+    worker = new Worker(src)
+    const text = await new Promise((resolve, reject) => {
+      let last = 0.25
+      controller.signal.onabort = () => reject(new Error())
+      worker.onerror = event => { event.preventDefault(); reject(new Error()) }
+      worker.onmessage = ({ data }) => {
+        if (data.failed) reject(new Error())
+        else if (typeof data.text === 'string') resolve(data.text)
+        else if (data.fraction > last) progress(last = data.fraction)
+      }
+      worker.postMessage({ wasm, language, symbols, image }, [wasm, language, symbols, image])
+    })
+    progress(1)
+    return text
+  } catch {
+    if (controller.signal.aborted) throw new Error('Odczyt trwał za długo. Przytnij zdjęcie do samej listy i spróbuj ponownie.')
+    throw new Error('Nie udało się uruchomić odczytu zdjęcia. Spróbuj w aktualnej przeglądarce lub wklej tekst.')
+  } finally {
+    clearTimeout(timeout)
+    controller.abort()
+    worker?.terminate()
+    if (src) URL.revokeObjectURL(src)
+  }
 }
 
 // Two small, deterministic height fields. All surface lighting is baked once,
@@ -701,7 +1087,7 @@ function makeClouds() {
 }
 
 // A time-addressable flame field. No simulation history, timers or asset requests.
-function makeFire() {
+function makeFire({scale=1, feather=3.4, samples=96}={}) {
   let state = 1731419
   function random() {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0
@@ -789,7 +1175,7 @@ function makeFire() {
         const wisp = side * (.53 - Math.abs(y)*1.46 + tongue*.31 + curl*.23) - .08 - up*1.8
         const fire = Math.max(core, wisp)
         const intensity = clamp(fire * .94)
-        const body = clamp((fire+.04)*3.4) * tail
+        const body = clamp((fire+.04)*feather) * tail
         const soot = clamp((roll*.48+curl*.24+thread*.12+.34) * 1.5)
           * clamp(1 - Math.max(0, outer) * 4.8) * clamp((t-.24)*2.6) * tail
         const haze = (1-body) * soot * .29
@@ -815,14 +1201,14 @@ function makeFire() {
     ctx.save()
     try {
       const alpha = ctx.globalAlpha
-      const sampleLimit = Math.min(96, Math.sqrt(55296 / Math.max(1, glyphs.length)))
+      const sampleLimit = Math.min(samples, Math.sqrt(6 * samples * samples / Math.max(1, glyphs.length)))
       ctx.imageSmoothingEnabled = true
       for (let i = 0; i < glyphs.length; i++) {
         const {x,y,w,h,heat} = glyphs[i]
         if (!(heat > 0 && h > 0 && w > 0)) continue
         if (!buffer) init(ctx)
         const power = clamp(heat)
-        const unit = Math.min(149, h*.93, w*1.26)
+        const unit = scale * Math.min(149, h*.93, w*1.26)
         const dw = w + .76*unit, dh = 2.17*unit
         const detail = Math.min(.64, sampleLimit/Math.sqrt(dw*dh))
         const nx = Math.min(stride-1, Math.max(32, Math.ceil(dw*detail)))
@@ -1016,8 +1402,7 @@ function makeWave() {
 
 
 
-function makeElements(sheet) {
-  const clouds=makeClouds(), fire=makeFire(), wave=makeWave()
+function makeElements(sheet, effectsOnly=false) {
   const tau=Math.PI*2
   const sat=x=>Math.max(0,Math.min(1,x))
   const ease=(a,b,x)=>{const t=sat((x-a)/(b-a));return t*t*(3-2*t)}
@@ -1179,6 +1564,8 @@ function makeElements(sheet) {
     }
     c.restore()
   }
+  if(effectsOnly)return {branch,umbrella,condensation}
+  const clouds=makeClouds(), fire=makeFire(), wave=makeWave()
   return (ctx,t,boxes,mask,logo=true)=>{
     ctx.save()
     ctx.setTransform(ctx.canvas.width/1280,0,0,ctx.canvas.height/720,0,0)
@@ -1513,6 +1900,9 @@ function ledStudio(root, asset) {
   const get = id => root.getElementById(id)
   const stage = get('display')
   const video = get('weather')
+  const trailer = get('trailer')
+  const trailerPanel = get('trailer-panel')
+  const openTrailer = get('open-trailer')
   const canvas = get('letters')
   const overlay = get('elements')
   const effects = overlay.getContext('2d')
@@ -1614,8 +2004,10 @@ function ledStudio(root, asset) {
       lastTime=-1
     }
   }
+  const stageVisible = () => visible && trailerPanel.hidden && !document.hidden
+  const trailerVisible = () => visible && !trailerPanel.hidden && !document.hidden
   function draw(force=true) {
-    if(!visible || document.hidden) return
+    if(!stageVisible()) return
     const time = video.currentTime
     if (!video.seeking && video.readyState>=2) setScene(Math.min(5,Math.floor(time/3)))
     if (!model || (!force && Math.abs(time-lastTime)<1/30)) return
@@ -1633,16 +2025,17 @@ function ledStudio(root, asset) {
   }
   function loop(){
     animation=null
-    if(!visible || stopped || document.hidden) return
+    if(!stageVisible() || stopped) return
     draw(false)
     animation=requestAnimationFrame(loop)
   }
   function play(){
     cancelAnimationFrame(animation)
-    if (!visible || stopped || document.hidden || (!model && !fallback)) video.pause()
+    if (!trailerVisible() && !trailer.paused) trailer.pause()
+    if (!stageVisible() || stopped || (!model && !fallback)) video.pause()
     else {
       video.play().catch(error=>{
-        if (error.name!=='AbortError' && visible){
+        if (error.name!=='AbortError' && stageVisible()){
           stopped=true
           play()
         }
@@ -1652,6 +2045,39 @@ function ledStudio(root, asset) {
     get('pause').textContent=stopped?'▶ Odtwórz':'Ⅱ Pauza'
     stage.classList.toggle('paused',stopped)
     draw()
+  }
+  // Only a direct click starts audio, including when the tab becomes visible again.
+  function showTrailer(){
+    if(!visible || document.hidden) return
+    trailerPanel.hidden=false
+    openTrailer.setAttribute('aria-expanded','true')
+    play()
+    get('trailer-error').hidden=true
+    if(!trailer.hasAttribute('src') || trailer.error){
+      trailer.src=asset('Plususers-Trailer.mp4')
+      get('trailer-download').href=trailer.src
+    } else trailer.currentTime=0
+    trailer.play().catch(error=>{
+      if(error.name!=='AbortError' && !trailerPanel.hidden) get('trailer-error').hidden=false
+    })
+    root.querySelector('dialog').scrollTop=0
+    trailer.focus({preventScroll:true})
+  }
+  function hideTrailer(){
+    trailer.pause()
+    trailerPanel.hidden=true
+    openTrailer.setAttribute('aria-expanded','false')
+  }
+  trailer.onplay=()=>{
+    if(!trailerVisible()) trailer.pause()
+    else get('trailer-error').hidden=true
+  }
+  openTrailer.onclick=showTrailer
+  get('trailer-replay').onclick=showTrailer
+  get('trailer-back').onclick=()=>{
+    hideTrailer()
+    play()
+    openTrailer.focus()
   }
   function changeWord(line) {
     const content=Array.from(line.normalize('NFC')).filter(k=>symbols.some(s=>s.includes(k))||k===' ').slice(0,14)
@@ -1749,6 +2175,7 @@ function ledStudio(root, asset) {
   }
   return active=>{
     visible=active
+    if (!visible && !trailerPanel.hidden) hideTrailer()
     if (active) {
       clearTimeout(restoreTimer)
       init??=load()
@@ -1772,16 +2199,50 @@ function ledStudio(root, asset) {
 
 
 
+
+
+// A static, deterministic mist layer for the reconstructed EPLUSUSER banner.
+function paintArchiveMist(canvas) {
+  const ctx=canvas.getContext('2d')
+  if (!ctx) return
+  const {width,height}=canvas
+  const field=new Float32Array(256*256)
+  let seed=12032023
+  for (let i=0;i<field.length;i++) {
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    field[i]=seed/4294967296-.5
+  }
+  function noise(x,y) {
+    const i=Math.floor(x), j=Math.floor(y)
+    const a=i&255, b=(i+1)&255, c=(j&255)<<8, d=((j+1)&255)<<8
+    x-=i
+    y-=j
+    x*=x*(3-2*x)
+    y*=y*(3-2*y)
+    return (1-y)*((1-x)*field[a+c]+x*field[b+c])+y*((1-x)*field[a+d]+x*field[b+d])
+  }
+  const mist=ctx.createImageData(width,height)
+  let p=0
+  for(let j=0;j<height;j++) for(let i=0;i<width;i++){
+    const x=i/width*8, y=j/height*4.5
+    const u=x+.7*noise(x,y)+.21*noise(3*x,3*y)
+    const v=y+.61*noise(y+13,x)+.18*noise(4*y,4*x)
+    const fog=noise(u,v)+.55*noise(2*u,2*v)+.3*noise(4*u,4*v)+.18*noise(9*u,9*v)+.09*noise(24*u,24*v)
+    const tone=130+185*fog+10*field[(i+341*j)&65535]
+    mist.data[p++]=tone
+    mist.data[p++]=tone
+    mist.data[p++]=tone
+    mist.data[p++]=255
+  }
+  ctx.putImageData(mist,0,0)
+}
+
 // No personal data leaves the demo. The same component runs in the
 // article, the standalone file and the local dashboard. Only static HTML is parsed.
 class PlusUsers extends HTMLElement {
   connectedCallback() {
-    if (this.shadowRoot) return
+    if (this.shadowRoot) return this.syncPlayer()
     const root = this.attachShadow({ mode: 'open' })
-    const textureText = text => [...text].map((ch, i) =>
-      '<span class="letter l-' + ch + (ch === 'S' && i === text.length - 1 ? ' last-s' : '') + '">' + ch + '</span>'
-    ).join('')
-    const cross = '<span class="cross"><i></i><b></b></span>'
     root.innerHTML = `
       <section class="launch">
         <div><b>+users</b><span>Jeden formularz dla całej grupy</span></div>
@@ -1796,18 +2257,23 @@ class PlusUsers extends HTMLElement {
         <button id="history" type="button" aria-controls="archive" aria-expanded="false">Historia</button>
         <button id="close" aria-label="Zamknij formularz" type="button">×</button>
         <section id="archive" aria-label="Historia projektu" hidden>
-          <div class="archive-cover" aria-label="EPLUSUSER, rekonstrukcja typograficzna">
-            <div class="cover-letters" aria-hidden="true">${textureText('EPLUSUSER')}</div>
+          <div class="archive-cover" role="img" aria-label="EPLUSUSER, rekonstrukcja baneru">
+            <canvas id="archive-mist" width="732" height="454" aria-hidden="true"></canvas>
+            <div class="cover-letters" aria-hidden="true">
+              <span data-art="grid">E</span><span data-art="grid">P</span><span data-art="grid">L</span>
+              <span data-art="u">U</span><span data-art="circuit">S</span><span data-art="u">U</span>
+              <span data-art="mosaic">S</span><span data-art="e">E</span><span data-art="r">R</span>
+            </div>
           </div>
           <div class="archive-text">
             <div class="overline">terraforming_planet &nbsp; / &nbsp; <time datetime="2023-03-12">12 marca 2023</time></div>
             <h2 tabindex="-1" id="archive-title">Od EPLUSUSER do +users</h2>
             <p>Na zrzucie z Instagrama widać napis EPLUSUSER i opis „Wieloosobowa rejestracja użytkowników”. Autor wspomina, że obie grafiki narysował w GIMP-ie, a kod pierwszej strony napisał sam, bez pomocy AI.</p>
             <p>Na białym projekcie widać znak plus nad napisem USERS, cztery pary pól i małe kolorowe kwadraty. W lipcu 2024 r. opis +users pojawił się też w repozytorium ChatGpu.</p>
-            <p>Stary motyw odtwarza ten układ w HTML i CSS. W tej wersji dwa wiersze służą do wpisania dwóch osób. Baner i litery to współczesne rekonstrukcje. Pierwotnego pliku HTML nie udało się dotąd odnaleźć.</p>
+            <p>W motywie Stary znak +USERS, próbki pod polami i mały plus pochodzą z rysunku autora. Bez dostępu do oryginału na GitHubie strona korzysta z mniejszej kopii archiwalnej. Dwa wiersze formularza służą do wpisania dwóch osób. Baner EPLUSUSER powyżej jest rekonstrukcją. Pierwotnego pliku HTML nie udało się dotąd odnaleźć.</p>
             <details id="source"><summary>Zobacz archiwalny rysunek +USERS</summary>
               <img id="evidence" width="576" height="325" alt="Zachowany na zrzucie ekranu projekt z czterema parami pól">
-              <p>Fragment zrzutu repozytorium Terraforming-Planet. <a href="https://github.com/user-attachments/assets/67fbe3db-515d-4576-ab0d-1536004077e3" target="_blank" rel="noreferrer">Otwórz grafikę na GitHubie ↗</a></p>
+              <p>Fragment zrzutu repozytorium Terraforming-Planet. <a id="original-art" referrerpolicy="no-referrer" href="https://github.com/user-attachments/assets/67fbe3db-515d-4576-ab0d-1536004077e3" target="_blank" rel="noreferrer">Otwórz grafikę na GitHubie ↗</a></p>
             </details>
             <details id="load-art">
               <summary>Pokaż własne pliki z GIMP-a</summary>
@@ -1825,6 +2291,15 @@ class PlusUsers extends HTMLElement {
         <div class="shell">
           <section id="led-studio" aria-label="Studio liter 3D" hidden>
             <div class="studio-top"><b>+USERS</b> <span>Studio liter 3D</span></div>
+            <section id="trailer-panel" aria-label="Zwiastun +USERS" hidden>
+              <video id="trailer" controls playsinline preload="none" aria-label="Litery i żywioły. Zwiastun z dźwiękiem, 24 sekundy"></video>
+              <div class="trailer-tools">
+                <button id="trailer-back" type="button">← Wróć do studia</button>
+                <button id="trailer-replay" type="button">↻ Od początku</button>
+                <a id="trailer-download" download="Plususers-Trailer.mp4">Pobierz zwiastun MP4</a>
+              </div>
+              <p id="trailer-error" hidden role="status">Nie udało się odtworzyć zwiastuna. Spróbuj ponownie lub pobierz plik MP4.</p>
+            </section>
             <div class="studio-main">
               <div class="visual">
                 <div id="display" role="group">
@@ -1843,6 +2318,8 @@ class PlusUsers extends HTMLElement {
               <div class="editor">
                 <div class="overline">+users &nbsp; / &nbsp; 129 modeli</div>
                 <h3>Litery i żywioły</h3>
+                <button id="open-trailer" class="primary" type="button" aria-expanded="false" aria-controls="trailer-panel" aria-describedby="trailer-hint">▶ Zwiastun z dźwiękiem · 24 s</button>
+                <small id="trailer-hint">W filmie są błyski i odgłosy burzy.</small>
                 <p>Co trzy sekundy kolejny znak pokazuje krajobraz, a poprzedni odzyskuje swoją fakturę.</p>
                 <div id="scene" role="group" aria-label="Pogoda"></div>
                 <label for="inscription">Twój napis</label>
@@ -1861,7 +2338,7 @@ class PlusUsers extends HTMLElement {
             <div class="downloads">
               <span>Pobierz</span>
               <a data-model="Plususers-Zywioly-HD.mp4" download>Film HD · 12 s</a>
-              <a data-model="plus-users.glb" download>Logo GLB</a>
+              <a data-model="plus-users.glb" download>+USERS · rysunek autora w 3D (GLB)</a>
               <a data-model="alphabet.glb" download>Alfabet GLB</a>
               <a data-model="glyphs.zip" download>129 modeli w ZIP</a>
             </div>
@@ -1881,9 +2358,8 @@ class PlusUsers extends HTMLElement {
           <div class="panel">
             <div class="old-head">
               <div class="classic-logo" role="img" aria-label="+ USERS">
-                <div class="type-logo" aria-hidden="true">${cross}<div class="word">${textureText('USERS')}</div></div>
+                <span data-art="logo" aria-hidden="true">+USERS</span>
               </div>
-              <span class="credit">Rekonstrukcja HTML · według projektu autora</span>
             </div>
             <div class="overline" id="step">01 &nbsp; / &nbsp; Organizator</div>
             <h2 id="title" tabindex="-1">Rejestracja grupowa</h2>
@@ -1897,6 +2373,27 @@ class PlusUsers extends HTMLElement {
                   <option>Wyjazd firmowy</option><option>Szkoła</option><option>Turniej</option>
                 </select>
               </div>
+              <section class="rosters" aria-label="Podział listy">
+                <div id="group-nav" hidden>
+                  <label>Aktywna grupa<select id="group"></select></label>
+                  <label>Nazwa grupy<input type="text" id="group-name" maxlength="48" autocomplete="off"></label>
+                </div>
+                <details id="group-settings">
+                  <summary>Podziel listę na grupy <span id="group-caption">10 × 100</span></summary>
+                  <p>Ustaw liczbę grup i miejsc. Podzielimy listę po kolei. Import z pliku zapełni najpierw wybraną grupę, potem kolejne. Na końcu wróci do pierwszej.</p>
+                  <div class="group-plan">
+                    <label>Liczba grup<input id="group-number" type="number" min="1" max="2500" step="1" value="10"></label>
+                    <label>Miejsc w grupie<input id="group-size" type="number" min="1" max="2500" step="1" value="100"></label>
+                    <button type="button" id="group-split">Utwórz grupy</button>
+                  </div>
+                  <div class="group-plan-footer">
+                    <button type="button" class="text" id="group-sample">Demo · 10 grup po 100 osób</button>
+                    <button type="button" class="text" id="group-reset" hidden>Połącz w jedną listę</button>
+                  </div>
+                  <div id="group-error" role="alert"></div>
+                </details>
+                <p id="group-total" role="status" hidden></p>
+              </section>
               <form id="person" autocomplete="off" novalidate>
                 <div class="fields" id="row-one" role="group" aria-label="Pierwsza osoba">
                   <label>Imię<input id="first" required maxlength="119" placeholder="Anna" dir="auto"></label>
@@ -1910,14 +2407,41 @@ class PlusUsers extends HTMLElement {
                   <label><span>E-mail drugiej osoby</span><input id="email2" type="email" maxlength="254" placeholder="jan@example.test"></label>
                   <label><span>Telefon drugiej osoby (opcjonalnie)</span><input id="phone2" type="tel" maxlength="32" placeholder="+48 000 000 000"></label>
                 </div>
-                <div class="chips" aria-hidden="true">${[1,2,3,4].map(n=>'<span>'+ '<i></i>'.repeat(n) +'</span>').join('')}</div>
+                <div class="chips" aria-hidden="true"><span data-art="one"></span><span data-art="two"></span><span data-art="three"></span><span data-art="four"></span></div>
                 <div class="actions">
                   <button id="add" type="submit">+ Dodaj osobę</button>
                   <input type="file" id="file" accept=".csv,text/csv" hidden>
                   <button type="button" id="upload">Wczytaj CSV</button>
+                  <input type="file" id="attachment" accept="image/png,image/jpeg,image/webp,.txt,text/plain,.csv,text/csv" hidden>
+                  <button type="button" id="attach" aria-controls="attachment-panel" aria-expanded="false">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11 10.5 20.5a6 6 0 0 1-8.5-8.5l10-10a4 4 0 0 1 5.7 5.7l-9.5 9.5a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+                    Zdjęcie lub TXT
+                  </button>
                   <button type="button" class="text" id="sample">Wstaw 100 osób</button>
                 </div>
+                <span class="corner" data-art="corner" aria-hidden="true"></span>
               </form>
+              <section id="attachment-panel" aria-labelledby="attachment-title" hidden>
+                <div class="attachment-top">
+                  <h3 id="attachment-title" tabindex="-1">Sprawdź listę</h3>
+                  <button type="button" id="attachment-cancel">Anuluj</button>
+                </div>
+                <p>Plik zostaje na tym urządzeniu. Sprawdź pisownię imion, adresy e-mail i telefony przed dodaniem osób.</p>
+                <progress id="attachment-progress" max="1" aria-label="Odczyt pliku"></progress>
+                <div id="attachment-editor" hidden>
+                  <label for="attachment-text">Jedna osoba w każdym wierszu</label>
+                  <textarea id="attachment-text" rows="5" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Anna Nowak anna@example.test +48 000 000 000" aria-describedby="attachment-status"></textarea>
+                </div>
+                <div class="attachment-result">
+                  <p role="status" id="attachment-status"></p>
+                  <button type="button" id="attachment-jump" hidden>Pokaż wiersz</button>
+                </div>
+                <form id="attachment-fix" autocomplete="off" hidden>
+                  <label>Brakujący e-mail<input type="email" id="attachment-email" placeholder="anna@example.test" maxlength="254" spellcheck="false" required></label>
+                  <button>Uzupełnij</button>
+                </form>
+                <button class="primary" type="button" id="attachment-add" hidden>Dodaj do listy</button>
+              </section>
               <div id="error" role="alert"></div>
               <div class="line">
                 <h3>Lista uczestników <span id="count" aria-live="polite">0</span></h3>
@@ -1948,7 +2472,6 @@ class PlusUsers extends HTMLElement {
               </div>
             </div>
           </div>
-          <span class="corner" aria-hidden="true">${cross}</span>
         </div>
       </dialog>`
     const inline = document.getElementById('plus-style')
@@ -1976,9 +2499,52 @@ class PlusUsers extends HTMLElement {
       get('alphabet').setAttribute('aria-expanded',String(!get('character-grid').hidden))
       get('alphabet').textContent=get('character-grid').hidden?'Alfabet ↓':'Zwiń ↑'
     }
-    let studio
+    // Pixel rectangles [left, top, width, height] measured separately on both images.
+    const archiveCrops = {
+      logo:[146,0,289,199], one:[56,258,13,14], two:[207,258,27,14],
+      three:[347,258,28,26], four:[495,259,26,26], corner:[0,300,25,25],
+      grid:[58,260,9,10], u:[147,129,54,67], circuit:[383,131,51,67],
+      mosaic:[208,129,51,68], e:[267,133,43,63], r:[319,133,59,64]
+    }
+    const originalCrops = {
+      logo:[491,0,952,656], one:[190,861,37,37], two:[691,862,82,37],
+      three:[1159,862,82,80], four:[1648,864,80,80], corner:[3,996,82,82],
+      grid:[192,863,33,33], u:[491,431,176,219], circuit:[1274,438,169,218],
+      mosaic:[692,430,168,222], e:[889,442,144,210], r:[1063,443,194,210]
+    }
+    function crop(image, [x,y,w,h], width=image.naturalWidth, height=image.naturalHeight) {
+      image.style.left = -100*x/w+'%'
+      image.style.top = -100*y/h+'%'
+      image.style.width = 100*width/w+'%'
+      image.style.height = 100*height/h+'%'
+    }
+    async function loadArtwork() {
+      // Show the bundled copy while loading. A blocked or unavailable original leaves it intact.
+      let upgraded=false
+      async function show(url, rectangles, width, height) {
+        const image = new Image()
+        image.referrerPolicy='no-referrer'
+        image.alt=''
+        image.src=url
+        try { await image.decode() } catch { return }
+        if (upgraded || image.naturalWidth!==width || image.naturalHeight!==height) return
+        upgraded=rectangles===originalCrops
+        for (const part of root.querySelectorAll('[data-art]')) {
+          crop(image, rectangles[part.dataset.art])
+          part.replaceChildren(image.cloneNode())
+        }
+      }
+      const backup=show(asset('plususers-archiwum.png'), archiveCrops, 576, 325)
+      const hosted=inline && location.protocol==='https:' && !/^(localhost|127\.|\[::1\])/.test(location.hostname)
+      if (hosted && navigator.onLine && typeof embeddedAsset!=='function') {
+        await show(get('original-art').href, originalCrops, 1920, 1080)
+      }
+      await backup
+    }
+    let studio, artwork, mistReady=false
     function theme(old, led=false) {
       this.dataset.theme = led ? 'led' : old ? 'old' : 'new'
+      if (old) artwork??=loadArtwork()
       get('led-studio').hidden=!led
       get('led').setAttribute('aria-pressed', String(led))
       if(led) studio??=ledStudio(root,asset)
@@ -1996,11 +2562,18 @@ class PlusUsers extends HTMLElement {
     get('led').onclick = () => setTheme(false,true)
     const chosen = ({'#stary':'old','#nowy':'new','#led':'led'})[location.hash] || this.dataset.theme
     setTheme(chosen==='old',chosen==='led')
-    const syncPlayer = () => studio?.(this.dataset.theme==='led' && dialog.open && get('archive').hidden && !dialog.classList.contains('reviewing'))
+    const syncPlayer = () => studio?.(this.isConnected && this.dataset.theme==='led' && dialog.open && get('archive').hidden && !dialog.classList.contains('reviewing'))
     this.syncPlayer = syncPlayer
 
     const history = open => {
       get('archive').hidden = !open
+      if (open) {
+        artwork??=loadArtwork()
+        if (!mistReady) {
+          paintArchiveMist(get('archive-mist'))
+          mistReady=true
+        }
+      }
       syncPlayer()
       root.querySelector('.shell').hidden = open
       root.querySelector('.switcher').hidden = open
@@ -2017,12 +2590,13 @@ class PlusUsers extends HTMLElement {
     const logo = root.querySelector('.classic-logo')
     const cover = root.querySelector('.archive-cover')
     const restore = container => {
-      const previous = container.querySelector('img')
+      const previous = container.querySelector(':scope > img')
       if (previous) {
         URL.revokeObjectURL(previous.src)
         previous.remove()
       }
       container.classList.remove('has-file', 'full-design', 'phone-shot')
+      if (container === cover) cover.setAttribute('aria-label','EPLUSUSER, rekonstrukcja baneru')
     }
     for (const [field, container] of [['logo-file',logo],['cover-file',cover]]) {
       get(field).onchange = async event => {
@@ -2044,9 +2618,14 @@ class PlusUsers extends HTMLElement {
         }
         restore(container)
         const ratio = image.naturalWidth / image.naturalHeight
-        container.classList.toggle('full-design', container === logo && Math.abs(ratio - 16/9) < .03)
+        if (container === logo && Math.abs(ratio - 16/9) < .03) {
+          container.classList.add('full-design')
+          if (image.naturalWidth===576 && image.naturalHeight===325) crop(image,archiveCrops.logo)
+          else crop(image,originalCrops.logo,1920,1080)
+        }
         container.classList.toggle('phone-shot', container === cover && Math.abs(ratio - 916/2048) < .02)
         container.classList.add('has-file')
+        if (container === cover) cover.setAttribute('aria-label','EPLUSUSER, wczytany baner')
         container.append(image)
         get('remove-art').hidden = false
         get('art-status').textContent = container === logo ? 'Projekt wczytany. Wróć do formularza i wybierz Stary.' : 'Baner wczytany. Zobacz go u góry.'
@@ -2055,10 +2634,89 @@ class PlusUsers extends HTMLElement {
     get('remove-art').onclick = () => {
       restore(logo)
       restore(cover)
-      get('art-status').textContent = 'Przywrócono rekonstrukcję.'
+      get('art-status').textContent = 'Przywrócono rysunek +USERS i domyślny baner.'
       get('remove-art').hidden = true
     }
-    const people = new Map()
+    const plan = createGroups(capacity)
+    let active = 0, people = plan.groups[0].people
+    const groupSelect = get('group')
+    function groupOption(i) {
+      const g = plan.groups[i]
+      return g.name + ' · ' + g.people.size + '/' + plan.size
+    }
+    function updateGroups() {
+      const n = plan.groups.length, single = n === 1 && plan.size === capacity
+      get('group-nav').hidden = get('group-total').hidden = get('group-reset').hidden = single
+      get('group-sample').disabled = plan.total() > 0 || given()
+      if (single) return
+      if (groupSelect.options.length !== n) {
+        const opts = document.createDocumentFragment()
+        for (let i=0;i<n;i++) opts.append(new Option(groupOption(i),i))
+        groupSelect.replaceChildren(opts)
+      } else {
+        plan.groups.forEach((group,i)=>{
+          const item=groupSelect.options[i], text=groupOption(i)
+          if(item.textContent!==text)item.textContent=text
+        })
+      }
+      groupSelect.selectedIndex=active
+      get('group-total').textContent='Łącznie '+plan.total()+' z '+(n*plan.size)+' miejsc. Poniższa lista i zaproszenia dotyczą wybranej grupy.'
+    }
+    function selectGroup(i) {
+      closeAttachment()
+      active=i
+      const g=plan.groups[i]
+      people=g.people
+      get('group-name').value=g.name
+      get('list').replaceChildren(...[...people.values()].map(row))
+      get('list').scrollTop=0
+      clearError()
+      get('group-error').textContent=''
+      count()
+    }
+    function canChangeGroup() {
+      if (given() || !get('attachment-panel').hidden || get('upload').disabled) {
+        fail('Najpierw dodaj lub usuń dane z formularza i zakończ podgląd załącznika.')
+        return false
+      }
+      return true
+    }
+    groupSelect.onchange=()=>{
+      if (!canChangeGroup()) {groupSelect.selectedIndex=active;return}
+      selectGroup(groupSelect.selectedIndex)
+    }
+    get('group-name').onchange=e=>{
+      const name=e.target.value.trim()
+      if(!name || plan.groups.some((g,i)=>i!==active && g.name.toLowerCase()===name.toLowerCase())){
+        e.target.value=plan.groups[active].name
+        fail('Wpisz unikalną nazwę grupy.')
+        return
+      }
+      plan.groups[active].name=e.target.value=name
+      clearError()
+      updateGroups()
+    }
+    function splitGroups(n,size) {
+      if(!canChangeGroup())return false
+      if ((plan.groups.length>1 || [...people.values()].some(p=>p.badge)) &&
+          !window.confirm('Ponownie podzielić listę? Dane osób zostaną zachowane, a nazwy grup i potwierdzenia z symulacji zostaną wyzerowane.'))return false
+      const error=plan.split(n,size)
+      get('group-error').textContent=error
+      if(error)return false
+      const single=n===1 && size===capacity
+      get('group-number').value=single?10:n
+      get('group-size').value=single?100:size
+      get('group-caption').textContent=single?'10 × 100':n+' × '+size
+      get('group-settings').open=false
+      selectGroup(0)
+      if(!single)groupSelect.focus()
+      return true
+    }
+    get('group-split').onclick=()=>splitGroups(get('group-number').valueAsNumber,get('group-size').valueAsNumber)
+    get('group-reset').onclick=()=>splitGroups(1,capacity)
+    get('group-sample').onclick=()=>{
+      if(plan.total()===0 && splitGroups(10,100)) insert(samplePeople(1000,0))
+    }
     const labels = new Intl.PluralRules('pl')
     const tickets = () => get('kind').value === 'festival'
     const context = () => get('kind').selectedOptions[0].textContent
@@ -2080,11 +2738,12 @@ class PlusUsers extends HTMLElement {
     }
     function count() {
       const n = people.size
+      updateGroups()
       get('amount').textContent = get('count').textContent = n
       get('unit').textContent = quantity()
       get('empty').hidden = n > 0
       get('clear').hidden = get('list').hidden = n === 0
-      get('sample').disabled = n > 0 || given()
+      get('sample').disabled = n > 0 || given() || plan.size < 100
       const action = tickets() ? 'Przygotuj zamówienie' : 'Przygotuj zaproszenia'
       get('prepare').textContent = action + (n && !given() ? ' · ' + n + ' ' + quantity() : '') + ' →'
     }
@@ -2096,7 +2755,7 @@ class PlusUsers extends HTMLElement {
       const status = document.createElement('small')
       status.className = 'accepted'
       status.textContent = 'Udział potwierdzony'
-      status.hidden = true
+      status.hidden = !person.badge
       details.append(person.name, email, status)
       const remove = document.createElement('button')
       remove.type = 'button'
@@ -2114,25 +2773,15 @@ class PlusUsers extends HTMLElement {
       item.append(details, remove)
       return item
     }
-    function insert(batch) {
+    function insert(batch, distribute=true) {
       clearError()
-      if (batch.length + people.size > capacity) {
-        fail('Lista może mieć do 2500 osób.')
+      const error=plan.add(batch,active,distribute)
+      if(error){
+        fail(error, !distribute && batch.length===1 && error.startsWith('Powtórzony') ? get('email') : null)
         return false
       }
-      const seen = new Set(people.keys())
-      for (const p of batch) {
-        if (seen.has(p.email)) {
-          fail('Powtórzony adres e-mail. Lista pozostała bez zmian.', batch.length === 1 && given() ? get('email') : null)
-          return false
-        }
-        seen.add(p.email)
-      }
-      const fragment = document.createDocumentFragment()
-      for (const p of batch) {
-        people.set(p.email, p)
-        fragment.append(row(p))
-      }
+      const fragment=document.createDocumentFragment()
+      for(const person of batch) if(people.has(person.email)) fragment.append(row(person))
       get('list').append(fragment)
       count()
       return true
@@ -2155,7 +2804,7 @@ class PlusUsers extends HTMLElement {
         batch.push({ name, email, phone })
       }
       if (!batch.length) return fail('Wpisz imię.', get('first'))
-      if (!insert(batch)) return false
+      if (!insert(batch,false)) return false
       get('person').reset()
       if (get('modern').getAttribute('aria-pressed') === 'true') {
         get('row-two').hidden = true
@@ -2169,33 +2818,156 @@ class PlusUsers extends HTMLElement {
       e.preventDefault()
       if (addPerson()) get('first').focus()
     }
-    get('sample').onclick = () => {
+    get('sample').onclick = () => insert(samplePeople(100,active*plan.size),false)
+    function samplePeople(length, offset) {
       const first = ['Anna', 'Jan', 'Zofia', 'Igor', 'Agata', 'Oskar', 'Helena', 'Adam', 'Nina', 'Hubert']
       const last = ['Nowak', 'Lis', 'Wójcik', 'Wilk', 'Zając', 'Kot', 'Kruk', 'Maj', 'Krawiec', 'Kowal']
-      insert(Array.from({ length: 100 }, (_, i) => ({
-        name: first[i % 10] + ' ' + last[Math.floor(i / 10)],
-        email: 'osoba' + (i + 1) + '@example.test'
-      })))
+      return Array.from({ length }, (_, i) => ({
+        name: first[i % 10] + ' ' + last[Math.floor(i / 10)%10],
+        email: 'osoba' + (offset+i+1) + '@example.test'
+      }))
     }
+    // Drafts never enter the group before review. Switching groups or discarding a
+    // draft also invalidates any outstanding File.text() / recognition callback.
+    const panel = get('attachment-panel')
+    const draft = get('attachment-text')
+    const status = get('attachment-status')
+    const emailFix = get('attachment-email')
+    const progress = get('attachment-progress')
+    let readId = 0
+    function lockImport(busy) {
+      for (const id of ['attach', 'upload', 'prepare']) get(id).disabled = busy
+    }
+    function closeAttachment() {
+      readId++
+      lockImport(false)
+      panel.hidden = true
+      get('attach').setAttribute('aria-expanded','false')
+      draft.value = emailFix.value = status.textContent = ''
+      emailFix.setCustomValidity('')
+    }
+    get('attachment-cancel').onclick = () => {
+      closeAttachment()
+      get('attach').focus()
+    }
+    function checkAttachment() {
+      const result = reviewContacts(draft.value, new Map(plan.groups.flatMap(g=>[...g.people])))
+      const { batch, line, complete, message } = result
+      status.textContent = message ? (line ? 'Wiersz ' + line + '. ' : '') + message : 'Osoby gotowe do dodania · ' + batch.length
+      status.classList.toggle('warning', !!message)
+      get('attachment-add').disabled = !!message
+      get('attachment-fix').hidden = !complete
+      get('attachment-jump').hidden = !line
+      return result
+    }
+    function preview(text) {
+      panel.hidden = progress.hidden = false
+      get('attach').setAttribute('aria-expanded','true')
+      get('attachment-editor').hidden = get('attachment-add').hidden = true
+      get('attachment-fix').hidden = get('attachment-jump').hidden = true
+      const title = get('attachment-title')
+      title.textContent = text === undefined ? 'Odczyt pliku' : 'Sprawdź listę'
+      if (text === undefined) {
+        progress.removeAttribute('value')
+        status.classList.remove('warning')
+        status.textContent = 'Trwa odczyt na tym urządzeniu…'
+      } else {
+        progress.hidden = true
+        get('attachment-editor').hidden = get('attachment-add').hidden = false
+        draft.value = text
+        checkAttachment()
+      }
+      title.focus({preventScroll:true})
+      panel.scrollIntoView({block:'nearest'})
+    }
+    get('attachment-jump').onclick = () => {
+      const { line } = checkAttachment()
+      if (!line) return
+      const lines = draft.value.split('\n')
+      const start = lines.slice(0, line-1).reduce((n, row) => n + row.length + 1, 0)
+      draft.focus()
+      draft.setSelectionRange(start, start + lines[line-1].length)
+    }
+    draft.oninput = () => {
+      emailFix.value = ''
+      emailFix.setCustomValidity('')
+      checkAttachment()
+    }
+    emailFix.oninput = () => emailFix.setCustomValidity('')
+    get('attachment-fix').onsubmit = event => {
+      event.preventDefault()
+      const { line, complete } = checkAttachment()
+      if (!complete) return
+      const email = emailFix.value.trim().toLowerCase()
+      if (!validEmail(email)) {
+        emailFix.setCustomValidity('Sprawdź adres e-mail.')
+        return emailFix.reportValidity()
+      }
+      const lines = draft.value.split('\n')
+      lines[line-1] = complete(email)
+      draft.value = lines.join('\n')
+      emailFix.value = ''
+      const result = checkAttachment()
+      if (result.complete) emailFix.focus()
+      else if (result.line) get('attachment-jump').click()
+      else if (!result.message) get('attachment-add').focus()
+    }
+    get('attachment-add').onclick = () => {
+      const { batch, message } = checkAttachment()
+      if (message || !insert(batch)) return
+      closeAttachment()
+      get('list').scrollTop = get('list').scrollHeight
+      get('attach').focus({preventScroll:true})
+      get('list').scrollIntoView({block:'nearest'})
+    }
+    get('attach').onclick = () => get('attachment').click()
     get('upload').onclick = () => get('file').click()
-    get('file').onchange = async e => {
+    get('file').onchange = get('attachment').onchange = async e => {
       const file = e.target.files[0]
+      const csv = e.target === get('file')
       e.target.value = ''
       if (!file) return
-      if (file.size > maxBytes) return fail('Wybierz plik CSV do 2 MB.')
-      get('upload').disabled = get('prepare').disabled = true
+      clearError()
+      const photo = !csv && (/^image\//.test(file.type) || /\.(png|jpe?g|webp)$/i.test(file.name))
+      if (!photo && !csv && !/\.(txt|csv)$/i.test(file.name) && !['text/plain','text/csv'].includes(file.type))
+        return fail('Wybierz zdjęcie JPG, PNG lub WebP albo listę TXT lub CSV.')
+      if (!photo && file.size > maxBytes) return fail('Wybierz plik TXT lub CSV do 2 MB.')
+      const id = ++readId
+      lockImport(true)
+      if (photo) preview()
       try {
-        const batch = records(await file.text())
-        if (!batch[0].firstname) return fail('Użyj osobnych kolumn imię, nazwisko, email i opcjonalnie telefon.')
-        insert(batch)
+        const text = photo ? await scanList(file, asset, fraction => {
+          if (id === readId) progress.value = fraction
+        }) : await file.text()
+        if (id !== readId) return
+        if (csv) {
+          // Preserve one-click import for validated CSV. Headerless or incomplete
+          // lists go through the editable draft instead of being partially added.
+          try {
+            const batch = records(text)
+            lockImport(false)
+            if (!batch[0].firstname) return fail('Użyj osobnych kolumn imię, nazwisko, email i opcjonalnie telefon.')
+            insert(batch)
+            return
+          } catch (error) {
+            if (!(error instanceof InputError)) throw error
+          }
+        }
+        preview(text)
       } catch (error) {
-        fail(error instanceof InputError ? error.message : 'Nie udało się odczytać pliku CSV.')
-      } finally {
-        get('upload').disabled = get('prepare').disabled = false
+        if (id !== readId) return
+        if (photo) {
+          preview('')
+          status.textContent = error.message
+        } else {
+          closeAttachment()
+          fail('Nie udało się odczytać pliku.')
+        }
       }
     }
     get('clear').onclick = () => {
-      if (!window.confirm('Usunąć całą listę i potwierdzenia z tej symulacji?')) return
+      if (!window.confirm('Usunąć listę i potwierdzenia tylko z wybranej grupy?')) return
+      closeAttachment()
       people.clear()
       get('list').replaceChildren()
       get('person').reset()
@@ -2206,7 +2978,7 @@ class PlusUsers extends HTMLElement {
     }
     get('kind').onchange = () => {
       // A decision for one group cannot carry over to a different invitation.
-      for (const person of people.values()) delete person.badge
+      for (const g of plan.groups) for (const person of g.people.values()) delete person.badge
       get('list').querySelectorAll('.accepted').forEach(el => { el.hidden = true })
       count()
     }
@@ -2219,7 +2991,7 @@ class PlusUsers extends HTMLElement {
       const person = people.get(recipient.value)
       const n = people.size
       const confirmed = [...people.values()].filter(p => p.badge).length
-      get('summary').textContent = context() + ' · ' + n + ' ' + quantity() +
+      get('summary').textContent = (plan.groups.length>1 ? plan.groups[active].name+' · ' : '') + context() + ' · ' + n + ' ' + quantity() +
         '. Potwierdzenia ' + confirmed + ' z ' + n + '. Pozostało ' + (n - confirmed) + '.'
       get('progress').max = n
       get('progress').value = confirmed
@@ -2231,6 +3003,7 @@ class PlusUsers extends HTMLElement {
         ? 'Udział potwierdzony. Ta wiadomość jest przeznaczona dla ' + person.email + '.'
         : (tickets() ? 'Twoje zgłoszenie na festiwal jest gotowe.' : 'Masz zaproszenie do grupy „' + context() + '”.') +
           ' Sprawdź dane i dokończ rejestrację dla adresu ' + person.email + '.'
+      if(plan.groups.length>1)get('body').textContent+=' Grupa „'+plan.groups[active].name+'”.'
       get('finish').hidden = Boolean(person.badge)
       get('next').disabled = n < 2
       get('checkin').hidden = true
@@ -2295,7 +3068,10 @@ class PlusUsers extends HTMLElement {
     get('launch').onclick = () => this.open()
     get('close').onclick = () => dialog.close()
     dialog.oncancel = event => {
-      if (!get('archive').hidden) {
+      if (!get('trailer-panel').hidden) {
+        event.preventDefault()
+        get('trailer-back').click()
+      } else if (!get('archive').hidden) {
         event.preventDefault()
         history(false)
       }
@@ -2303,6 +3079,9 @@ class PlusUsers extends HTMLElement {
     dialog.onclose = () => { if (!get('archive').hidden) history(false); syncPlayer() }
     count()
     if (this.hasAttribute('autostart') || location.hash === '#plususers') this.open()
+  }
+  disconnectedCallback() {
+    this.syncPlayer?.()
   }
   open() {
     const root = this.shadowRoot

@@ -1,6 +1,10 @@
 """Procedural face plates and emissive traces for the +USERS alphabet."""
+import base64
+from functools import cache
 from io import BytesIO
-from math import cos, sin
+import json
+from pathlib import Path
+import subprocess
 from random import Random
 
 import numpy as np
@@ -27,12 +31,23 @@ def png(image):
     return stream.getvalue()
 
 
+@cache
+def original_materials():
+    script = Path(__file__).with_name('project.cjs')
+    projected = json.loads(subprocess.check_output(['node', str(script)]))
+    return {key: tuple(map(base64.b64decode, pair)) for key, pair in projected.items()}
+
+
 def artwork(key, shape, vertices, size):
     """Return UVs and two independent embedded sRGB PNGs. No external assets."""
-    seed = 9876 if key == 'S2' else ord(key)
+    if key in FEATURES:
+        lo, bottom, hi, top = shape.bounds
+        uv = (vertices[:, :2] - [lo, top]) / [hi-lo, bottom-top]
+        return np.clip(uv, 0, 1), *original_materials()[key]
+    seed = ord(key)
     rng = Random(seed)
-    motif = FEATURES.get(key, seed % 5)
-    palette = motif if key in FEATURES else rng.randrange(len(PALETTES))
+    motif = seed % 5
+    palette = rng.randrange(len(PALETTES))
     base, led, accent, alloy = PALETTES[palette]
     x0, y0, x1, y1 = shape.bounds
     span = max(x1-x0, y1-y0) * 1.06
@@ -125,21 +140,6 @@ def artwork(key, shape, vertices, size):
                     y += .014
                 dot(x,y,.004,accent,True)
                 y += rng.uniform(.005,.041)
-    else:
-        circuits(.437,.565,.01)
-        for y in [.453,.468,.482,.498,.515,.531,.546]:
-            line([(0,y),(.435,y)],'#2a3fc7',.008)
-            line([(.565,y),(1,y)],'#183570',.008)
-        for _ in range(180):
-            dot(rng.uniform(.57,.98),rng.uniform(.447,.553),rng.uniform(.001,.004),
-                rng.choice([led,accent,'#3570ef']),True)
-        for x in [.045,.124,.291,.94]:
-            for i in range(8):
-                r=.041 if i%2==0 else .019
-                line([(x,.5),(x+r*cos(i*.7854),.5+r*sin(i*.7854))],accent,.003,True)
-            dot(x,.5,.011,'#ffffff',True)
-        dot(.046,.5,.043,'#fafcff', True)
-
     # Conductive rim, insulating channel, thin LED line and scattered lens flares.
     trace(.005, alloy, .009)
     trace(.013, '#0b101c', .004)

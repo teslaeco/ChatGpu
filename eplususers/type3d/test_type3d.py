@@ -108,6 +108,7 @@ class TypeTests(unittest.TestCase):
             compare(item)
         with ZipFile(HERE/'glyphs.zip') as archive:
             self.assertIsNone(archive.testzip())
+            self.assertEqual(archive.read('plus-users.glb'), (HERE/'plus-users.glb').read_bytes())
             index = json.loads(archive.read('index.json'))
             self.assertCountEqual(index,CHARS)
             self.assertEqual(archive.read('LICENSE-DejaVu.txt'),(HERE/'LICENSE-DejaVu.txt').read_bytes())

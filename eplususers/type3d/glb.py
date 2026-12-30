@@ -7,7 +7,7 @@ import trimesh
 
 from appearance import artwork
 
-COPYRIGHT = 'DejaVu Sans Bold outlines © 2003 Bitstream, Inc. See LICENSE-DejaVu.txt.'
+COPYRIGHT = '+USERS art by the project author. Other outlines from DejaVu Sans Bold © 2003 Bitstream, Inc. See LICENSE-DejaVu.txt.'
 
 
 def prepare(key, geometry, shape, resolution):

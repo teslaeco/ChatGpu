@@ -4,7 +4,7 @@
 
 [Stary](../blog/Plususers-2023.html) odtwarza biały projekt z GIMP-a, [Nowy](../blog/Plususers.html) pokazuje bilet, a [LED 3D](../blog/Plususers-LED.html) dodaje studio liter. Motywy dzielą formularz. W starym motywie i w studiu dwa wiersze pozwalają dodać jedną lub dwie osoby jednocześnie. Błędny adres lub duplikat pozostawia całą listę bez zmian.
 
-W **Historii** porównasz archiwalny rysunek z rekonstrukcją. Możesz też wczytać lokalnie własny obraz PNG, JPEG lub WebP do 16 MiB. W oknie LED 3D wpisz np. `Żywioły 8`, wybierz pustynię lub burzę i obserwuj, jak zmienia się wypełnienie jednego znaku. Włącz **Alfabet**, by wybrać pojedynczy znak. **Krople i parasolka** zatrzymuje pokaz na ujęciu po przejściu fali. Kliknij **Odtwórz**, by zobaczyć dalszy ruch kropel i wschód słońca. Przycisk **Efekty włączone** pozwala ukryć nakładki. W sekcji **Pobierz** znajdziesz też film HD. Spacja to odstęp. Po włączeniu systemowej redukcji ruchu odtwarzanie jest wstrzymane.
+W **Historii** zobaczysz kopię rysunku +USERS i rekonstrukcję starszego baneru EPLUSUSER. Możesz też wczytać lokalnie własny obraz PNG, JPEG lub WebP do 16 MiB. W oknie LED 3D wpisz np. `Żywioły 8`, wybierz pustynię lub burzę i obserwuj, jak zmienia się wypełnienie jednego znaku. Włącz **Alfabet**, by wybrać pojedynczy znak. **Krople i parasolka** zatrzymuje pokaz na ujęciu po przejściu fali. Kliknij **Odtwórz**, by zobaczyć dalszy ruch kropel i wschód słońca. Przycisk **Efekty włączone** pozwala ukryć nakładki. Przycisk **Zwiastun z dźwiękiem** uruchamia osobny film Full HD ze ścieżką stereo. W sekcji **Pobierz** znajdziesz też wcześniejszy film HD. Spacja to odstęp. Po włączeniu systemowej redukcji ruchu odtwarzanie jest wstrzymane.
 
 [Modele i licencja](type3d/README.md) · [Generowanie animacji](cinema/README.md). Dla pełnej wersji 3D otwórz [stronę](https://teslaeco.github.io/ChatGpu/blog/Plususers-LED.html) w przeglądarce z WebGL 2 lub uruchom lokalny serwer opisany niżej. Studio pobiera model i film pogodowy dopiero po włączeniu motywu. Przy niedostępności WebGL wyświetla uproszczony napis.
 
@@ -15,9 +15,15 @@ Pobierz [samodzielny formularz](../blog/Plususers.html) i otwórz go w przegląd
 1. Wybierz festiwal, firmę, firmę programistyczną, organizację, wycieczkę prywatną, wyjazd firmowy, szkołę lub turniej.
 2. Wybierz **Wstaw 100 osób** na pustej liście albo wpisz imię, nazwisko, e-mail i opcjonalnie telefon. **Dodaj osobę** dopisuje ją do listy. Możesz też pobrać [przykładowy CSV dla trzech osób](example.csv). **Wczytaj CSV** obsługuje [format grupowy](#grupa-lub-drużyna) z osobnymi kolumnami imienia i nazwiska. Plik zawierający duplikat, błędny rekord lub przekraczający łącznie 2500 osób zostanie odrzucony w całości.
 3. Wybierz **Przygotuj zamówienie** dla festiwalu lub **Przygotuj zaproszenia** dla innych grup. Otwórz wiadomość wybranej osoby, dokończ rejestrację i potwierdź udział. Każda osoba ma własny status. Wróć do listy, aby zobaczyć potwierdzenia. Zmiana rodzaju grupy usuwa dotychczasowe potwierdzenia.
-4. **Wyczyść** usuwa listę po akceptacji. Zamknięcie okna zachowuje stan w pamięci bieżącej strony. Odświeżenie strony go usuwa.
+4. **Wyczyść** po akceptacji usuwa tylko listę wybranej grupy. Zamknięcie okna zachowuje stan w pamięci bieżącej strony. Odświeżenie strony go usuwa.
 
-Używaj fikcyjnych danych. To symulacja na jednym urządzeniu, w której można przełączać odbiorców. Formularz nie wysyła wiadomości ani danych formularza, nie tworzy kont, nie rezerwuje biletów i nie pobiera pieniędzy. Telefon nie trafia do podglądu wiadomości. Oryginalna grafika we wpisie pochodzi z zewnętrznego adresu GitHub. Samodzielny formularz działa offline.
+Używaj fikcyjnych danych. To symulacja na jednym urządzeniu, w której można przełączać odbiorców. Formularz nie wysyła wiadomości ani danych formularza, nie tworzy kont, nie rezerwuje biletów i nie pobiera pieniędzy. Telefon nie trafia do podglądu wiadomości. Oryginalna grafika we wpisie pochodzi z zewnętrznego adresu GitHub. Podstawowy formularz działa offline. Do rozpoznawania zdjęć użyj strony HTTPS, serwera lokalnego albo pełnej wersji offline wygenerowanej przez `blog/offline.mjs`.
+
+### Podział listy i odczyt zdjęć
+
+Wybierz **Podziel listę na grupy**. Ustaw liczbę grup oraz miejsc w każdej, a następnie kliknij **Utwórz grupy**. Na pustej liście przycisk **Demo · 10 grup po 100 osób** doda tysiąc fikcyjnych uczestników. Każdą grupę można nazwać. Liczba miejsc we wszystkich grupach łącznie nie może przekroczyć 2500. Ręczne dopisywanie dotyczy wybranej grupy. Import rozdziela osoby kolejno od aktywnej grupy, przechodząc do pierwszej po ostatniej. Powtórzony adres w dowolnej grupie blokuje całą partię. Nowy podział zachowuje osoby, a po potwierdzeniu zeruje nazwy i potwierdzenia.
+
+Wybierz **Zdjęcie lub TXT** i załącz plik UTF-8 do 2 MB albo JPG, PNG lub WebP do 16 MB. Jedna osoba zajmuje jeden wiersz, np. `Anna Nowak anna@example.test`. Uzupełnij adresy i popraw odczyt przed dodaniem. Najlepiej działa ostry kadr drukowanej listy z jednym wpisem na wiersz. Pismo ręczne i złożone tabele mogą wymagać przepisania. OCR uruchamia się lokalnie, pobiera pliki silnika i słowników (około 8,4 MiB) z tego samego serwera i sprawdza ich integralność. [Źródła i licencje OCR](public/ocr/NOTICE.txt).
 
 ![Okno z przykładową listą 100 osób](../blog/plususers-demo.png)
 
@@ -129,6 +135,6 @@ Wymagane są Node.js 24 i Pandoc. Z katalogu głównego repozytorium uruchom `no
 Opcjonalny test interfejsu wymaga pakietu Playwright i Chromium. Z katalogu repozytorium uruchom `node eplususers/check-ui.cjs`. Jeśli korzystasz z systemowego Chromium, ustaw zmienną `CHROMIUM_PATH` na ścieżkę do jego programu wykonywalnego.
 
 
-Test studia uruchom poleceniem `node eplususers/check-led.cjs`. Wymaga przeglądarki z WebGL 2 i obsługą wideo H.264.
+Test list, importu i rozpoznawania zdjęć uruchom poleceniem `node eplususers/check-groups.cjs`. Test studia uruchom poleceniem `node eplususers/check-led.cjs`. Wymaga przeglądarki z WebGL 2 i obsługą wideo H.264.
 
 Samodzielną stronę z modelami i wideo zaszytymi w pliku HTML możesz przygotować z katalogu repozytorium przez `node blog/offline.mjs /tmp/Plususers-LED.html`. Ten wariant działa również bez dostępu do serwera.

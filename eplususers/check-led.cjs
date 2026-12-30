@@ -8,6 +8,7 @@ async function check(){
  const docs=path.resolve(__dirname,'../blog/Plususers-LED.html')
  const server=createServer((req,res)=>{
    const file=req.url==='/blog/Plususers-LED.html'?docs:{
+     '/eplususers/public/Plususers-Trailer.mp4':path.join(__dirname,'public/Plususers-Trailer.mp4'),
      '/eplususers/public/weather.mp4':path.join(__dirname,'public/weather.mp4'),
      '/eplususers/public/plususers-archiwum.png':path.join(__dirname,'public/plususers-archiwum.png'),
      '/eplususers/public/poster.webp':path.join(__dirname,'public/poster.webp'),
@@ -79,6 +80,23 @@ async function check(){
    await click('original')
    await page.setViewportSize({width:390,height:844})
    await photo('phone')
+   const trailer=get('trailer')
+   assert.equal(await trailer.getAttribute('src'),null)
+   await click('open-trailer')
+   await page.waitForFunction(()=>{
+     const t=document.querySelector('plus-users').shadowRoot.getElementById('trailer')
+     return !t.paused && t.currentTime>0 && t.readyState>=2
+   })
+   assert.deepEqual(await trailer.evaluate(t=>[t.videoWidth,t.videoHeight,Math.round(t.duration),t.muted]),[1920,1080,24,false])
+   assert(await vid.evaluate(t=>t.paused))
+   await trailer.evaluate(t=>{ t.pause(); t.currentTime=11.32 })
+   await page.waitForFunction(()=>!document.querySelector('plus-users').shadowRoot.getElementById('trailer').seeking)
+   await photo('trailer-mobile')
+   await click('trailer-replay')
+   assert(await trailer.evaluate(t=>!t.paused && t.currentTime<5))
+   await click('trailer-back')
+   assert(await trailer.evaluate(t=>t.paused))
+   assert(await get('open-trailer').isVisible())
    assert(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
    await get('first').fill('Anna')
    await click('classic')

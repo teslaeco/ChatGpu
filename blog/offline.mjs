@@ -3,15 +3,20 @@ import { readFileSync, writeFileSync } from 'node:fs'
 const root = path=>new URL(path,import.meta.url)
 const media = [
   ['public/plususers-archiwum.png','image/png'],
+  ['public/ocr/core.js','text/javascript'],
+  ['public/ocr/core.wasm','application/wasm'],
+  ['public/ocr/pol.traineddata','application/octet-stream'],
+  ['public/ocr/eng.traineddata','application/octet-stream'],
   ['public/poster.webp','image/webp'],
   ['public/weather.mp4','video/mp4'],
   ['public/Plususers-Zywioly-HD.mp4','video/mp4'],
+  ['public/Plususers-Trailer.mp4','video/mp4'],
   ['type3d/alphabet.glb','model/gltf-binary'],
   ['type3d/plus-users.glb','model/gltf-binary'],
   ['type3d/glyphs.zip','application/zip']
 ]
 const contents = Object.fromEntries(media.map(([path,type])=>[
-  path.split('/').at(-1), [type,readFileSync(root('../eplususers/'+path)).toString('base64')]
+  path.replace(/^(public|type3d)\//,''), [type,readFileSync(root('../eplususers/'+path)).toString('base64')]
 ]))
 const table = `const mediaTable = ${JSON.stringify(contents)}
 function embeddedAsset(name) {
@@ -28,6 +33,7 @@ function embeddedAsset(name) {
   return mediaTable[name]=URL.createObjectURL(new Blob(chunks,{type}))
 }`
 const page = readFileSync(root('Plususers-LED.html'),'utf8')
-const license=readFileSync(root('../eplususers/type3d/LICENSE-DejaVu.txt'),'utf8')
+const license=['type3d/LICENSE-DejaVu.txt','public/ocr/NOTICE.txt','public/ocr/LICENSE.txt']
+  .map(name=>readFileSync(root('../eplususers/'+name),'utf8')).join('\n\n')
 writeFileSync(process.argv[2],page.replace("'use strict'",()=>"'use strict'\n"+table+'\n')
-  .replace('</main>',()=>'<details><summary>DejaVu Sans Bold · licencja</summary><pre style="white-space:pre-wrap">'+license.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre></details></main>'))
+  .replace('</main>',()=>'<details><summary>Licencje fontu i modułu OCR</summary><pre style="white-space:pre-wrap">'+license.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre></details></main>'))

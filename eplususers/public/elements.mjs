@@ -4,8 +4,7 @@ import { makeClouds } from './clouds.mjs'
 import { makeFire } from './fire.mjs'
 import { makeWave } from './wash.mjs'
 
-export function makeElements(sheet) {
-  const clouds=makeClouds(), fire=makeFire(), wave=makeWave()
+export function makeElements(sheet, effectsOnly=false) {
   const tau=Math.PI*2
   const sat=x=>Math.max(0,Math.min(1,x))
   const ease=(a,b,x)=>{const t=sat((x-a)/(b-a));return t*t*(3-2*t)}
@@ -167,6 +166,8 @@ export function makeElements(sheet) {
     }
     c.restore()
   }
+  if(effectsOnly)return {branch,umbrella,condensation}
+  const clouds=makeClouds(), fire=makeFire(), wave=makeWave()
   return (ctx,t,boxes,mask,logo=true)=>{
     ctx.save()
     ctx.setTransform(ctx.canvas.width/1280,0,0,ctx.canvas.height/720,0,0)

@@ -1,5 +1,5 @@
 // A time-addressable flame field. No simulation history, timers or asset requests.
-export function makeFire() {
+export function makeFire({scale=1, feather=3.4, samples=96}={}) {
   let state = 1731419
   function random() {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0
@@ -87,7 +87,7 @@ export function makeFire() {
         const wisp = side * (.53 - Math.abs(y)*1.46 + tongue*.31 + curl*.23) - .08 - up*1.8
         const fire = Math.max(core, wisp)
         const intensity = clamp(fire * .94)
-        const body = clamp((fire+.04)*3.4) * tail
+        const body = clamp((fire+.04)*feather) * tail
         const soot = clamp((roll*.48+curl*.24+thread*.12+.34) * 1.5)
           * clamp(1 - Math.max(0, outer) * 4.8) * clamp((t-.24)*2.6) * tail
         const haze = (1-body) * soot * .29
@@ -113,14 +113,14 @@ export function makeFire() {
     ctx.save()
     try {
       const alpha = ctx.globalAlpha
-      const sampleLimit = Math.min(96, Math.sqrt(55296 / Math.max(1, glyphs.length)))
+      const sampleLimit = Math.min(samples, Math.sqrt(6 * samples * samples / Math.max(1, glyphs.length)))
       ctx.imageSmoothingEnabled = true
       for (let i = 0; i < glyphs.length; i++) {
         const {x,y,w,h,heat} = glyphs[i]
         if (!(heat > 0 && h > 0 && w > 0)) continue
         if (!buffer) init(ctx)
         const power = clamp(heat)
-        const unit = Math.min(149, h*.93, w*1.26)
+        const unit = scale * Math.min(149, h*.93, w*1.26)
         const dw = w + .76*unit, dh = 2.17*unit
         const detail = Math.min(.64, sampleLimit/Math.sqrt(dw*dh))
         const nx = Math.min(stride-1, Math.max(32, Math.ceil(dw*detail)))

@@ -14,6 +14,9 @@ export function ledStudio(root, asset) {
   const get = id => root.getElementById(id)
   const stage = get('display')
   const video = get('weather')
+  const trailer = get('trailer')
+  const trailerPanel = get('trailer-panel')
+  const openTrailer = get('open-trailer')
   const canvas = get('letters')
   const overlay = get('elements')
   const effects = overlay.getContext('2d')
@@ -115,8 +118,10 @@ export function ledStudio(root, asset) {
       lastTime=-1
     }
   }
+  const stageVisible = () => visible && trailerPanel.hidden && !document.hidden
+  const trailerVisible = () => visible && !trailerPanel.hidden && !document.hidden
   function draw(force=true) {
-    if(!visible || document.hidden) return
+    if(!stageVisible()) return
     const time = video.currentTime
     if (!video.seeking && video.readyState>=2) setScene(Math.min(5,Math.floor(time/3)))
     if (!model || (!force && Math.abs(time-lastTime)<1/30)) return
@@ -134,16 +139,17 @@ export function ledStudio(root, asset) {
   }
   function loop(){
     animation=null
-    if(!visible || stopped || document.hidden) return
+    if(!stageVisible() || stopped) return
     draw(false)
     animation=requestAnimationFrame(loop)
   }
   function play(){
     cancelAnimationFrame(animation)
-    if (!visible || stopped || document.hidden || (!model && !fallback)) video.pause()
+    if (!trailerVisible() && !trailer.paused) trailer.pause()
+    if (!stageVisible() || stopped || (!model && !fallback)) video.pause()
     else {
       video.play().catch(error=>{
-        if (error.name!=='AbortError' && visible){
+        if (error.name!=='AbortError' && stageVisible()){
           stopped=true
           play()
         }
@@ -153,6 +159,39 @@ export function ledStudio(root, asset) {
     get('pause').textContent=stopped?'▶ Odtwórz':'Ⅱ Pauza'
     stage.classList.toggle('paused',stopped)
     draw()
+  }
+  // Only a direct click starts audio, including when the tab becomes visible again.
+  function showTrailer(){
+    if(!visible || document.hidden) return
+    trailerPanel.hidden=false
+    openTrailer.setAttribute('aria-expanded','true')
+    play()
+    get('trailer-error').hidden=true
+    if(!trailer.hasAttribute('src') || trailer.error){
+      trailer.src=asset('Plususers-Trailer.mp4')
+      get('trailer-download').href=trailer.src
+    } else trailer.currentTime=0
+    trailer.play().catch(error=>{
+      if(error.name!=='AbortError' && !trailerPanel.hidden) get('trailer-error').hidden=false
+    })
+    root.querySelector('dialog').scrollTop=0
+    trailer.focus({preventScroll:true})
+  }
+  function hideTrailer(){
+    trailer.pause()
+    trailerPanel.hidden=true
+    openTrailer.setAttribute('aria-expanded','false')
+  }
+  trailer.onplay=()=>{
+    if(!trailerVisible()) trailer.pause()
+    else get('trailer-error').hidden=true
+  }
+  openTrailer.onclick=showTrailer
+  get('trailer-replay').onclick=showTrailer
+  get('trailer-back').onclick=()=>{
+    hideTrailer()
+    play()
+    openTrailer.focus()
   }
   function changeWord(line) {
     const content=Array.from(line.normalize('NFC')).filter(k=>symbols.some(s=>s.includes(k))||k===' ').slice(0,14)
@@ -250,6 +289,7 @@ export function ledStudio(root, asset) {
   }
   return active=>{
     visible=active
+    if (!visible && !trailerPanel.hidden) hideTrailer()
     if (active) {
       clearTimeout(restoreTimer)
       init??=load()
