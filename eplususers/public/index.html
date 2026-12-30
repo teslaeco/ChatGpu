@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>+users · Zaproszenia dla zespołu</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+  <script type="module" src="/plususers.mjs"></script>
+</head>
+<body>
+  <header><div class="wrap nav">
+    <div class="brand"><span>+</span>users</div>
+    <div class="local"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg> Demo lokalne</div>
+  </div></header>
+  <main class="wrap">
+    <plus-users></plus-users>
+    <div class="title">
+      <div><span class="overline">Panel lidera</span><h1>Zaproszenia do szkoły</h1></div>
+      <span class="school">Szkoła Przykładowa</span>
+    </div>
+    <div class="grid">
+      <section class="batch">
+        <div class="illustration" aria-hidden="true">
+          <svg viewBox="0 0 172 153">
+            <circle cx="84" cy="80" r="66" fill="#284e44"/>
+            <g fill="none" stroke="#c0f475" stroke-width="2" stroke-linecap="round">
+              <path d="M3 109C58 136 27 44 6 79S113 101 153 25" stroke-dasharray="4 5"/>
+              <path d="M29 22v14m-7-7h14m94 95v12m-6-6h12"/>
+            </g>
+            <g transform="rotate(-13 90 72)">
+              <path d="M29 62L81 24Q90 17 99 24L151 62V124H29Z" fill="#74a74e"/>
+              <rect x="45" y="36" width="91" height="76" rx="8" fill="#f8f6e8"/>
+              <g stroke="#183b34" stroke-width="4" stroke-linecap="round"><path d="M58 54H84M58 65H115"/></g>
+              <path d="M29 62L87 94Q90 96 93 94L151 62V117Q151 124 144 124H36Q29 124 29 117Z" fill="#c0f475"/>
+              <path d="M29 120L79 88Q90 81 101 88L151 120" fill="#a6dc5b" stroke="#8dc451" stroke-width="1.5"/>
+            </g>
+            <circle cx="133" cy="37" r="21" fill="#ffc991"/><path d="M125 37l6 6 11-13" stroke="#183b34" fill="none" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="overline">Plik testowy CSV</div>
+        <h2>2 500 osób</h2>
+        <p>100 zespołów po 25 osób. Każdy otrzyma osobne zaproszenie ważne przez 7 dni.</p>
+        <button id="prepare" class="primary" type="button" disabled>Przygotuj zaproszenia <span aria-hidden="true">→</span></button>
+        <small>Symulacja na fikcyjnych danych. Bez wysyłki wiadomości, płatności ani tworzenia kont.</small>
+      </section>
+      <section class="progress">
+        <div class="progress-head"><h2>Gotowość zespołów</h2><strong id="ready">0 / 100</strong></div>
+        <p id="summary">Trwa odczyt stanu zaproszeń…</p>
+        <progress id="meter" value="0" max="2500" aria-label="Liczba potwierdzeń"></progress>
+        <div class="stats">
+          <div><b id="accepted">0</b><span>Przyjęte</span></div>
+          <div><b id="pending">0</b><span>Oczekujące</span></div>
+          <div><b id="revoked">0</b><span>Cofnięte</span></div>
+          <div><b id="expired">0</b><span>Wygasłe</span></div>
+        </div>
+        <div class="timing" id="time">Po przygotowaniu zobaczysz czas importu i liczbę duplikatów.</div>
+      </section>
+    </div>
+    <p id="notice" role="status"></p>
+    <section class="inbox">
+      <div class="tools">
+        <h2>Skrzynka testowa</h2>
+        <div class="filters">
+          <select id="team" aria-label="Wybierz zespół"><option value="">Wszystkie zespoły</option></select>
+          <select id="filter" aria-label="Filtruj status">
+            <option value="">Wszystkie statusy</option><option value="pending">Oczekujące</option>
+            <option value="accepted">Przyjęte</option><option value="revoked">Cofnięte</option><option value="expired">Wygasłe</option>
+          </select>
+        </div>
+      </div>
+      <p id="help">Przygotuj listę, a potem otwórz zaproszenie jako wybrany odbiorca.</p>
+      <table hidden>
+        <thead><tr><th>Nr</th><th>Zespół</th><th>Rola</th><th>Status</th><th>Akcje</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="pagination" hidden>
+        <span id="page"></span>
+        <button type="button" id="prev" aria-label="Poprzednia strona">←</button>
+        <button type="button" id="next" aria-label="Następna strona">→</button>
+      </div>
+    </section>
+    <footer>+users &nbsp;·&nbsp; Dane demonstracji znikają po zatrzymaniu serwera. Prywatne pliki CSV obsługuje osobny program lokalny.</footer>
+  </main>
+  <dialog aria-labelledby="action-title">
+    <div class="dialog-body">
+      <span class="overline" id="persona"></span>
+      <h2 id="action-title"></h2>
+      <p id="detail"></p>
+      <label id="agreement"><input id="consent" type="checkbox"><span id="consentText"></span></label>
+      <p id="warning" role="alert"></p>
+      <div class="actions"><button type="button" id="cancel">Anuluj</button><button id="confirm" type="button"></button></div>
+    </div>
+  </dialog>
+</body>
+</html>

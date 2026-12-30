@@ -1,0 +1,51 @@
+<aside aria-label="Kalkulator czasu">
+<h2>Sprawdź własny wariant</h2>
+<p>100 zadań. Zielone pola to pierwsza tura, pomarańczowe to ostatnia. Przy jednej turze wszystkie są zielone.</p>
+<div class="controls">
+<label>Liczba GPU<input id="gpu" type="number" min="1" max="100" step="1" value="8"></label>
+<label>Sekundy na model<input id="secs" type="number" min="1" max="3600" value="180"></label>
+<label>Rozmiar pliku (MB)<input id="size" type="number" min="1" max="2000" value="50"></label>
+<label>Łącze<select id="link"><option value="100">100 Mb/s</option><option selected value="1000">1 Gb/s</option><option value="10000">10 Gb/s</option></select></label>
+<label>Stawka za GPU<select id="rate"><option value="760">A100</option><option value="1160">H100 PRO</option></select></label>
+<label>Rabat próbny (%)<input id="rebate" type="number" min="0" max="100" step="1" value="0"></label>
+</div>
+<div id="grid" aria-hidden="true"></div>
+<div class="metrics" aria-live="polite">
+<div>Liczba tur<output id="waves"></output></div>
+<div>Same obliczenia<output id="gpuTime"></output></div>
+<div>Z przesyłaniem<output id="elapsed"></output></div>
+<div>Koszt puli GPU<output id="charge"></output></div>
+</div>
+<p id="note"></p>
+<small>Symulacja obejmuje rozruch, pracę całej puli do odbioru plików i 5 s bezczynności przed wyłączeniem. Podany koszt dotyczy tylko GPU. Zmiana typu karty wpływa tu wyłącznie na stawkę. Rabat to Twoje założenie, niepotwierdzone przez NVIDIA ani Runpod.</small>
+</aside>
+<script>
+const byId=id=>document.getElementById(id)
+const duration=s=>[Math.floor(s/3600)+' h', Math.floor(s%3600/60)+' min',s%60+' s'].filter(t=>t[0]!=='0').join(' ')
+function refresh(){
+  const ids=['gpu','secs','size','link','rate','rebate']
+  const [n,t,mb,mbps,rate,rebate]=ids.map(id=>Number(byId(id).value))
+  const grid=byId('grid')
+  grid.replaceChildren()
+  if(ids.some(id=>!byId(id).checkValidity()||!byId(id).value)){
+    document.querySelectorAll('output').forEach(o=>o.textContent='–')
+    byId('note').textContent='Sprawdź zakresy podanych liczb. Liczba kart musi się mieścić między 1 a 100.'
+    return
+  }
+  const waves=Math.ceil(100/n),last=100-n*(waves-1)
+  const busy=Math.max(t+Math.ceil(800*mb/mbps),t*waves+Math.ceil(8*mb*last/mbps))
+  const usd=Math.ceil(n*(busy+35)*rate*(100-rebate)/1000000)/100
+  for(let i=0;i<100;i++){
+    const box=document.createElement('span')
+    box.className=i<n?'first':i>=100-last?'last':''
+    grid.append(box)
+  }
+  byId('waves').textContent=waves
+  byId('gpuTime').textContent=duration(waves*t)
+  byId('elapsed').textContent=duration(busy+60)
+  byId('charge').textContent=usd.toFixed(2).replace('.',',')+' USD'
+  byId('note').textContent='Ostatnia tura obejmuje '+last+' z 100 zadań. Na przygotowanie i kontrolę przyjęliśmy 60 s. Przesył po zakończeniu obliczeń zajmuje jeszcze '+(busy-t*waves)+' s. Kolejka jest pominięta.'
+}
+document.querySelector('aside').addEventListener('input',refresh)
+refresh()
+</script>

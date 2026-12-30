@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChatGPU • Sto modeli 3D w dziesięć minut?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#132b32;background:#fafaf6;font:17px/1.62 system-ui,sans-serif}
+header{background:#072d31;color:white}header div,main{max-width:880px;margin:auto;padding:28px clamp(18px,5vw,50px)}
+header div{display:flex;justify-content:space-between;align-items:center;font-size:.78em;letter-spacing:.1em}
+header strong{font-size:1.55em;letter-spacing:-.04em}header span{color:#b8ef74}
+h1,h2{font-weight:720;letter-spacing:-.048em;text-wrap:balance;line-height:1.1}
+h1{font-size:clamp(2.3em,6.6vw,4.6em);margin:.35em 0}h2{margin-top:1.6em;font-size:clamp(1.6em,3vw,2.15em)}
+h1+p{color:#336252}h1+p+p{font-size:1.12em}a{color:#006051;text-underline-offset:3px}
+table{border-collapse:collapse;width:100%;font-size:.93em;font-variant-numeric:tabular-nums}
+th,td{text-align:left;border-bottom:1px solid #c5d3ca;padding:10px 8px;line-height:1.4}
+tr:nth-child(even){background:#eaf0e9}th{background:#d7e5db}.scroll{overflow-x:auto;margin:1.5em 0}
+aside{border-radius:18px;background:#082e32;color:#f5faf7;padding:clamp(16px,4vw,32px);margin:2.2em 0}
+aside h2{margin:0 0 .35em}aside p,small{color:#c4d9d5;font-size:.87em;margin:6px 0}
+.controls,.metrics{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,154px),1fr));margin:22px 0}
+label{display:grid;gap:5px;font-size:.85em;min-width:0}
+select,input{border-radius:6px;border:1px solid #719694;background:#153f43;color:white;padding:.53rem;font:inherit;font-size:16px;max-width:100%;width:100%;min-width:0}
+.metrics div{padding:10px 0;border-top:1px solid #63938e;line-height:1.25;font-size:.85em}
+output{display:block;font-size:1.6em;color:#c5fa8d;margin-top:7px;font-weight:650;font-variant-numeric:tabular-nums}
+#grid{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:16px 0}
+#grid span{border-radius:3px;aspect-ratio:1.6;background:#4a7776}#grid span.first{background:#c5fa8d}
+#grid span.last{background:#ffbc7a}
+footer{text-align:center;margin:60px auto 20px;font-size:.9em;color:#537070}
+@media(max-width:540px){body{font-size:16px}#grid{grid-template-columns:repeat(10,1fr)}th,td{font-size:.89em;padding:8px 5px}.metrics,.controls{grid-template-columns:1fr 1fr}.metrics output{font-size:1.28em}header div{font-size:.66em}}
+@media print{h1{font-size:32pt}aside{break-inside:avoid;print-color-adjust:exact}h2{break-after:avoid}}
+header button {font:inherit;letter-spacing:0;font-weight:700;border:0;border-radius:22px;background:#b8ef74;color:#072d31;padding:11px 17px;cursor:pointer}
+header button:hover {background:#daffab}
+header button:focus-visible {outline:3px solid #ffbd82;outline-offset:4px}
+figure {margin:22px 0;text-align:center;padding:18px 8px;background:#ecf1ea;border-radius:16px}
+figure img {max-width:100%;max-height:340px;width:auto;height:auto;display:block;margin:0 auto 10px}
+figure img[hidden] {display:none}
+figcaption {font-size:.86em}
+li {padding:0 0 .8em .2em}
+@media(max-width:540px){header div{padding:17px}header button{font-size:13px}ol{padding-left:1.3em}}
+@media print {header button {display:none}}
+</style>
+<header><div><strong>Chat<span>GPU</span></strong><button type="button" aria-haspopup="dialog" id="open-plus">Otwórz formularz +users →</button></div></header>
+<main>
+%%ARTICLE%%
+<footer>ChatGPU · WORLDIFACT · 29–30 grudnia 2026</footer>
+</main>
+%%COMPONENT%%
+<script>
+  document.getElementById('open-plus').onclick = () => document.querySelector('plus-users').open()
+</script>
+</html>

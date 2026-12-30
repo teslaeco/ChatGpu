@@ -1,0 +1,32 @@
+// Optional portable copy, with no remote textures or media. Do not serve this large file on Pages.
+import { readFileSync, writeFileSync } from 'node:fs'
+const root = path=>new URL(path,import.meta.url)
+const media = [
+  ['public/plususers-archiwum.png','image/png'],
+  ['public/poster.webp','image/webp'],
+  ['public/weather.mp4','video/mp4'],
+  ['type3d/alphabet.glb','model/gltf-binary'],
+  ['type3d/plus-users.glb','model/gltf-binary'],
+  ['type3d/glyphs.zip','application/zip']
+]
+const contents = Object.fromEntries(media.map(([path,type])=>[
+  path.split('/').at(-1), [type,readFileSync(root('../eplususers/'+path)).toString('base64')]
+]))
+const table = `const mediaTable = ${JSON.stringify(contents)}
+function embeddedAsset(name) {
+  const entry=mediaTable[name]
+  if (typeof entry==='string') return entry
+  const [type,base64]=entry
+  const chunks=[]
+  for (let p=0;p<base64.length;p+=65536) {
+    const raw=atob(base64.slice(p,p+65536))
+    const bytes=new Uint8Array(raw.length)
+    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
+    chunks.push(bytes)
+  }
+  return mediaTable[name]=URL.createObjectURL(new Blob(chunks,{type}))
+}`
+const page = readFileSync(root('Plususers-LED.html'),'utf8')
+const license=readFileSync(root('../eplususers/type3d/LICENSE-DejaVu.txt'),'utf8')
+writeFileSync(process.argv[2],page.replace("'use strict'",()=>"'use strict'\n"+table+'\n')
+  .replace('</main>',()=>'<details><summary>DejaVu Sans Bold · licencja</summary><pre style="white-space:pre-wrap">'+license.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre></details></main>'))

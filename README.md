@@ -1,4 +1,12 @@
 # ChatGpu
+
+**+USERS · [Studio liter LED 3D](https://teslaeco.github.io/ChatGpu/blog/Plususers-LED.html) · [Stary motyw](https://teslaeco.github.io/ChatGpu/blog/Plususers-2023.html) · [Nowy motyw](https://teslaeco.github.io/ChatGpu/blog/Plususers.html)**
+
+Wpisz własny tekst lub wybierz jeden ze 129 modeli w alfabecie. Zobacz, jak słońce, burza z piorunami, huragan, fala tsunami, pustynia i gwiazdy pojawiają się w kolejnych znakach. [Pobierz modele i sprawdź licencję konturów](eplususers/type3d/README.md).
+
+**29 grudnia 2026 · [Czy 100 modeli 3D da się przygotować w dziesięć minut?](blog/2026-12-29-chatgpu.md)**
+
+[Wpis z kalkulatorem i formularzem](https://teslaeco.github.io/ChatGpu/blog/2026-12-29-chatgpu.html) · [Historia +users](research/eplususers.md)
 Projekt AI stworzony do generowania z grafiki video oraz modeli 3D, 6D ,textur .itd
 ## Funkcje
 - Funkcja 1 Automatyzacja klatkowo graficzna 

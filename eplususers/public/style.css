@@ -1,0 +1,104 @@
+:root { color-scheme:light; --ink:#163932; --sky:#f2f4ef; --mint:#c0f475; --border:#dbe2db; --muted:#506963; font:16px/1.45 system-ui,sans-serif; color:var(--ink); background:var(--sky) }
+* { box-sizing:border-box }
+body,h1,h2,p { margin:0 }
+.wrap { width:min(1080px,92%); margin:auto }
+header { background:#fcfdf9; border-bottom:1px solid var(--border) }
+.nav,.title,.progress-head,.tools,.filters,.local,.actions,#pagination { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.nav { height:74px }
+.brand { display:flex; align-items:center; gap:4px; font-size:1.65rem; font-weight:750; letter-spacing:-1.8px }
+.brand>span { display:flex; align-items:center; justify-content:center; color:var(--mint); background:var(--ink); height:39px; width:45px; border-radius:13px; letter-spacing:-2px }
+.brand>span span { font-size:1.2rem; margin:-5px 0 0 2px }
+.local { border-radius:22px; background:#e9f4df; color:#315339; font-size:.8rem; padding:7px 13px; font-weight:650; gap:6px }
+.local svg { fill:none; stroke:currentColor; stroke-width:1.8 }
+.title { margin:34px 0 20px; align-items:end; flex-wrap:wrap }
+.overline { text-transform:uppercase; font-weight:700; letter-spacing:1.55px; font-size:.72rem; color:#4b6853 }
+h1,h2 { line-height:1.15; letter-spacing:-.035em }
+h1 { font-size:clamp(1.85rem,4vw,2.65rem); margin-top:4px }
+h2 { font-size:1.36rem }
+p,.school { color:var(--muted); font-size:.94rem }
+.grid { display:grid; grid-template-columns: 46fr 54fr; gap:18px }
+section, dialog { background:white; border:1px solid var(--border); border-radius:22px; color:var(--ink); padding:27px }
+.batch { background:var(--ink); color:white; position:relative; overflow:hidden; border:0 }
+.batch h2 { margin:10px 0; font-size:2.1rem }
+.batch .overline { color:var(--mint) }
+.batch p { color:#e4ece6; max-width:62%; font-size:.9rem }
+.illustration { position:absolute; top:16px; right:4%; width:32% }
+.illustration svg { width:100%; display:block }
+button,select { cursor:pointer; min-height:40px; border-radius:10px; background:white; padding:8px 14px; font:inherit; font-size:.84rem; font-weight:620; border:1px solid #cbd8cf; color:var(--ink) }
+button:hover:not(:disabled), select:hover { background:#edf5e8; border-color:#9bb7a6 }
+:focus-visible { outline:3px solid #e29035; outline-offset:3px }
+button:disabled { opacity:.55; cursor:default }
+.primary { background:var(--mint); border:none; display:flex; align-items:center; justify-content:space-between; font-size:1rem; padding:11px 17px; width:100%; margin:20px 0 10px }
+.primary span { font-size:1.3rem; line-height:1 }
+.primary:hover:not(:disabled) { background:#d6ff97 }
+.batch small { display:block; font-size:.79rem; color:#d2e0d8 }
+.progress-head strong { font-size:1.1rem; white-space:nowrap }
+#summary { margin:12px 0 8px }
+progress { appearance:none; display:block; width:100%; height:11px; border:0; border-radius:9px; background:#e7ede8; overflow:hidden }
+progress::-webkit-progress-bar { background:#e7ede8 }
+progress::-webkit-progress-value { background:#4ca879 }
+progress::-moz-progress-bar { background:#4ca879 }
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:24px 0 }
+.stats b, .stats span { display:block; white-space:nowrap }
+.stats b { font-size:1.9rem; letter-spacing:-1px; font-variant-numeric:tabular-nums }
+.stats span { font-size:.81rem; color:var(--muted) }
+#accepted { color:#247045 }
+#pending { color:#986012 }
+.timing { padding:13px; background:var(--sky); border-radius:10px; font-size:.83rem }
+#notice:not(:empty) { margin:14px 0; padding:10px 15px; background:#def3d8; border-radius:10px; color:var(--ink) }
+.inbox { margin-top:18px }
+.tools,.filters { flex-wrap:wrap }
+.filters { gap:8px }
+#help { margin-top:10px }
+table { width:100%; border-collapse:collapse; margin:16px 0 12px; font-size:.88rem }
+td,th { text-align:left; border-bottom:1px solid #e2e9e1; padding:10px 6px }
+th { font-size:.77rem; color:var(--muted) }
+td:last-child,th:last-child { text-align:right }
+td:first-child { font-weight:700; font-variant-numeric:tabular-nums }
+td button { font-size:.8rem; min-height:34px; padding:6px 11px; margin:2px }
+td button:last-child { color:#92412f; border:0 }
+.badge { font-size:.77rem; font-weight:600; border-radius:16px; white-space:nowrap; padding:5px 10px; background:#eceeed }
+.pending { background:#fff0d2; color:#855411 }
+.accepted { background:#dbf5df; color:#21693d }
+.revoked { color:#932f21; background:#f9e8e3 }
+#pagination { justify-content:flex-end; gap:7px }
+#page { margin-right:auto; font-size:.85rem }
+footer { font-size:.8rem; color:var(--muted); padding:24px 0 40px }
+dialog { max-width:min(92%,460px); padding:0 }
+dialog::backdrop { background:#06281fc2 }
+.dialog-body { padding:28px }
+dialog h2 { margin:10px 0 }
+#agreement { display:flex; gap:12px; margin-top:20px; font-size:.95rem; cursor:pointer }
+input { width:20px; height:20px; flex-shrink:0; accent-color:#154d40 }
+#warning { color:#922e24; margin-top:12px }
+.actions { margin-top:24px }
+#confirm { background:var(--ink); color:#fff; min-height:44px }
+[hidden] { display:none !important }
+@media(max-width:850px) {
+  .grid { grid-template-columns:1fr }
+  .illustration { max-width:158px }
+  .batch p { max-width:min(62%,350px) }
+  .title { margin-top:20px }
+  section { padding:21px }
+}
+@media(max-width:590px) {
+  .nav { height:60px }
+  .title { gap:4px }
+  .grid { gap:12px }
+  .inbox { margin-top:12px }
+  section { padding:18px }
+  .stats { grid-template-columns:repeat(2,1fr); margin:15px 0 }
+  .stats b { font-size:1.55rem }
+  h2 { font-size:1.2rem }
+  .filters { width:100% }
+  select { font-size:.77rem; padding:8px 5px; flex:1; min-width:0 }
+  table,tbody,tr { display:block }
+  thead { display:none }
+  tr { display:grid; grid-template-columns:auto 1fr auto; gap:5px 9px; padding:11px 0; border-top:1px solid var(--border) }
+  td { display:block; border:0; padding:0; font-size:.83rem }
+  td:nth-child(4) { grid-row:1; grid-column:3; text-align:right }
+  td:nth-child(3) { grid-row:2; grid-column:1 / 3; color:var(--muted) }
+  td:last-child { grid-column:1 / -1 }
+  td button { min-height:40px }
+  .badge { padding:4px 7px; font-size:.72rem }
+}

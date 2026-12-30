@@ -1,0 +1,5 @@
+.local/
+*.sqlite*
+*.csv
+.tmp-*/
+!/example.csv

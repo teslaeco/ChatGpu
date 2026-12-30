@@ -1,0 +1,1582 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>+USERS · Rejestracja grupowa i studio liter 3D</title>
+<meta name="description" content="Wybierz stary projekt z GIMP-a, współczesny formularz lub LED 3D. Zobacz alfabet i sześć animowanych krajobrazów w projekcie ChatGPU.">
+<link rel="icon" href="data:,">
+<style>
+body{color:#123b39;background:#f4f6ec;font:17px/1.6 system-ui,sans-serif;margin:0}
+main{padding:6vh 6vw;max-width:780px;margin:auto}
+h1{font-size:clamp(2.25rem,6vw,4.4rem);letter-spacing:-.055em;line-height:1.06;margin:.5em 0;text-wrap:balance}
+a{color:#175d47;text-underline-offset:3px}small{color:#406556}li{margin:10px 0}
+html[data-theme=old] body{background:#fff;color:#111133}
+html[data-theme=old] a{color:#171787}
+html[data-theme=led] body{background:#070f1e;color:#edf6ff}
+html[data-theme=led] a,html[data-theme=led] small{color:#a4e7da}
+</style>
+<main>
+<strong>ChatGPU &nbsp; / &nbsp; Plususers</strong>
+<h1>Jedna lista, osobne zaproszenia</h1>
+<p>W oknie formularza wybierz <strong>Nowy</strong>, <strong>Stary</strong> lub <strong>LED 3D</strong>. Zmiana wyglądu zachowuje listę i wpisane dane. W przypadku festiwalu zobaczysz, jak wygląda jedno zamówienie grupowe. W firmie lub organizacji każda osoba otrzyma własne zaproszenie.</p>
+<plus-users autostart data-theme="new"></plus-users>
+<noscript>Formularz wymaga włączonego JavaScriptu.</noscript>
+<ol>
+<li>Wybierz <strong>Wstaw 100 osób</strong> lub wczytaj fikcyjną listę CSV z nagłówkiem <strong>imię,nazwisko,email,telefon</strong>. Kolumnę telefonu możesz pominąć.</li>
+<li>Przygotuj zamówienie, wybierz skrzynkę i dokończ rejestrację jednej osoby.</li>
+<li>Sprawdź, kto jeszcze czeka na potwierdzenie. Zamknięcie okna zachowuje listę. Odświeżenie strony ją usuwa.</li>
+</ol>
+<small>To lokalna symulacja. Używaj fikcyjnych danych. Strona nie wysyła wiadomości i nie kupuje biletów. <a href="https://github.com/Terraforming-Planet/.github/blob/6726e5dedb74b9eb05f85897613a8abdd569c67a/README.md#L10-L13">Pierwsza grafika +users w repozytorium</a></small>
+</main>
+<template id="plus-style"><style>:host {
+  --ink:#103b39; --muted:#4e6863; --mint:#bffa77; --line:#d6e2dc;
+  display:block; margin:28px auto; font:16px/1.45 system-ui,sans-serif;
+  color:var(--ink); color-scheme:light;
+}
+*, *::before, *::after { box-sizing:border-box }
+[hidden] { display:none !important }
+.launch, .actions, .purpose, .line, li, .consent { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.launch, .purpose, .line, li { justify-content:space-between }
+.launch {
+  background:#103b39; padding:20px 24px; border-radius:18px; color:white;
+  background-image:radial-gradient(ellipse at top left,#1b514b,transparent 75%);
+}
+.launch b, .brand { display:block; font-size:27px; font-weight:800; line-height:1; letter-spacing:-1.3px }
+.launch b { color:var(--mint); margin-bottom:6px }
+.launch div span { font-size:14px }
+.launch button span { margin-left:10px; font-size:18px }
+button, input, select { font:inherit; font-size:16px; color:inherit; background:white; border:1px solid #b5cac2; border-radius:10px; padding:10px 12px; min-width:0 }
+button, select { cursor:pointer; min-height:43px }
+button { font-size:14px; font-weight:650; line-height:1.25 }
+button:hover:not(:disabled),select:hover { background:#edf6f3; border-color:#588878 }
+button:disabled { opacity:.55; cursor:default }
+button.text { border:0; background:none; text-decoration:underline; text-underline-offset:4px; color:#206254 }
+button.primary, .launch button { color:#113733; background:var(--mint); border:1px solid #abec69; font-size:15px; padding:12px 18px }
+button.primary { margin:20px 0 0; width:100%; min-height:49px }
+button.primary:hover, .launch button:hover { background:#d3ffa0; border-color:#9bd45b }
+:focus-visible { outline:3px solid #db842d; outline-offset:2px }
+dialog {
+  padding:0; border:0; border-radius:24px; width:min(860px,96vw); max-width:none;
+  max-height:94vh; max-height:94dvh; overscroll-behavior:contain;
+  color:var(--ink); background:#fff; box-shadow:0 25px 90px #001d2e4a;
+}
+dialog::backdrop { background:rgb(4 34 36 / .68); backdrop-filter:blur(5px) }
+.shell { display:grid; grid-template-columns:29% minmax(0,1fr) }
+.side {
+  display:flex; flex-direction:column; justify-content:space-between; gap:28px; padding:33px 28px;
+  color:white; background:radial-gradient(ellipse at -30% 54%,#266753,transparent 69%),#093432;
+}
+.brand { font-size:32px; letter-spacing:-1.8px }
+.brand span { color:var(--mint) }
+.pass {
+  padding:21px 16px; background:var(--mint); text-align:center; border-radius:15px; color:#103934;
+  transform:rotate(-5deg); margin:0 7px; position:relative; box-shadow:8px 7px #081f2263;
+  mask:radial-gradient(circle at 0 calc(100% - 90px),transparent 8px,black 9px)
+    intersect radial-gradient(circle at 100% calc(100% - 90px),transparent 8px,black 9px);
+}
+.pass strong { display:block; line-height:1; font-size:clamp(43px,6vw,60px); font-weight:750; letter-spacing:-3px; margin:18px auto 0; font-variant-numeric:tabular-nums }
+.tear { border-bottom:2px dashed #24533c7d; margin:16px -16px }
+.stripes { height:26px; background:repeating-linear-gradient(90deg,#113531 0 3px,transparent 3px 7px,#113531 7px 8px,transparent 8px 11px,#113531 11px 13px,transparent 13px 15px) }
+.overline, .serial { font-size:11px; text-transform:uppercase; font-weight:720; letter-spacing:1.4px }
+.serial { font:10px/1.5 ui-monospace,monospace; margin:9px 0 0 }
+.panel { position:relative; padding:36px; min-width:0 }
+.panel .overline { color:#407763 }
+h2,h3,p,ul { margin:0 }
+h2 { font-size:clamp(24px,3.6vw,32px); letter-spacing:-.045em; line-height:1.12; margin:7px 22px 20px 0; outline:none !important }
+h3 { font-size:17px; line-height:1.35; letter-spacing:-.02em; overflow-wrap:anywhere }
+p { font-size:14px; color:var(--muted) }
+#privacy { color:#e4f5ea; font-size:13px }
+#close, li button { border-radius:50%; padding:2px; width:38px; height:38px; min-height:38px; line-height:1; font-size:23px; font-weight:400; background:#f1f6f3; border-color:transparent }
+#close { position:absolute; top:22px; right:22px }
+.purpose { background:#f0f5f0; padding:10px 14px; border-radius:12px; margin-bottom:18px }
+.purpose select { font-weight:600; font-size:15px; padding:6px; max-width:100%; min-height:37px; color:var(--ink) }
+label { font-weight:640; font-size:14px; min-width:0; display:block }
+small { color:var(--muted); font-size:13px; font-weight:400 }
+.fields { display:grid; grid-template-columns:1fr 1fr; gap:13px 14px }
+input:not([type=checkbox]),label select { display:block; width:100%; margin-top:4px; font-weight:400 }
+input::placeholder { color:#6c8079; opacity:1 }
+input[aria-invalid] { border-color:#ac3025 }
+.actions { margin:17px 0 0; gap:7px }
+.actions button:first-child { background:var(--ink); color:white }
+.actions button:first-child:hover { background:#1d594d }
+#error:not(:empty) { margin-top:12px; color:#a22913; font-size:14px; font-weight:560 }
+.line { border-top:1px solid var(--line); margin:20px 0 5px; padding-top:11px; min-height:48px }
+#count { background:#e5f3db; color:#24583c; font-size:14px; border-radius:9px; padding:2px 9px; margin-left:4px }
+#list { max-height:165px; overflow:auto; padding:0 6px 0 0; overscroll-behavior:contain }
+li { font-size:14px; border-top:1px solid #e4efe8; padding:7px 0; font-weight:570; flex-wrap:nowrap }
+li div, .mail { overflow-wrap:anywhere }
+li small { display:block }
+.accepted { font-weight:650; color:#197144 }
+li button { flex-shrink:0; font-size:20px }
+progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
+.mail { border:1px solid var(--line); border-radius:14px; background:#f6f9f4; padding:20px; margin:18px 0 }
+.mail h3 { margin:9px 0 }
+.mail label { margin-top:14px }
+.consent { font-size:13px; font-weight:480; flex-wrap:nowrap }
+.consent input { flex-shrink:0; width:19px; height:19px; margin:0; accent-color:var(--ink) }
+@media(max-width:740px) {
+  .shell { display:block }
+  .panel { padding:21px }
+  .side { padding:18px 21px; gap:10px; flex-direction:row; align-items:center; flex-wrap:wrap; padding-right:64px }
+  #privacy { width:100%; font-size:12px }
+  .pass { margin:0; padding:5px 11px; mask:none; transform:none; box-shadow:none; font-size:13px; font-weight:600 }
+  .pass strong, .pass #unit { display:inline; font-size:13px; letter-spacing:0 }
+  .pass .overline,.tear,.stripes,.serial { display:none }
+  #close { position:absolute; top:13px; right:14px }
+  .panel { position:static }
+  .brand { font-size:26px }
+  .purpose { padding:10px }
+  .purpose select { flex:auto }
+  .actions button { flex-grow:1 }
+  .actions button.text { padding:6px; font-size:13px }
+  .mail { padding:14px }
+  .launch { padding:18px }
+  .launch button { width:100% }
+}
+@media(max-width:510px) {
+  .fields { gap:11px }
+  .fields label:nth-child(n+3) { grid-column:1 / -1 }
+  .panel { padding:18px }
+  .purpose { margin-bottom:12px; gap:5px }
+  h2 { margin:4px 0 14px }
+  .actions { margin-top:12px }
+  .line { margin-top:12px }
+  button.primary { margin-top:12px }
+  input:not([type=checkbox]) { padding:9px }
+}
+@media print { :host { display:none } }
+
+/* The switch only changes presentation. Both layouts use one group and one form. */
+#close,.switcher,#history { position:absolute; top:18px; z-index:3 }
+#close { right:20px }
+.switcher { right:70px; display:flex; border-radius:18px; padding:3px; background:#edf2ed }
+.switcher button,#history { min-height:32px; font:600 13px/1.2 system-ui,sans-serif; border-radius:16px; padding:6px 13px; border:0 }
+.switcher button { background:transparent }
+.switcher button[aria-pressed=true] { background:var(--ink);color:white }
+#history { right:213px; top:21px; color:var(--ink); background:white; text-underline-offset:3px }
+#history:hover { text-decoration:underline }
+#history[aria-expanded=true] { left:18px;right:auto }
+#title { margin-top:14px }
+.old-head,.chips,.corner { display:none }
+#row-two { margin-top:16px }
+#row-two label span { color:#4f6862 }
+@media(max-width:740px) {
+  .side { padding-top:16px; padding-right:18px }
+  .switcher { right:58px; top:12px }
+  #close { top:12px;right:12px }
+  #history { right:190px;top:15px;padding-inline:9px }
+  .side .pass { display:none }
+  #privacy { margin-top:10px }
+  #title { margin-top:5px }
+  .switcher button { padding:6px 11px }
+}
+@media(max-width:389px){
+  .side { padding-top:62px }
+  .side .pass { display:block }
+  #history { left:13px;right:auto }
+}
+
+/* A CSS typesetting study of the author's white GIMP layout. */
+:host([data-theme=old]) { --ink:#101033; --muted:#42425a; --mint:#e0ecff }
+:host([data-theme=old]) dialog:not(:has(#archive:not([hidden]))) {
+  width:100vw;max-width:100%;max-height:100vh;max-height:100dvh;height:100%;margin:0;padding:0;
+  border-radius:0;box-shadow:none;scrollbar-gutter:stable;overflow-x:hidden
+}
+:host([data-theme=old]) .shell { display:flex;flex-direction:column;align-items:stretch;min-height:100%;padding:0 0 17px;position:relative }
+:host([data-theme=old]) .side { order:3;padding:15px 5vw 5px;background:none;text-align:center;display:block }
+:host([data-theme=old]) .side .brand,:host([data-theme=old]) .side .pass { display:none }
+:host([data-theme=old]) #privacy { color:#545469;margin:0 auto }
+:host([data-theme=old]) .panel { padding:0 clamp(18px,2vw,46px);position:static }
+:host([data-theme=old]) .old-head { display:block;text-align:center;margin-bottom:clamp(15px,2.4vw,48px) }
+:host([data-theme=old]) .credit { position:absolute;left:2.1vw;top:29px;font-size:12px;letter-spacing:.015em;color:#525571 }
+:host([data-theme=old]) #step,:host([data-theme=old]) #title { position:absolute;width:1px;height:1px;clip-path:inset(100%);overflow:hidden;margin:0 }
+:host([data-theme=old]) #edit { display:flex;flex-direction:column;align-items:stretch }
+:host([data-theme=old]) #person { order:-2 }
+:host([data-theme=old]) #error { order:-1;text-align:center }
+:host([data-theme=old]) .fields,.chips { grid-template-columns:repeat(4,minmax(0,1fr));column-gap:5.45vw }
+:host([data-theme=old]) .fields input { border:2px solid #070707;border-radius:0;height:clamp(38px,2.4vw,50px);padding:6px 9px;color:#111 }
+:host([data-theme=old]) .fields input[aria-invalid] { border-color:#b02913 }
+:host([data-theme=old]) .fields input::placeholder { color:transparent }
+:host([data-theme=old]) .fields input:focus::placeholder { color:#747589 }
+:host([data-theme=old]) .fields label { color:#313450;font-size:13px;font-weight:500 }
+:host([data-theme=old]) #row-two { margin-top:clamp(4px,.42vw,12px) }
+:host([data-theme=old]) #row-two span { position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden }
+:host([data-theme=old]) .chips { display:grid;margin:clamp(11px,1vw,23px) 0 0;--chip:clamp(18px,1.8vw,38px) }
+.chips span { display:flex;flex-wrap:wrap;gap:4px;margin:0 auto;align-content:start;justify-content:flex-start;width:calc(var(--chip)*2 + 4px) }
+.chips i { width:var(--chip); height:var(--chip); display:block }
+.chips span:first-child i { margin:auto }
+:host([data-theme=old]) .actions { justify-content:center;gap:12px;margin-top:18px }
+:host([data-theme=old]) .purpose,:host([data-theme=old]) #empty,:host([data-theme=old]) .line,:host([data-theme=old]) #list,:host([data-theme=old]) #prepare,:host([data-theme=old]) #review { width:min(100%,710px);margin-left:auto;margin-right:auto }
+:host([data-theme=old]) .purpose { margin-top:18px;padding:8px 14px;background:#f1f3fa;margin-bottom:2px }
+:host([data-theme=old]) .line { margin-top:10px }
+:host([data-theme=old]) button.primary,:host([data-theme=old]) .actions button:first-child { background:#11113c;border:1px solid #11113c;color:#fff }
+:host([data-theme=old]) #count { color:#132054;background:#e5ebff }
+:host([data-theme=old]) .corner { display:block;width:clamp(43px,4.3vw,82px);position:absolute;bottom:4px;left:4px }
+:host([data-theme=old]) dialog.reviewing .old-head { padding-top:60px;margin-bottom:14px }
+:host([data-theme=old]) dialog.reviewing .classic-logo { width:154px }
+:host([data-theme=old]) dialog.reviewing #title { position:static;clip-path:none;width:auto;height:auto;text-align:center;margin-inline:0 }
+
+/* Texture is applied to live text. No archived pixels or external fonts are required. */
+.classic-logo { position:relative;margin:auto;width:min(50vw,71vh,1020px);aspect-ratio:950/650;container-type:inline-size;overflow:hidden }
+.type-logo { position:absolute;inset:0 }
+.cross { display:block;margin:auto;position:relative;width:44.5%;aspect-ratio:1.025 }
+.cross i,.cross b,.cross::before,.cross::after { position:absolute;display:block;content:"" }
+.cross i { inset:.5% 40.5% 2% 47.5%;background:
+ repeating-linear-gradient(0deg,transparent 0 3px,#e7e99577 3px 4px,#4441ea99 4px 5px),
+ repeating-linear-gradient(98deg,#ffe34570 0 2px,transparent 2px 6px,#01c44980 6px 7px),
+ repeating-linear-gradient(90deg,#130472 0 10%,#faf53d 10% 13%,#1815ad 13% 24%,#b52a77 24% 31%,#1695d8 31% 35%);border-inline:2px solid #181778 }
+.cross i::before { content:"";position:absolute;inset:53% -2px 0;background:#735b7985 }
+.cross b { inset:42% 0 45.5%; background:
+ radial-gradient(ellipse 6% 55% at 31% 48%,white,transparent 53%),radial-gradient(ellipse 7% 55% at 15% 48%,#fff,transparent 55%),
+ repeating-conic-gradient(from 15deg at 31% 48%,transparent 0deg 6deg,#a3b2ff7a 7deg 8deg),
+ linear-gradient(90deg,#1a10a3,#4944f4 29%,#1415e0 43%,#101332 48%,#020429 100%);
+ border-block:1cqw solid #100879 }
+.cross b::after { content:"";position:absolute;inset:0 0 0 58%;background:repeating-linear-gradient(90deg,#09003280 0 2px,#00d8e8 2px 3px,transparent 3px 6px),repeating-linear-gradient(21deg,#0f1699 0 2px,#09cfc6 2px 3px,#000 3px 5px);opacity:.9 }
+.cross b::before { content:"";position:absolute;z-index:1;left:47%;top:53%;width:12%;height:42%;background:linear-gradient(115deg,#040313 27%,white 28% 34%,#101010 35% 57%,#28aba7 58%) }
+.cross::before { width:13%;aspect-ratio:1;border-radius:50%;top:42%;left:0;background:radial-gradient(white 43%,#f7f5ee 54%,#b6bac3 65%,#d7d9e8 69%);z-index:1 }
+.cross::after { bottom:0;left:47%;width:13%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 27% 68%,#446812 2%,#c5d857 6%,transparent 15%),repeating-radial-gradient(ellipse at 70% 67%,transparent 0 8%,#33178b6b 10% 14%),conic-gradient(#662877,#7864bc,#70c2d4,#85c040,#7d5145,#51285c) }
+.word,.cover-letters { display:flex;align-items:center;justify-content:space-between;line-height:.8;font-family:Arial,Helvetica,sans-serif;font-weight:bold }
+.word { position:absolute;left:-1.3%;right:-1%;bottom:0;font-size:31.6cqw;height:34% }
+.letter { display:inline-block;flex:1 1 0;min-width:0;position:relative;letter-spacing:-.045em;text-align:center }
+.l-U,.l-L,.chips i:first-child {
+  background:repeating-linear-gradient(90deg,transparent 0 2px,#8a99c9c9 2px 3px,transparent 3px 8px,#95e24c 8px 9px,transparent 9px 13px),
+   repeating-linear-gradient(0deg,transparent 0 2px,#000033cf 2px 5px,#00ccd6 5px 6px,transparent 6px 11px),
+   repeating-linear-gradient(98deg,#050724 0 5px,#0512a1 6px 9px,#05062d 10px 12px,#c3f43f 12px 13px)
+}
+.l-S,.chips i:nth-child(2) {
+  background:conic-gradient(from 36deg at 34% 62%,#35c73c99,#150a9399,#15546c99,#b3fc1c99,#00145799,#45dce299,#273f6199) 0 0 / 33px 29px,
+    repeating-conic-gradient(from -35deg at 67% 31%,#14215a 0 21deg,#86ac2b 22deg 60deg,#040d38 61deg 102deg,#1b95c0 103deg 148deg,#5cfb8b 149deg 187deg,#e6d76e 188deg 211deg,#121346 212deg 242deg) 0 0 / 41px 37px
+}
+.l-E,.chips i:nth-child(3) { background:
+ repeating-linear-gradient(0deg,#000 0 1px,transparent 1px 6px),
+ repeating-linear-gradient(104deg,#030305 0 5px,#fff 5px 8px,#020205 8px 11px) }
+.l-R { background:
+ repeating-linear-gradient(36deg,#060909 0 2px,transparent 2px 4px,#1e3f1a 4px 5px),
+ repeating-linear-gradient(90deg,#0b073a 0 1px,#263688 1px 2px,#000 2px 4px) }
+.l-R::after { content:"01010 10101 01010 10101 01010 10101 01010 10101 01010 10101 01010 10101 01010";font:bold .036em/1.55 ui-monospace,monospace;display:block;position:absolute;left:12%;top:7%;width:4.6em;height:86%;overflow:hidden;color:#fafafa;-webkit-text-stroke:0;background:#000;text-align:center;letter-spacing:0 }
+.last-s,.chips i:nth-child(4) {
+  background:repeating-linear-gradient(80deg,transparent 0 2px,#8bff4790 2px 3px,transparent 3px 6px),
+    repeating-linear-gradient(0deg,#030122 0 2px,transparent 2px 4px,#00dcf5 4px 5px,transparent 5px 9px),
+    repeating-linear-gradient(90deg,#070631 0 2px,#0b189a 2px 6px,#61e311 6px 7px)
+}
+@supports (background-clip:text) {
+  .letter { color:transparent;background-clip:text;-webkit-background-clip:text;-webkit-text-stroke:.007em #070831 }
+  .l-E { -webkit-text-stroke:.029em black }
+  .l-R { -webkit-text-stroke:.014em black }
+  .l-S:not(.last-s) { -webkit-text-stroke:.01em #263b65;filter:drop-shadow(1px 1px 1px #7786a9) }
+}
+.corner .cross { width:100%;container-type:inline-size }
+:host([data-theme=old]) .switcher { background:#edf0f8 }
+:host([data-theme=old]) #close { background:#f0f2f6 }
+:host([data-theme=old]) #history,:host([data-theme=old]) .switcher button[aria-pressed=false] { color:#14143b }
+:host([data-theme=old]) .actions button.text { color:#151b6c }
+
+/* Archive cover and optional unmodified local artwork. */
+#archive { padding:0 0 1px }
+.archive-cover {
+  display:grid;align-items:center;position:relative;overflow:hidden;min-height:210px;aspect-ratio:3.35;container-type:inline-size;
+  background:radial-gradient(ellipse 45% 96% at 13% 53%,#2532e7bb,transparent 60%),
+    radial-gradient(ellipse 31% 108% at 33% 32%,#33b6a6ad,transparent 68%),
+    radial-gradient(ellipse 54% 90% at 90% 58%,#ef7d28cf,transparent 72%),
+    radial-gradient(ellipse 52% 87% at 61% 46%,#ffc74c7d,transparent 74%),
+    conic-gradient(from -25deg at 41% 50%,#126937,#3a5131,#473411,#092619,#080e1c,#106647)
+}
+.cover-letters { padding:2.5% 3%;font-size:15cqw;background:linear-gradient(108deg,#2d6affae,#5fe4dd7a,#fd836d9c);mix-blend-mode:hard-light }
+.archive-text { margin:0 auto;max-width:740px;padding:24px clamp(18px,5vw,36px) }
+.archive-text p { margin:10px 0;font-size:15px }
+.archive-text details { margin:16px 0 0;border-top:1px solid #dce4dd;padding-top:12px }
+.archive-text summary { cursor:pointer;font-size:15px;font-weight:650 }
+.art-inputs { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:12px }
+.art-inputs input { font-size:13px }
+.classic-logo.has-file .type-logo,.archive-cover.has-file .cover-letters { display:none }
+.has-file img { width:100%;height:100%;display:block;object-fit:contain }
+.classic-logo.full-design img { width:200%;height:auto;margin-left:-50% }
+.archive-cover.has-file { background:#0a2521;display:block;min-height:0;aspect-ratio:2.05 }
+.archive-cover.phone-shot img { width:100%;height:auto;position:absolute;top:-103% }
+
+@media(max-width:1080px) {
+  :host([data-theme=old]) .credit { position:static;display:block;margin-top:10px;font-size:11px }
+  :host([data-theme=old]) .old-head { padding-top:60px;margin-bottom:14px }
+  :host([data-theme=old]) .fields,.chips { column-gap:3vw }
+  .classic-logo { width:min(60vw,61vh) }
+}
+@media(max-width:740px) {
+  :host([data-theme=old]) .credit { font-size:11px }
+  :host([data-theme=old]) .switcher { right:60px }
+  .classic-logo { width:min(74vw,44vh) }
+  :host([data-theme=old]) .fields { grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px }
+  :host([data-theme=old]) .fields label { font-size:13px }
+  :host([data-theme=old]) #row-two { margin-top:16px;padding-top:12px;border-top:1px solid #daddf0 }
+  :host([data-theme=old]) #row-two span { position:static;clip-path:none;width:auto;height:auto }
+  :host([data-theme=old]) #row-two label span { font-size:0 }
+  :host([data-theme=old]) #row-two label span::after { font-size:13px }
+  :host([data-theme=old]) #row-two label:nth-child(1) span::after { content:"Imię" }
+  :host([data-theme=old]) #row-two label:nth-child(2) span::after { content:"Nazwisko" }
+  :host([data-theme=old]) #row-two label:nth-child(3) span::after { content:"E-mail" }
+  :host([data-theme=old]) #row-two label:nth-child(4) span::after { content:"Telefon (opcjonalnie)" }
+  :host([data-theme=old]) .fields input { font-size:16px;height:40px }
+  :host([data-theme=old]) .corner { display:none }
+  :host([data-theme=old]) .fields label:nth-child(n+3) { grid-column:auto }
+  :host([data-theme=old]) .chips { margin-top:15px }
+  :host([data-theme=old]) .actions { gap:6px;margin-top:10px }
+  :host([data-theme=old]) .purpose { margin-top:7px }
+  .archive-cover { min-height:174px }
+  .cover-letters { margin-top:25px }
+}
+@media(max-width:395px) {
+  :host([data-theme=old]) .fields label { align-self:end }
+  :host([data-theme=old]) .fields label,:host([data-theme=old]) .fields small,:host([data-theme=old]) #row-two label span::after { font-size:12px }
+}
+
+/* Theme controls, the historical screenshot and the live 3D typesetter. */
+#history {right:285px}
+.archive-text a {color:#115448;text-underline-offset:3px}
+#evidence {display:block;width:min(100%,576px);height:auto;margin:20px auto 0}
+.l-P {background-image:repeating-linear-gradient(135deg,#070d42 0 2px,#16669d 3px,#1a2435 4px 6px)}
+:host([data-theme=led]) {--ink:#e9f4ff;--muted:#aec1d5;--line:#26374e;--mint:#9bf5db}
+:host([data-theme=led]) dialog:not(:has(#archive:not([hidden]))) {
+  width:100%;max-height:100vh;max-height:100dvh;height:100%;border-radius:0;background:#070f1e;
+  scrollbar-color:#384961 #07111f;overflow-x:hidden
+}
+:host([data-theme=led]) dialog:has(#archive:not([hidden])) {--ink:#103b39;--muted:#4e6863;--mint:#bffa77;color:var(--ink)}
+:host([data-theme=led]) .shell {display:flex;flex-direction:column;max-width:1456px;padding:0 clamp(16px,4.5vw,80px) 24px;margin:auto}
+:host([data-theme=led]) .panel {padding:20px 0 0}
+:host([data-theme=led]) .side {order:4;background:none;display:block;padding:22px 0 0}
+:host([data-theme=led]) .side .brand,:host([data-theme=led]) .pass {display:none}
+:host([data-theme=led]) #privacy {color:#9eb5c6}
+:host([data-theme=led]) #step {color:var(--mint)}
+:host([data-theme=led]) #title {font-size:clamp(23px,2.3vw,32px);margin:7px 0 20px}
+:host([data-theme=led]) #edit {display:flex;flex-direction:column}
+:host([data-theme=led]) #person {order:-2}
+:host([data-theme=led]) #error {order:-1;color:#ffbea8}
+:host([data-theme=led]) .fields {grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+:host([data-theme=led]) #row-two label span {color:#aac3d7}
+:host([data-theme=led]) input,:host([data-theme=led]) button,:host([data-theme=led]) select {border-color:#38536c;color:#ecf5ff;background:#112036}
+:host([data-theme=led]) input::placeholder {color:#93aabb}
+:host([data-theme=led]) button:hover {background:#273f57}
+:host([data-theme=led]) .actions button.text {color:#a5efdf;background:none}
+:host([data-theme=led]) button.primary,:host([data-theme=led]) .actions button:first-child,:host([data-theme=led]) button[aria-pressed=true] {background:#a7f2dc;color:#06211c;border-color:#acf6e4}
+:host([data-theme=led]) .switcher,:host([data-theme=led]) .purpose,:host([data-theme=led]) .mail {background:#111f32}
+:host([data-theme=led]) .purpose {margin:18px 0 0}
+:host([data-theme=led]) #list li {border-color:#26394c}
+:host([data-theme=led]) .accepted {color:var(--mint)}
+:host([data-theme=led]) .reviewing #led-studio {display:none}
+:host([data-theme=led]) .reviewing .panel {padding-top:75px;max-width:780px;width:100%;margin:auto}
+:host([data-theme=led]) .launch {background:#0a172c}
+:host([data-theme=led]) .launch button {background:#a7f2dc;color:#06211c}
+:host([data-theme=old]) .launch {background:white;border:2px solid;color:#121238;border-radius:0}
+:host([data-theme=old]) .launch b {color:#121238}
+:host([data-theme=old]) .launch button {border-color:#212151;background:#171747;color:white}
+.studio-top {height:76px;display:flex;align-items:center;gap:16px;color:#91a8bf}
+.studio-top b {letter-spacing:-.06em;font-size:23px;color:#cdfff7}
+.studio-top span {font-size:13px;padding-left:16px;border-left:1px solid #354862}
+.studio-main {display:grid;grid-template-columns:minmax(0,1fr) minmax(282px,29%);gap:clamp(16px,2.3vw,40px);align-items:center}
+.visual {background:#101e31;border:1px solid #2a4155;border-radius:18px;overflow:hidden}
+#display {position:relative;isolation:isolate;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:radial-gradient(ellipse at 56% 70%,#245881,#091321)}
+#display video,#display canvas,#poster,#flat {position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+#display video {filter:brightness(.83) saturate(.97)}
+#letters {filter:drop-shadow(0 .4cqw .52cqw #06132499) drop-shadow(0 0 .18cqw #76e7ff66)}
+#flat {display:flex;flex-direction:column;justify-content:center;align-items:center;color:#d2fff6;filter:drop-shadow(0 0 2px #3bc7fb)}
+#flat div {font:bold 18cqw/.93 Arial,sans-serif;white-space:pre}
+#flat .letter {background-color:#091e50;-webkit-text-stroke:.009em white}
+#flat div:nth-child(3) {font-size:5cqw!important;letter-spacing:.35em}
+#flat .on-air {color:#c6fbff;text-shadow:0 0 10px #82e9ff}
+.screen-controls {display:none}
+#display:fullscreen .screen-controls {display:flex;gap:10px;position:absolute;bottom:18px;right:18px}
+.player,.player span,.options,.input-box,.downloads {display:flex;align-items:center;gap:9px}
+.player {padding:9px 16px;justify-content:flex-end;min-height:58px}
+.player span {margin-right:auto;font-size:14px;color:#d4e7fc}
+#selected-letter {background:#224049;border:1px solid #436f78;border-radius:7px;display:grid;place-items:center;width:31px;height:31px;color:#a8ffeb;font-size:19px}
+:host([data-theme=led]) .player button {min-height:34px;font-size:13px;padding:7px 12px}
+.editor .overline {color:#81e7d0;letter-spacing:2px}
+.editor h3 {font-size:clamp(25px,2.56vw,38px);letter-spacing:-.04em;line-height:1.1;margin:10px 0}
+.editor p {line-height:1.53}
+#scene {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:19px 0}
+#scene button {font-size:13px;min-height:38px;padding:7px 4px}
+.editor label {margin:14px 0 6px}
+.input-box input {margin:0;font-weight:610;letter-spacing:.04em}
+.editor small {display:block;font-size:12px;margin-top:6px}
+.options {margin-top:14px}
+.options button {flex:1}
+#led-status:not(:empty),#video-warning {margin-top:12px;font-size:13px;color:#f7d586}
+#character-grid {padding:12px;background:#111f32;border:1px solid #263c51;border-radius:14px;margin-top:12px}
+#character-grid div {display:flex;flex-wrap:wrap;gap:5px}
+#character-grid div+div {margin-top:7px}
+#character-grid button {font-size:17px;padding:5px 8px;min-height:38px;width:38px}
+.downloads {flex-wrap:wrap;gap:12px 22px;padding:19px 0 20px;font-size:13px;color:var(--muted);border-bottom:1px solid #213551}
+.downloads a {color:#a8f3e2;text-underline-offset:4px}
+#led-studio.large .studio-main {display:block}
+#led-studio.large .editor {margin:16px auto;max-width:630px}
+@media(max-width:1040px) {
+  :host([data-theme=led]) .shell {padding-inline:22px}
+  :host([data-theme=led]) .fields {grid-template-columns:1fr 1fr;gap:12px}
+  :host([data-theme=led]) .fields label {grid-column:auto}
+}
+@media(min-width:741px) and (max-width:870px){
+  :host([data-theme=new]) #step {margin-top:26px}
+}
+@media(max-width:840px) {
+  .studio-main {grid-template-columns:100%}
+  .editor h3 {margin-top:0}
+  .editor .overline,.studio-top span {display:none}
+  #scene {margin:14px 0}
+}
+@media(max-width:740px) {
+  #history {right:254px;left:auto}
+  .side {padding-top:62px}
+  .studio-top {height:63px}
+  :host([data-theme=led]) .shell {padding-inline:15px}
+  .studio-top b {font-size:18px}
+  .player {padding:7px 9px;gap:5px;min-height:49px}
+  :host([data-theme=led]) .player button {font-size:12px;padding:6px 8px}
+  .player span {gap:6px;font-size:13px}
+  .player b {flex-shrink:0}
+  .downloads {gap:10px 14px}
+  .downloads span {width:100%}
+  .visual {border-radius:12px}
+  :host([data-theme=led]) .fields input {font-size:16px}
+  #close {right:8px}
+}
+@media(max-width:430px) {
+  .studio-top b {display:none}
+  #history {right:246px}
+  :host([data-theme=led]) .switcher {right:54px}
+}
+@media(max-width:355px) {
+  .switcher button {padding:6px 8px}
+  #history {right:222px}
+  .player {flex-wrap:wrap}
+  .player span {font-size:12px}
+  :host([data-theme=led]) .fields {grid-template-columns:1fr}
+}
+:host([data-theme=led]) #history,:host([data-theme=led]) #close {background:#192c43;color:#e8f6ff}
+:host([data-theme=led]) #history:hover,:host([data-theme=led]) #close:hover {background:#2c4863}
+:host([data-theme=led]) #archive button.primary {color:#06211c}
+:host([data-theme=led]) #archive #art-status {color:#365746}
+:host([data-theme=led]) #error {scroll-margin-top:18px}
+#display:fullscreen canvas,#display:fullscreen video {object-fit:contain}
+@media (max-width:370px) {
+  #history {right:auto;left:6px;padding-inline:6px}
+  .switcher button {padding-inline:7px}
+}
+</style></template>
+<script>(() => {
+'use strict'
+const capacity = 2500
+const maxBytes = 2 * 1024 * 1024
+const roles = { student: 'Uczeń', teacher: 'Nauczyciel', staff: 'Pracownik', leader: 'Lider', member: 'Członek' }
+class InputError extends Error {}
+
+// Accept UTF-8 CSV with a header and one record per line. Never echo field values.
+function fields(line, separator, row) {
+  const values = []
+  let value = '', quoted = false, closed = false
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i]
+    if (quoted) {
+      if (c !== '"') value += c
+      else if (line[i + 1] === '"') { value += '"'; i++ }
+      else { quoted = false; closed = true }
+    } else if (c === separator) {
+      values.push(value.trim())
+      value = ''
+      closed = false
+    } else if (c === '"' && !value && !closed) quoted = true
+    else if (closed || c === '"') throw new InputError(`Nieprawidłowy cudzysłów w wierszu ${row}.`)
+    else value += c
+  }
+  if (quoted) throw new InputError(`Niedomknięty cudzysłów w wierszu ${row}.`)
+  values.push(value.trim())
+  return values
+}
+
+function validEmail(address) {
+  if (typeof address !== 'string' || address.length > 254) return false
+  const [local, domain, extra] = address.split('@')
+  if (!local || !domain || extra !== undefined || local.length > 64) return false
+  if (!/^[a-z0-9_+.'-]+$/.test(local) || local.startsWith('.') || local.endsWith('.') || local.includes('..')) return false
+  const labels = domain.split('.')
+  return labels.length > 1 && /^[a-z]{2,63}$/.test(labels.at(-1)) &&
+    labels.every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))
+}
+
+const columnAliases = new Map([
+  ['imię', 'firstname'], ['imie', 'firstname'], ['nazwisko', 'lastname'], ['telefon', 'phone'], ['e-mail', 'email']
+])
+
+function validPhone(value) {
+  // Keep leading zeroes and formatting. No country or identity is inferred.
+  return typeof value === 'string' && value.length <= 32 && /^\+?\d+(?:[ -]\d+)*$/.test(value) &&
+    /^\+?\d{7,15}$/.test(value.replace(/[ -]/g, ''))
+}
+
+function records(csv) {
+  if (typeof csv !== 'string' || csv.length > maxBytes || new TextEncoder().encode(csv).byteLength > maxBytes) throw new InputError('Limit pliku wynosi 2 MB.')
+  const lines = csv.replace(/^\uFEFF/, '').trimEnd().split(/\r?\n/)
+  const header = lines.shift()
+  const separator = header.includes(';') ? ';' : ','
+  const keys = fields(header, separator, 1).map(field => {
+    const key = field.normalize('NFC').toLowerCase()
+    return columnAliases.get(key) ?? key
+  })
+  const split = keys.includes('firstname')
+  const expected = split ? ['firstname', 'lastname', 'email', 'phone'] : ['name', 'email', 'role', 'school', 'group']
+  const sizes = split ? [3, 4] : [2, 4, 5]
+  if (!sizes.includes(keys.length) || !expected.slice(0, keys.length).every(key => keys.includes(key)))
+    throw new InputError('Sprawdź nagłówki CSV. Użyj formatu imię,nazwisko,email z opcjonalnym telefonem lub formatu szkolnego.')
+  if (!lines.length || lines.length > capacity) throw new InputError('Wybierz od 1 do 2500 rekordów.')
+  return lines.map((line, index) => {
+    const row = index + 2
+    const values = fields(line, separator, row)
+    const record = Object.fromEntries(keys.map((key, i) => [key, values[i]]))
+    const { firstname, lastname, phone, group = '' } = record
+    const name = split ? `${firstname} ${lastname}` : record.name
+    const role = split ? 'member' : record.role ?? 'student'
+    const school = split ? '' : record.school ?? 'Szkoła'
+    const email = record.email?.toLowerCase()
+    if (values.length !== keys.length ||
+        (split && (![firstname, lastname].every(value => value && /^\p{L}/u.test(value)) || (phone && !validPhone(phone)))) ||
+        !name || name.length > 120 || !/\p{L}/u.test(name) ||
+        !email || !validEmail(email) || !Object.hasOwn(roles, role) || (!split && !school) || school.length > 160 ||
+        group.length > 100 || /[\p{Cc}\uFFFD]/u.test(line)) throw new InputError(`Nieprawidłowe dane w wierszu ${row}.`)
+    return { name, email, role, school, group, firstname, lastname, phone }
+  })
+}
+
+// The static, indexed primitives and embedded PNGs written by type3d/glb.py.
+// No scene graph, camera or network requests are needed for this alphabet.
+const vertexSource = `#version 300 es
+layout(location=0) in vec3 point;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec3 tint;
+layout(location=3) in vec2 texcoord;
+uniform vec4 placement, turn, bounds;
+out vec2 uv, scene;
+out vec3 alloy, n;
+out float depth;
+vec3 rotate(vec3 p) {
+  p.xz = mat2(turn.y, -turn.x, turn.x, turn.y) * p.xz;
+  p.yz = mat2(turn.w, turn.z, -turn.z, turn.w) * p.yz;
+  return p;
+}
+void main() {
+  uv = texcoord;
+  scene = (point.xy - bounds.xy) * bounds.zw;
+  n = rotate(normal);
+  depth = point.z;
+  alloy = tint;
+  vec3 p = rotate(point);
+  float w = 1. - .085*p.z;
+  gl_Position = vec4(placement.xy*w + placement.zw*p.xy, -p.z, w);
+}`
+
+const fragmentSource = `#version 300 es
+precision highp float;
+in vec2 uv, scene;
+in vec3 alloy, n;
+in float depth;
+uniform sampler2D plate, sky;
+uniform float clock, showScene;
+out vec4 color;
+void main() {
+  vec4 print = texture(plate, uv);
+  vec3 N = normalize(n);
+  vec3 sun = normalize(vec3(-.38, .51, .84));
+  float diffuse = max(dot(N, sun), 0.);
+  float gloss = pow(max(dot(N,normalize(sun+vec3(0.,0.,1.))),0.),64.);
+  float pulse = 1. + .23*sin(3.4*clock - 7.*uv.x + 3.*uv.y);
+  float led = print.a*pulse;
+  // Wider mip levels scatter a little of the LED energy onto nearby metal.
+  float bloom = .7*textureLod(plate,uv,3.6).a + .65*textureLod(plate,uv,5.0).a;
+  vec3 base = pow(print.rgb,vec3(.86)) * alloy * (.64 + .75*diffuse);
+  vec3 metal = vec3(.075,.105,.19) * (.4 + diffuse);
+  vec3 face = mix(metal, base, .22+.78*abs(N.z)) + vec3(.58,.82,1.)*gloss*.21;
+  face += vec3(.24,.58,1.)*bloom*pulse;
+  float front = smoothstep(.085, .08995, depth);
+  if (showScene > .5) {
+    vec3 view = texture(sky, scene).rgb;
+    // Keep the bevel exposed, preserving a live perimeter around the video.
+    face = mix(face, view*(.98+.1*diffuse), front);
+    led *= 1.-.94*front;
+  }
+  float edge = (1.-front)*smoothstep(.059,.079,depth);
+  vec3 rim = mix(vec3(.33,.78,1.),vec3(.86,.94,1.),gloss);
+  color = vec4(face + led*(.36+.57*print.rgb) + rim*edge*pulse*(.69+.41*showScene), 1.);
+}`
+
+function alphabet(bytes) {
+  const header = new DataView(bytes)
+  const length = header.getUint32(12, true)
+  const start = 28 + length
+  if (header.getUint32(0,true) !== 0x46546c67 || header.getUint32(4,true) !== 2 ||
+      header.getUint32(8,true) !== bytes.byteLength || start > bytes.byteLength ||
+      header.getUint32(16,true) !== 0x4e4f534a || header.getUint32(start-4,true) !== 0x004e4942)
+    throw new Error('Invalid +USERS GLB')
+  const doc = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 20, length)))
+  function view(index) {
+    const section = doc.bufferViews[index]
+    return new Uint8Array(bytes, start + section.byteOffset, section.byteLength)
+  }
+  function bitmap(index) {
+    const image = doc.images[doc.textures[index].source]
+    return createImageBitmap(new Blob([view(image.bufferView)], {type:'image/png'}))
+  }
+  const letters = doc.nodes.map(node => {
+    const {attributes, indices, material} = doc.meshes[node.mesh].primitives[0]
+    const {min, max} = doc.accessors[attributes.POSITION]
+    const surface = doc.materials[material]
+    return {
+      ...node.extras, min, max, width:max[0]-min[0],
+      attributes:['POSITION','NORMAL','COLOR_0','TEXCOORD_0'].map(k=>doc.accessors[attributes[k]].bufferView),
+      indices:doc.accessors[indices], albedo:surface.pbrMetallicRoughness.baseColorTexture.index,
+      light:surface.emissiveTexture.index
+    }
+  })
+  return {letters, view, bitmap}
+}
+
+// Camera units are fractions of frame height, with the origin at image centre.
+function arrange(glyphs, word, aspect, active) {
+  const digits = word.length === 16 && word.slice(6).every((key,i)=>key === String(i))
+  const logo = (word.length === 6 || digits) && ['+','U','S','E','R','S2'].every((key,i)=>word[i] === key)
+  const lift = logo && digits ? .035 : 0
+  const line = word.map(key=>key === ' ' ? null : glyphs.get(key) ?? glyphs.get('?'))
+  const row = logo ? line.slice(1,6) : line
+  const advance = g => !g ? .55 : logo ? g.width+.133 : Math.max(g.advance, g.width+.115)
+  const width = row.reduce((total,g)=>total+advance(g),0)
+  const visible = row.filter(Boolean)
+  if (!visible.length) return []
+  const top = Math.max(...visible.map(g=>g.max[1])), bottom = Math.min(...visible.map(g=>g.min[1]))
+  const scale = logo ? Math.min(.246, .91*aspect/width) : Math.min(.68, .72/(top-bottom), .92*aspect/width)
+  const result = []
+  let cursor = -width/2
+  line.forEach((glyph,i) => {
+    if (logo && !i) {
+      result.push({glyph,i,x:0,y:.56*scale+lift,size:1.85*scale})
+      return
+    }
+    if (logo && i >= 6) {
+      const pitch = width*scale/10
+      result.push({glyph,i,x:(i-10.5)*pitch,y:-.407,size:pitch*(active===i ? .91 : .72)})
+      return
+    }
+    const span = advance(glyph)
+    if (glyph) result.push({glyph,i,x:(cursor+span/2)*scale,y:(logo ? -.965 : -(top+bottom)/2)*scale+lift,size:scale})
+    cursor += span
+  })
+  return result
+}
+
+async function createLetters(canvas, bytes) {
+  const data = alphabet(bytes)
+  const gl = canvas.getContext('webgl2', {
+    alpha:true, antialias:canvas.width*canvas.height < 9e6, preserveDrawingBuffer:true
+  })
+  if (!gl) throw new Error('WebGL 2 is unavailable')
+  const release = []
+  const glyphs = new Map()
+  const own = (object, destroy) => {
+    if (!object) throw new Error('WebGL resource allocation failed')
+    release.push(()=>destroy.call(gl, object))
+    return object
+  }
+  function dispose() {
+    gl.bindVertexArray(null)
+    gl.useProgram(null)
+    while (release.length) release.pop()()
+    glyphs.clear()
+  }
+  function texture(mipmaps) {
+    const tex = own(gl.createTexture(), gl.deleteTexture)
+    gl.bindTexture(gl.TEXTURE_2D, tex)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mipmaps ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    return tex
+  }
+  function buffer(target, index) {
+    gl.bindBuffer(target, own(gl.createBuffer(), gl.deleteBuffer))
+    gl.bufferData(target, data.view(index), gl.STATIC_DRAW)
+  }
+
+  try {
+    const program = own(gl.createProgram(), gl.deleteProgram)
+    for (const [type, source] of [[gl.VERTEX_SHADER,vertexSource],[gl.FRAGMENT_SHADER,fragmentSource]]) {
+      const shader = own(gl.createShader(type), gl.deleteShader)
+      gl.shaderSource(shader, source)
+      gl.compileShader(shader)
+      if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader))
+      gl.attachShader(program, shader)
+    }
+    gl.linkProgram(program)
+    if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program))
+    gl.useProgram(program)
+    const uniform = name=>gl.getUniformLocation(program,name)
+    const placement=uniform('placement'), turn=uniform('turn'), bounds=uniform('bounds')
+    const clock=uniform('clock'), showScene=uniform('showScene')
+    gl.uniform1i(uniform('plate'),0)
+    gl.uniform1i(uniform('sky'),1)
+
+    // Combine albedo and LED energy into a single RGBA texture per glyph. Bounded
+    // batches avoid decoding all 258 images into separate browser surfaces at once.
+    const scratch = document.createElement('canvas')
+    const ctx = scratch.getContext('2d', { willReadFrequently:true })
+    async function load(glyph) {
+      const face = await data.bitmap(glyph.albedo)
+      let light
+      try {
+        light = await data.bitmap(glyph.light)
+        const {width:w,height:h} = face
+        if (scratch.width !== w || scratch.height !== h) {
+          scratch.width=w
+          scratch.height=h
+        }
+        ctx.drawImage(face,0,0)
+        const rgba = ctx.getImageData(0,0,w,h).data
+        ctx.drawImage(light,0,0)
+        const emit = ctx.getImageData(0,0,w,h).data
+        for (let i=0;i<rgba.length;i+=4) rgba[i+3] = Math.max(emit[i],emit[i+1],emit[i+2])
+        glyph.texture = texture(true)
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(rgba.buffer))
+        gl.generateMipmap(gl.TEXTURE_2D)
+      } finally {
+        face.close()
+        light?.close()
+      }
+      glyph.array = own(gl.createVertexArray(), gl.deleteVertexArray)
+      gl.bindVertexArray(glyph.array)
+      glyph.attributes.forEach((view, index) => {
+        buffer(gl.ARRAY_BUFFER, view)
+        gl.enableVertexAttribArray(index)
+        gl.vertexAttribPointer(index,index === 3 ? 2 : 3,gl.FLOAT,false,0,0)
+      })
+      buffer(gl.ELEMENT_ARRAY_BUFFER,glyph.indices.bufferView)
+      glyphs.set(glyph.glyph,glyph)
+    }
+    for (let i=0;i<data.letters.length;i+=4) {
+      const batch = await Promise.allSettled(data.letters.slice(i,i+4).map(load))
+      for (const result of batch) if (result.status === 'rejected') throw result.reason
+    }
+    scratch.width=scratch.height=1
+    gl.bindVertexArray(null)
+    gl.activeTexture(gl.TEXTURE1)
+    const sky = texture(false)
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+    if (gl.getError() !== gl.NO_ERROR || gl.isContextLost()) throw new Error('Could not upload alphabet')
+    let lastImage, lastSource
+    function draw({ time=0, word, active=-1, weather }) {
+      if (!glyphs.size || gl.isContextLost()) throw new Error('WebGL renderer unavailable')
+      const w=gl.drawingBufferWidth, h=gl.drawingBufferHeight
+      if (!w || !h) return
+      gl.useProgram(program)
+      gl.enable(gl.DEPTH_TEST)
+      gl.enable(gl.CULL_FACE)
+      gl.viewport(0,0,w,h)
+      gl.clearColor(0,0,0,0)
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+      const list=arrange(glyphs,word,w/h,active)
+      const video = weather && 'videoWidth' in weather
+      const ready = weather && list.some(g=>g.i===active) &&
+        (video ? weather.readyState>=2 && weather.videoWidth : weather.complete && weather.naturalWidth)
+      if (ready && (video || lastImage!==weather || lastSource!==weather.currentSrc)) {
+        gl.activeTexture(gl.TEXTURE1)
+        gl.bindTexture(gl.TEXTURE_2D,sky)
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,weather)
+        lastImage=weather
+        lastSource=weather.currentSrc
+      }
+      gl.activeTexture(gl.TEXTURE0)
+      for (const {glyph,i,x,y,size} of list) {
+        const phase = i*1.42 + time*1.24
+        const yaw = .29*Math.sin(phase+.72)
+        const pitch = .13*Math.cos(phase*.78)
+        gl.uniform4f(turn,Math.sin(yaw),Math.cos(yaw),Math.sin(pitch),Math.cos(pitch))
+        gl.uniform4f(placement,2*x*h/w,2*y+.008*Math.sin(phase),2*size*h/w,2*size)
+        gl.uniform4f(bounds,glyph.min[0],glyph.max[1],1/glyph.width,1/(glyph.min[1]-glyph.max[1]))
+        gl.uniform1f(clock,time+i*.27)
+        gl.uniform1f(showScene,ready && active===i ? 1 : 0)
+        gl.bindTexture(gl.TEXTURE_2D,glyph.texture)
+        gl.bindVertexArray(glyph.array)
+        gl.drawElements(gl.TRIANGLES,glyph.indices.count,gl.UNSIGNED_SHORT,0)
+      }
+      gl.bindVertexArray(null)
+    }
+    return { draw, dispose }
+  } catch (error) {
+    dispose()
+    throw error
+  }
+}
+
+
+
+const seasons = ['Słońce', 'Burza', 'Huragan', 'Tsunami', 'Pustynia', 'Gwiazdy']
+const symbols = [
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻ',
+  'abcdefghijklmnopqrstuvwxyząćęłńóśźż',
+  '0123456789',
+  Array.from({length:94},(_,i)=>String.fromCharCode(i+33)).filter(k=>!/^[a-z0-9]$/i.test(k)).join(''),
+  '€£§©®°±×÷…—„”→♥★'
+]
+
+function ledStudio(root, asset) {
+  const get = id => root.getElementById(id)
+  const stage = get('display')
+  const video = get('weather')
+  const canvas = get('letters')
+  const status = get('led-status')
+  const label = get('selected-letter')
+  const dial = get('scene')
+  const field = get('inscription')
+  const poster = get('poster')
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+  let stopped = reduced.matches, visible = false, animation = null, model
+  let index = -1, chosen = -1, fullscreen = false, lastTime = -1
+  let scene = -1, init, fallback = false, restoreTimer
+  const defaultWord = ['+','U','S','E','R','S2',...'0123456789']
+  let word = defaultWord
+  const glyphName = glyph => glyph === 'S2' ? 'S₂' : glyph
+  const buttons = seasons.map((name, n) => {
+    const b = document.createElement('button')
+    b.type='button'
+    b.textContent=name
+    b.onclick=()=>jump(n)
+    dial.append(b)
+    return b
+  })
+  function pick() {
+    const valid = word.map((_,i)=>i).filter(i=>word[i]!==' ' && !(word===defaultWord && i===0))
+    // Alternate kinds when the user has both digits and letters on the screen.
+    const digits = i=>/^[0-9]$/.test(word[i])
+    const other = valid.filter(i => i !== chosen && word[i] !== word[chosen])
+    const choices = other.length ? other : valid.filter(i=>i!==chosen)
+    const pool = choices.filter(i => chosen<0 ? !digits(i) : digits(i)!==digits(chosen))
+    const drawFrom = pool.length ? pool : choices.length ? choices : valid
+    chosen = drawFrom[Math.floor(Math.random()*drawFrom.length)] ?? -1
+    refresh()
+  }
+  function refresh(){
+    label.textContent = glyphName(word[chosen]||'')
+    label.dataset.index = String(chosen)
+    stage.setAttribute('aria-label', 'Napis '+word.map(glyphName).join('')+' · '+seasons[scene]+' w znaku '+label.textContent)
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===scene)))
+    get('led-caption').textContent = seasons[scene] || ''
+    if (fallback) paintFallback()
+  }
+  function setScene(n) {
+    if (n===scene) return
+    scene=n
+    pick()
+  }
+  function jump(n) {
+    index=n
+    setScene(n)
+    if (video.readyState>0) video.currentTime=n*3+([.55,1.02,1.32,1.85,1.32,1.30][n])
+    lastTime=-1
+    draw()
+  }
+  function paintFallback(){
+    const text = get('flat')
+    text.replaceChildren()
+    const subset = word===defaultWord ? [word.slice(0,1),word.slice(1,6),word.slice(6)] : [word]
+    let k=0
+    for(const group of subset){
+      const row=document.createElement('div')
+      row.style.fontSize=Math.min(24,130/group.length)+'cqw'
+      for(const glyph of group){
+        const span=document.createElement('span')
+        span.textContent=glyph==='S2'?'S':glyph
+        span.className='letter l-'+(/^[A-Z]$/.test(glyph)?glyph:'USER'[glyph.codePointAt(0)%4])+(glyph==='S2'?' last-s':'')
+        span.classList.toggle('on-air',k++===chosen)
+        row.append(span)
+      }
+      text.append(row)
+    }
+    text.hidden=false
+    poster.hidden=true
+    canvas.hidden=true
+  }
+  function degrade() {
+    model?.dispose()
+    model=null
+    fallback=true
+    status.textContent='Podgląd 2D. Do oglądania modeli potrzebna jest obsługa WebGL 2 i dostęp do pliku GLB.'
+    paintFallback()
+  }
+  function resize() {
+    const w = Math.ceil(Math.min(1920,Math.max(320,stage.clientWidth*devicePixelRatio))/16)*16
+    if (canvas.width!==w) {
+      canvas.width=w
+      canvas.height=w*9/16
+      lastTime=-1
+    }
+  }
+  function draw(force=true) {
+    if(!visible || document.hidden) return
+    const time = video.currentTime
+    if (!video.seeking && video.readyState>=2) setScene(Math.min(5,Math.floor(time/3)))
+    if (!model || (!force && Math.abs(time-lastTime)<1/30)) return
+    resize()
+    lastTime=time
+    try {
+      model.draw({time,word,active:chosen,weather:video})
+      canvas.hidden=false
+      poster.hidden=true
+    } catch {degrade()}
+  }
+  function loop(){
+    animation=null
+    if(!visible || stopped || document.hidden) return
+    draw(false)
+    animation=requestAnimationFrame(loop)
+  }
+  function play(){
+    cancelAnimationFrame(animation)
+    if (!visible || stopped || document.hidden) video.pause()
+    else {
+      video.play().catch(error=>{
+        if (error.name!=='AbortError' && visible){
+          stopped=true
+          play()
+        }
+      })
+      loop()
+    }
+    get('pause').textContent=stopped?'▶ Odtwórz':'Ⅱ Pauza'
+    stage.classList.toggle('paused',stopped)
+    draw()
+  }
+  function changeWord(line) {
+    const content=Array.from(line.normalize('NFC')).filter(k=>symbols.some(s=>s.includes(k))||k===' ').slice(0,14)
+    word=content.join('').trim() && content.join('')!=='+USERS' ? content : defaultWord
+    if (word!==defaultWord && word.length>1 && word.at(-1)==='S' && word.slice(0,-1).includes('S')) word[word.length-1]='S2'
+    chosen=-1
+    pick()
+    draw()
+  }
+  get('pause').onclick=()=>{stopped=!stopped; play()}
+  get('shuffle').onclick=()=>{pick();draw()}
+  get('original').onclick=()=>{field.value='';changeWord('')}
+  field.oninput=()=>changeWord(field.value)
+  get('cinema').onclick=async()=>{
+    if (document.fullscreenElement) return document.exitFullscreen()
+    try {await stage.requestFullscreen()}
+    catch {
+      fullscreen=!fullscreen
+      get('led-studio').classList.toggle('large',fullscreen)
+      get('cinema').textContent=fullscreen?'Wróć':'Pełny ekran'
+      resize()
+      draw()
+    }
+  }
+  get('screen-pause').onclick=get('pause').onclick
+  get('screen-exit').onclick=()=>document.exitFullscreen()
+  video.addEventListener('loadedmetadata',()=>{
+    if(index>=0)jump(index)
+    else if(stopped)jump(0)
+  })
+  video.addEventListener('seeked',()=>draw())
+  video.addEventListener('loadeddata',()=>draw())
+  video.onerror=()=>{get('video-warning').hidden=false}
+  video.muted=true
+  const ro = new ResizeObserver(()=> { if(visible) draw() })
+  ro.observe(stage)
+  document.addEventListener('visibilitychange',play)
+  reduced.addEventListener('change',e=>{if(e.matches){stopped=true;play()}})
+  for(const group of symbols){
+    const row=document.createElement('div')
+    for(const key of group){
+      const b=document.createElement('button')
+      b.type='button'
+      b.textContent=key
+      b.onclick=()=>{field.value=key;changeWord(key)}
+      row.append(b)
+    }
+    get('character-grid').append(row)
+  }
+  const alternate=document.createElement('button')
+  alternate.type='button'
+  alternate.textContent='S₂'
+  alternate.onclick=()=>{field.value='S';word=['S2'];chosen=0;refresh();draw()}
+  get('character-grid').firstChild.append(alternate)
+  function load(){
+    setScene(0)
+    video.src = asset('weather.mp4')
+    get('video-warning').hidden=true
+    poster.src = asset('poster.webp')
+    status.textContent='Wczytuję 129 modeli 3D…'
+    for(const link of root.querySelectorAll('[data-model]')) link.href=asset(link.dataset.model)
+    resize()
+    return (async()=>{
+      try {
+        const res=await fetch(asset('alphabet.glb'))
+        if(!res.ok) throw new Error('GLB')
+        model=await createLetters(canvas, await res.arrayBuffer())
+        status.textContent=''
+        draw()
+      } catch {degrade()}
+    })()
+  }
+  return active=>{
+    visible=active
+    if (active) {
+      clearTimeout(restoreTimer)
+      init??=load()
+    }else if(init){
+      restoreTimer=setTimeout(()=>{
+        if (!visible && model) {
+          model.dispose()
+          model=null
+          init=null
+          poster.hidden=false
+          canvas.hidden=true
+        }
+      },60000)
+    }
+    if(init)play()
+  }
+}
+
+
+
+
+
+// No personal data leaves the demo. The same component runs in the
+// article, the standalone file and the local dashboard. Only static HTML is parsed.
+class PlusUsers extends HTMLElement {
+  connectedCallback() {
+    if (this.shadowRoot) return
+    const root = this.attachShadow({ mode: 'open' })
+    const textureText = text => [...text].map((ch, i) =>
+      '<span class="letter l-' + ch + (ch === 'S' && i === text.length - 1 ? ' last-s' : '') + '">' + ch + '</span>'
+    ).join('')
+    const cross = '<span class="cross"><i></i><b></b></span>'
+    root.innerHTML = `
+      <section class="launch">
+        <div><b>+users</b><span>Jeden formularz dla całej grupy</span></div>
+        <button id="launch" aria-haspopup="dialog">Otwórz formularz +users <span aria-hidden="true">→</span></button>
+      </section>
+      <dialog aria-labelledby="title" aria-describedby="privacy">
+        <div class="switcher" role="group" aria-label="Motyw strony">
+          <button id="modern" type="button" aria-pressed="true">Nowy</button>
+          <button id="classic" type="button" aria-pressed="false">Stary</button>
+          <button id="led" type="button" aria-pressed="false">LED 3D</button>
+        </div>
+        <button id="history" type="button" aria-controls="archive" aria-expanded="false">Historia</button>
+        <button id="close" aria-label="Zamknij formularz" type="button">×</button>
+        <section id="archive" aria-label="Historia projektu" hidden>
+          <div class="archive-cover" aria-label="EPLUSUSER, rekonstrukcja typograficzna">
+            <div class="cover-letters" aria-hidden="true">${textureText('EPLUSUSER')}</div>
+          </div>
+          <div class="archive-text">
+            <div class="overline">terraforming_planet &nbsp; / &nbsp; <time datetime="2023-03-12">12 marca 2023</time></div>
+            <h2 tabindex="-1" id="archive-title">Od EPLUSUSER do +users</h2>
+            <p>Na zrzucie z Instagrama widać napis EPLUSUSER i opis „Wieloosobowa rejestracja użytkowników”. Autor wspomina, że obie grafiki narysował w GIMP-ie, a kod pierwszej strony napisał sam, bez pomocy AI.</p>
+            <p>Na białym projekcie widać znak plus nad napisem USERS, cztery pary pól i małe kolorowe kwadraty. W lipcu 2024 r. opis +users pojawił się też w repozytorium ChatGpu.</p>
+            <p>Stary motyw odtwarza ten układ w HTML i CSS. W tej wersji dwa wiersze służą do wpisania dwóch osób. Baner i litery to współczesne rekonstrukcje. Pierwotnego pliku HTML nie udało się dotąd odnaleźć.</p>
+            <details id="source"><summary>Zobacz archiwalny rysunek +USERS</summary>
+              <img id="evidence" width="576" height="325" alt="Zachowany na zrzucie ekranu projekt z czterema parami pól">
+              <p>Fragment zrzutu repozytorium Terraforming-Planet. <a href="https://github.com/user-attachments/assets/67fbe3db-515d-4576-ab0d-1536004077e3" target="_blank" rel="noreferrer">Otwórz grafikę na GitHubie ↗</a></p>
+            </details>
+            <details id="load-art">
+              <summary>Pokaż własne pliki z GIMP-a</summary>
+              <p>Wybierz plik PNG, JPG lub WebP do 16 MB. Obrazy zostają w tej karcie do odświeżenia. Wczytanie nie zmienia oryginału.</p>
+              <div class="art-inputs">
+                <label>Projekt +USERS na białym tle<input type="file" id="logo-file" accept="image/png,image/jpeg,image/webp"></label>
+                <label>Baner EPLUSUSER lub zrzut wpisu<input type="file" id="cover-file" accept="image/png,image/jpeg,image/webp"></label>
+              </div>
+              <p id="art-status" role="status"></p>
+              <button id="remove-art" type="button" hidden>Usuń wczytane obrazy</button>
+            </details>
+            <button id="return" class="primary" type="button">Wróć do formularza →</button>
+          </div>
+        </section>
+        <div class="shell">
+          <section id="led-studio" aria-label="Studio liter 3D" hidden>
+            <div class="studio-top"><b>+USERS</b> <span>Studio liter 3D</span></div>
+            <div class="studio-main">
+              <div class="visual">
+                <div id="display" role="group">
+                  <video id="weather" loop muted playsinline disablepictureinpicture aria-hidden="true"></video>
+                  <img id="poster" alt="+USERS nad krajobrazem">
+                  <canvas id="letters" width="1280" height="720" hidden></canvas>
+                  <div id="flat" hidden aria-hidden="true"></div>
+                  <div class="screen-controls"><button id="screen-pause" aria-label="Odtwórz lub zatrzymaj animację">Ⅱ / ▶</button><button id="screen-exit">Wróć</button></div>
+                </div>
+                <div class="player">
+                  <span><b id="selected-letter"></b><strong id="led-caption"></strong></span>
+                  <button id="pause">Ⅱ Pauza</button><button id="cinema">Pełny ekran</button>
+                </div>
+              </div>
+              <div class="editor">
+                <div class="overline">+users &nbsp; / &nbsp; 129 modeli</div>
+                <h3>Litery i żywioły</h3>
+                <p>Co trzy sekundy kolejny znak pokazuje krajobraz, a poprzedni odzyskuje swoją fakturę.</p>
+                <div id="scene" role="group" aria-label="Pogoda"></div>
+                <label for="inscription">Twój napis</label>
+                <div class="input-box"><input id="inscription" autocomplete="off" spellcheck="false" maxlength="14" placeholder="+USERS" aria-describedby="letter-hint"><button id="original" type="button">Logo</button></div>
+                <small id="letter-hint">Do 14 znaków z alfabetu poniżej.</small>
+                <div class="options"><button id="shuffle">Losuj znak</button><button id="alphabet" aria-expanded="false" aria-controls="character-grid">Alfabet ↓</button></div>
+                <p id="led-status" role="status"></p>
+                <p id="video-warning" hidden>Nie udało się wczytać krajobrazów. Sprawdź dostęp do pliku weather.mp4.</p>
+              </div>
+            </div>
+            <div id="character-grid" hidden></div>
+            <div class="downloads">
+              <span>Pobierz modele 3D</span>
+              <a data-model="plus-users.glb" download>Logo GLB</a>
+              <a data-model="alphabet.glb" download>Alfabet GLB</a>
+              <a data-model="glyphs.zip" download>129 modeli w ZIP</a>
+            </div>
+          </section>
+          <div class="side">
+            <div class="brand"><span>+</span>users</div>
+            <div class="pass" aria-hidden="true">
+              <div class="overline">ChatGPU &nbsp; / &nbsp; Grupa</div>
+              <strong id="amount">0</strong>
+              <div id="unit">biletów</div>
+              <div class="tear"></div>
+              <div class="stripes"></div>
+              <div class="serial">DEMO &nbsp; · &nbsp; +USERS</div>
+            </div>
+            <p id="privacy">Symulacja lokalna. Używaj fikcyjnych danych. Bez wysyłki, rezerwacji i płatności.</p>
+          </div>
+          <div class="panel">
+            <div class="old-head">
+              <div class="classic-logo" role="img" aria-label="+ USERS">
+                <div class="type-logo" aria-hidden="true">${cross}<div class="word">${textureText('USERS')}</div></div>
+              </div>
+              <span class="credit">Rekonstrukcja HTML · według projektu autora</span>
+            </div>
+            <div class="overline" id="step">01 &nbsp; / &nbsp; Organizator</div>
+            <h2 id="title" tabindex="-1">Rejestracja grupowa</h2>
+            <div id="edit">
+              <div class="purpose">
+                <label for="kind">Rodzaj grupy</label>
+                <select id="kind">
+                  <option value="festival">Festiwal</option>
+                  <option>Firma</option><option>Firma programistyczna</option>
+                  <option>Organizacja</option><option>Wycieczka prywatna</option>
+                  <option>Wyjazd firmowy</option><option>Szkoła</option><option>Turniej</option>
+                </select>
+              </div>
+              <form id="person" autocomplete="off" novalidate>
+                <div class="fields" id="row-one" role="group" aria-label="Pierwsza osoba">
+                  <label>Imię<input id="first" required maxlength="119" placeholder="Anna" dir="auto"></label>
+                  <label>Nazwisko<input id="last" required maxlength="119" placeholder="Nowak" dir="auto"></label>
+                  <label>E-mail<input id="email" type="email" required maxlength="254" placeholder="anna@example.test"></label>
+                  <label>Telefon <small>(opcjonalnie)</small><input id="phone" type="tel" maxlength="32" placeholder="+48 000 000 000"></label>
+                </div>
+                <div class="fields" id="row-two" role="group" aria-label="Druga osoba" hidden>
+                  <label><span>Imię drugiej osoby</span><input id="first2" maxlength="119" placeholder="Jan" dir="auto"></label>
+                  <label><span>Nazwisko drugiej osoby</span><input id="last2" maxlength="119" placeholder="Lis" dir="auto"></label>
+                  <label><span>E-mail drugiej osoby</span><input id="email2" type="email" maxlength="254" placeholder="jan@example.test"></label>
+                  <label><span>Telefon drugiej osoby (opcjonalnie)</span><input id="phone2" type="tel" maxlength="32" placeholder="+48 000 000 000"></label>
+                </div>
+                <div class="chips" aria-hidden="true">${[1,2,3,4].map(n=>'<span>'+ '<i></i>'.repeat(n) +'</span>').join('')}</div>
+                <div class="actions">
+                  <button id="add" type="submit">+ Dodaj osobę</button>
+                  <input type="file" id="file" accept=".csv,text/csv" hidden>
+                  <button type="button" id="upload">Wczytaj CSV</button>
+                  <button type="button" class="text" id="sample">Wstaw 100 osób</button>
+                </div>
+              </form>
+              <div id="error" role="alert"></div>
+              <div class="line">
+                <h3>Lista uczestników <span id="count" aria-live="polite">0</span></h3>
+                <button class="text" id="clear" hidden>Wyczyść</button>
+              </div>
+              <p id="empty">Dodaj osobę lub wczytaj plik CSV z kolumnami <strong>imię, nazwisko, email</strong> i opcjonalnie <strong>telefon</strong>.</p>
+              <ul id="list" aria-label="Uczestnicy" hidden></ul>
+              <button id="prepare" class="primary">Przygotuj zamówienie →</button>
+            </div>
+            <div id="review" hidden>
+              <p id="summary" role="status"></p>
+              <progress value="0" id="progress" aria-label="Liczba potwierdzeń"></progress>
+              <label>Podgląd skrzynki uczestnika<select id="recipient"></select></label>
+              <section class="mail">
+                <div class="overline" id="subject"></div>
+                <h3 id="greeting"></h3>
+                <p id="body"></p>
+                <button class="primary" id="finish">Dokończ rejestrację →</button>
+                <form id="checkin" hidden autocomplete="off">
+                  <label>Jak podpisać identyfikator?<input id="badge" maxlength="120" required dir="auto"></label>
+                  <label class="consent"><input type="checkbox" id="consent" required>Dane są poprawne. Potwierdzam udział w symulacji.</label>
+                  <button class="primary">Potwierdź udział</button>
+                </form>
+              </section>
+              <div class="actions">
+                <button id="back">← Wróć do listy</button>
+                <button id="next">Następna osoba →</button>
+              </div>
+            </div>
+          </div>
+          <span class="corner" aria-hidden="true">${cross}</span>
+        </div>
+      </dialog>`
+    const inline = document.getElementById('plus-style')
+    if (inline) root.prepend(inline.content.cloneNode(true))
+    else {
+      const link = document.createElement('link')
+      link.rel = 'stylesheet'
+      link.href = '/plususers.css'
+      root.prepend(link)
+    }
+
+    const get = id => root.getElementById(id)
+    const dialog = root.querySelector('dialog')
+    const rows = ['', '2'].map(suffix => ['first', 'last', 'email', 'phone'].map(id => get(id + suffix)))
+    const inputs = rows.flat()
+    const nonempty = row => row.some(el => el.value.trim())
+    const asset = name => {
+      if (typeof embeddedAsset === 'function') return embeddedAsset(name)
+      const dir=name.endsWith('.glb')||name.endsWith('.zip')?'type3d/':'public/'
+      return inline?'../eplususers/'+dir+name:'/'+name
+    }
+    get('source').ontoggle=()=>{if(get('source').open)get('evidence').src=asset('plususers-archiwum.png')}
+    get('alphabet').onclick=()=>{
+      get('character-grid').hidden=!get('character-grid').hidden
+      get('alphabet').setAttribute('aria-expanded',String(!get('character-grid').hidden))
+      get('alphabet').textContent=get('character-grid').hidden?'Alfabet ↓':'Zwiń ↑'
+    }
+    let studio
+    function theme(old, led=false) {
+      this.dataset.theme = led ? 'led' : old ? 'old' : 'new'
+      get('led-studio').hidden=!led
+      get('led').setAttribute('aria-pressed', String(led))
+      if(led) studio??=ledStudio(root,asset)
+      studio?.(led && dialog.open && !dialog.classList.contains('reviewing'))
+      get('modern').setAttribute('aria-pressed', String(!old && !led))
+      get('classic').setAttribute('aria-pressed', String(old))
+      get('row-two').hidden = !old && !led && !nonempty(rows[1])
+      get('add').textContent = old || led || nonempty(rows[1]) ? '+ Dodaj do listy' : '+ Dodaj osobę'
+      if (this.hasAttribute('autostart')) document.documentElement.dataset.theme = this.dataset.theme
+      dialog.scrollTop = 0
+    }
+    const setTheme = theme.bind(this)
+    get('modern').onclick = () => setTheme(false)
+    get('classic').onclick = () => setTheme(true)
+    get('led').onclick = () => setTheme(false,true)
+    const chosen = ({'#stary':'old','#nowy':'new','#led':'led'})[location.hash] || this.dataset.theme
+    setTheme(chosen==='old',chosen==='led')
+    const syncPlayer = () => studio?.(this.dataset.theme==='led' && dialog.open && get('archive').hidden && !dialog.classList.contains('reviewing'))
+    this.syncPlayer = syncPlayer
+
+    const history = open => {
+      get('archive').hidden = !open
+      syncPlayer()
+      root.querySelector('.shell').hidden = open
+      root.querySelector('.switcher').hidden = open
+      get('history').setAttribute('aria-expanded', String(open))
+      get('history').textContent = open ? '← Formularz' : 'Historia'
+      dialog.setAttribute('aria-labelledby', open ? 'archive-title' : 'title')
+      dialog.scrollTop = 0
+      get(open ? 'archive-title' : 'history').focus({preventScroll:true})
+    }
+    get('history').onclick = () => history(get('archive').hidden)
+    get('return').onclick = () => history(false)
+
+    // Local files are only displayed by the browser. No conversion or upload.
+    const logo = root.querySelector('.classic-logo')
+    const cover = root.querySelector('.archive-cover')
+    const restore = container => {
+      const previous = container.querySelector('img')
+      if (previous) {
+        URL.revokeObjectURL(previous.src)
+        previous.remove()
+      }
+      container.classList.remove('has-file', 'full-design', 'phone-shot')
+    }
+    for (const [field, container] of [['logo-file',logo],['cover-file',cover]]) {
+      get(field).onchange = async event => {
+        const file = event.target.files[0]
+        if (!file) return
+        event.target.value = ''
+        if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 16*1024*1024) {
+          get('art-status').textContent = 'Wybierz PNG, JPG lub WebP do 16 MB.'
+          return
+        }
+        const image = new Image()
+        image.alt = container === logo ? '+USERS' : 'EPLUSUSER'
+        image.src = URL.createObjectURL(file)
+        try { await image.decode() }
+        catch {
+          URL.revokeObjectURL(image.src)
+          get('art-status').textContent = 'Przeglądarka nie odczytała obrazu.'
+          return
+        }
+        restore(container)
+        const ratio = image.naturalWidth / image.naturalHeight
+        container.classList.toggle('full-design', container === logo && Math.abs(ratio - 16/9) < .03)
+        container.classList.toggle('phone-shot', container === cover && Math.abs(ratio - 916/2048) < .02)
+        container.classList.add('has-file')
+        container.append(image)
+        get('remove-art').hidden = false
+        get('art-status').textContent = container === logo ? 'Projekt wczytany. Wróć do formularza i wybierz Stary.' : 'Baner wczytany. Zobacz go u góry.'
+      }
+    }
+    get('remove-art').onclick = () => {
+      restore(logo)
+      restore(cover)
+      get('art-status').textContent = 'Przywrócono rekonstrukcję.'
+      get('remove-art').hidden = true
+    }
+    const people = new Map()
+    const labels = new Intl.PluralRules('pl')
+    const tickets = () => get('kind').value === 'festival'
+    const context = () => get('kind').selectedOptions[0].textContent
+    function quantity() {
+      const forms = tickets() ? ['bilet', 'bilety', 'biletów'] : ['zaproszenie', 'zaproszenia', 'zaproszeń']
+      return forms[['one', 'few', 'many'].indexOf(labels.select(people.size))]
+    }
+    const given = () => rows.some(nonempty)
+    function fail(message, field) {
+      get('error').textContent = message
+      if (field) {
+        field.setAttribute('aria-invalid', 'true')
+        field.focus()
+      }
+    }
+    function clearError() {
+      get('error').textContent = ''
+      inputs.forEach(el => el.removeAttribute('aria-invalid'))
+    }
+    function count() {
+      const n = people.size
+      get('amount').textContent = get('count').textContent = n
+      get('unit').textContent = quantity()
+      get('empty').hidden = n > 0
+      get('clear').hidden = get('list').hidden = n === 0
+      get('sample').disabled = n > 0 || given()
+      const action = tickets() ? 'Przygotuj zamówienie' : 'Przygotuj zaproszenia'
+      get('prepare').textContent = action + (n && !given() ? ' · ' + n + ' ' + quantity() : '') + ' →'
+    }
+    function row(person) {
+      const item = document.createElement('li')
+      const details = document.createElement('div')
+      const email = document.createElement('small')
+      email.textContent = person.email
+      const status = document.createElement('small')
+      status.className = 'accepted'
+      status.textContent = 'Udział potwierdzony'
+      status.hidden = true
+      details.append(person.name, email, status)
+      const remove = document.createElement('button')
+      remove.type = 'button'
+      remove.setAttribute('aria-label', 'Usuń osobę ' + person.name)
+      remove.textContent = '×'
+      remove.onclick = () => {
+        const target = item.nextElementSibling || item.previousElementSibling
+        people.delete(person.email)
+        item.remove()
+        clearError()
+        count()
+        const focusTarget = target?.querySelector('button') || get('first')
+        focusTarget.focus()
+      }
+      item.append(details, remove)
+      return item
+    }
+    function insert(batch) {
+      clearError()
+      if (batch.length + people.size > capacity) {
+        fail('Lista może mieć do 2500 osób.')
+        return false
+      }
+      const seen = new Set(people.keys())
+      for (const p of batch) {
+        if (seen.has(p.email)) {
+          fail('Powtórzony adres e-mail. Lista pozostała bez zmian.', batch.length === 1 && given() ? get('email') : null)
+          return false
+        }
+        seen.add(p.email)
+      }
+      const fragment = document.createDocumentFragment()
+      for (const p of batch) {
+        people.set(p.email, p)
+        fragment.append(row(p))
+      }
+      get('list').append(fragment)
+      count()
+      return true
+    }
+    function addPerson() {
+      clearError()
+      const batch = []
+      for (const fields of rows) {
+        if (!nonempty(fields)) continue
+        const [first, last, address, phone] = fields.map(el => el.value.trim())
+        const email = address.toLowerCase()
+        if (!/^\p{L}/u.test(first)) return fail('Wpisz imię.', fields[0])
+        if (!/^\p{L}/u.test(last)) return fail('Wpisz nazwisko.', fields[1])
+        const name = first + ' ' + last
+        if (name.length > 120) return fail('Imię i nazwisko ze spacją mogą mieć razem do 120 znaków.', fields[1])
+        if (!validEmail(email)) return fail('Podaj prawidłowy adres e-mail.', fields[2])
+        if (phone && !validPhone(phone)) return fail('Podaj od 7 do 15 cyfr lub zostaw pole telefonu puste.', fields[3])
+        if (people.has(email) || batch.some(p => p.email === email))
+          return fail('Powtórzony adres e-mail. Lista pozostała bez zmian.', fields[2])
+        batch.push({ name, email, phone })
+      }
+      if (!batch.length) return fail('Wpisz imię.', get('first'))
+      if (!insert(batch)) return false
+      get('person').reset()
+      if (get('modern').getAttribute('aria-pressed') === 'true') {
+        get('row-two').hidden = true
+        get('add').textContent = '+ Dodaj osobę'
+      }
+      get('list').scrollTop = get('list').scrollHeight
+      return true
+    }
+    get('person').oninput = () => { clearError(); count() }
+    get('person').onsubmit = e => {
+      e.preventDefault()
+      if (addPerson()) get('first').focus()
+    }
+    get('sample').onclick = () => {
+      const first = ['Anna', 'Jan', 'Zofia', 'Igor', 'Agata', 'Oskar', 'Helena', 'Adam', 'Nina', 'Hubert']
+      const last = ['Nowak', 'Lis', 'Wójcik', 'Wilk', 'Zając', 'Kot', 'Kruk', 'Maj', 'Krawiec', 'Kowal']
+      insert(Array.from({ length: 100 }, (_, i) => ({
+        name: first[i % 10] + ' ' + last[Math.floor(i / 10)],
+        email: 'osoba' + (i + 1) + '@example.test'
+      })))
+    }
+    get('upload').onclick = () => get('file').click()
+    get('file').onchange = async e => {
+      const file = e.target.files[0]
+      e.target.value = ''
+      if (!file) return
+      if (file.size > maxBytes) return fail('Wybierz plik CSV do 2 MB.')
+      get('upload').disabled = get('prepare').disabled = true
+      try {
+        const batch = records(await file.text())
+        if (!batch[0].firstname) return fail('Użyj osobnych kolumn imię, nazwisko, email i opcjonalnie telefon.')
+        insert(batch)
+      } catch (error) {
+        fail(error instanceof InputError ? error.message : 'Nie udało się odczytać pliku CSV.')
+      } finally {
+        get('upload').disabled = get('prepare').disabled = false
+      }
+    }
+    get('clear').onclick = () => {
+      if (!window.confirm('Usunąć całą listę i potwierdzenia z tej symulacji?')) return
+      people.clear()
+      get('list').replaceChildren()
+      get('person').reset()
+      setTheme(this.dataset.theme === 'old',this.dataset.theme==='led')
+      clearError()
+      count()
+      get('first').focus()
+    }
+    get('kind').onchange = () => {
+      // A decision for one group cannot carry over to a different invitation.
+      for (const person of people.values()) delete person.badge
+      get('list').querySelectorAll('.accepted').forEach(el => { el.hidden = true })
+      count()
+    }
+
+    const recipient = get('recipient')
+    function participantLabel(person, index) {
+      return (index + 1) + '. ' + person.email + (person.badge ? ' (potwierdzono)' : '')
+    }
+    function showMessage() {
+      const person = people.get(recipient.value)
+      const n = people.size
+      const confirmed = [...people.values()].filter(p => p.badge).length
+      get('summary').textContent = context() + ' · ' + n + ' ' + quantity() +
+        '. Potwierdzenia ' + confirmed + ' z ' + n + '. Pozostało ' + (n - confirmed) + '.'
+      get('progress').max = n
+      get('progress').value = confirmed
+      get('subject').textContent = person.badge
+        ? (tickets() ? 'Bilet imienny · przykład' : 'Potwierdzenie · przykład')
+        : 'E-mail · zaproszenie'
+      get('greeting').textContent = person.badge || person.name
+      get('body').textContent = person.badge
+        ? 'Udział potwierdzony. Ta wiadomość jest przeznaczona dla ' + person.email + '.'
+        : (tickets() ? 'Twoje zgłoszenie na festiwal jest gotowe.' : 'Masz zaproszenie do grupy „' + context() + '”.') +
+          ' Sprawdź dane i dokończ rejestrację dla adresu ' + person.email + '.'
+      get('finish').hidden = Boolean(person.badge)
+      get('next').disabled = n < 2
+      get('checkin').hidden = true
+      get('badge').setCustomValidity('')
+      get('badge').value = person.name
+      get('consent').checked = false
+    }
+    function switchView(review) {
+      dialog.classList.toggle('reviewing',review)
+      syncPlayer()
+      get('edit').hidden = review
+      get('review').hidden = !review
+      get('step').textContent = review ? '02  /  Uczestnik' : '01  /  Organizator'
+      get('title').textContent = review ? 'Osobne wiadomości' : 'Rejestracja grupowa'
+      dialog.scrollTop = 0
+      get('title').focus({ preventScroll: true })
+    }
+    get('prepare').onclick = () => {
+      if ((given() || !people.size) && !addPerson()) return
+      clearError()
+      recipient.replaceChildren()
+      let i = 0
+      const options = document.createDocumentFragment()
+      for (const person of people.values()) options.append(new Option(participantLabel(person, i++), person.email))
+      recipient.append(options)
+      showMessage()
+      switchView(true)
+    }
+    recipient.onchange = showMessage
+    get('next').onclick = () => {
+      recipient.selectedIndex = (recipient.selectedIndex + 1) % people.size
+      showMessage()
+    }
+    get('finish').onclick = () => {
+      get('finish').hidden = true
+      get('checkin').hidden = false
+      get('badge').focus()
+    }
+    get('badge').oninput = e => e.target.setCustomValidity('')
+    get('checkin').onsubmit = e => {
+      e.preventDefault()
+      const badge = get('badge').value.trim()
+      if (!badge) {
+        get('badge').setCustomValidity('Wpisz imię i nazwisko lub podpis.')
+        get('badge').reportValidity()
+        return
+      }
+      const person = people.get(recipient.value)
+      const index = recipient.selectedIndex
+      person.badge = badge
+      recipient.options[index].textContent = participantLabel(person, index)
+      get('list').children[index].querySelector('.accepted').hidden = false
+      showMessage()
+      recipient.focus()
+    }
+    get('back').onclick = () => {
+      recipient.replaceChildren()
+      for (const id of ['body', 'greeting', 'summary']) get(id).textContent = ''
+      get('checkin').reset()
+      switchView(false)
+    }
+    get('launch').onclick = () => this.open()
+    get('close').onclick = () => dialog.close()
+    dialog.oncancel = event => {
+      if (!get('archive').hidden) {
+        event.preventDefault()
+        history(false)
+      }
+    }
+    dialog.onclose = () => { if (!get('archive').hidden) history(false); syncPlayer() }
+    count()
+    if (this.hasAttribute('autostart') || location.hash === '#plususers') this.open()
+  }
+  open() {
+    const root = this.shadowRoot
+    root.querySelector('dialog').showModal()
+    root.getElementById('title').focus({preventScroll:true})
+    this.syncPlayer()
+  }
+}
+customElements.define('plus-users', PlusUsers)
+
+})()</script>
+</html>
