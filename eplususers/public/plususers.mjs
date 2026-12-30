@@ -144,6 +144,7 @@ class PlusUsers extends HTMLElement {
                 <label for="inscription">Twój napis</label>
                 <div class="input-box"><input id="inscription" autocomplete="off" spellcheck="false" maxlength="14" placeholder="+USERS" aria-describedby="letter-hint"><button id="original" type="button">Logo</button></div>
                 <small id="letter-hint">Do 14 znaków z alfabetu poniżej.</small>
+                <a id="make-cover" href="https://teslaeco.github.io/ChatGpu/blog/letters/#napis=%2BUSERS" target="_blank" rel="noopener noreferrer">Użyj napisu na okładce lub zaproszeniu ↗</a>
                 <div class="options"><button id="shuffle">Losuj znak</button><button id="alphabet" aria-expanded="false" aria-controls="character-grid">Alfabet ↓</button></div>
                 <div class="moments">
                   <button id="drops" type="button">Krople i parasolka</button>

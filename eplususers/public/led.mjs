@@ -277,6 +277,7 @@ export function ledStudio(root, asset) {
   }
   function changeWord(line) {
     const content=Array.from(line.normalize('NFC')).filter(k=>symbols.some(s=>s.includes(k))||k===' ').slice(0,14)
+    get('make-cover').hash='napis='+encodeURIComponent(content.join('').trim() || '+USERS')
     word=content.join('').trim() && content.join('')!=='+USERS' ? content : defaultWord
     if (word!==defaultWord && word.length>1 && word.at(-1)==='S' && word.slice(0,-1).includes('S')) word[word.length-1]='S2'
     chosen=-1
@@ -345,7 +346,7 @@ export function ledStudio(root, asset) {
   const alternate=document.createElement('button')
   alternate.type='button'
   alternate.textContent='S₂'
-  alternate.onclick=()=>{field.value='S';word=['S2'];chosen=0;refresh();draw()}
+  alternate.onclick=()=>{field.value='S';get('make-cover').hash='napis=S';word=['S2'];chosen=0;refresh();draw()}
   get('character-grid').firstChild.append(alternate)
   function load(){
     setScene(0)

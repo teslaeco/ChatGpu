@@ -578,6 +578,8 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
 #concept-note a {display:inline-block;color:#bafd84;padding:5px 0 9px;text-underline-offset:3px}
 .film-switch {display:flex;justify-content:center}
 :host([data-theme=led]) #other-film {font-size:13px;padding:8px 16px;min-height:38px;color:#a7f2dc;border-radius:22px}
+
+#make-cover {display:block;margin:10px 0;color:#a7f2dc;font-size:14px;text-underline-offset:3px}
 </style></template>
 <script>(() => {
 'use strict'
@@ -2200,6 +2202,7 @@ function ledStudio(root, asset) {
   }
   function changeWord(line) {
     const content=Array.from(line.normalize('NFC')).filter(k=>symbols.some(s=>s.includes(k))||k===' ').slice(0,14)
+    get('make-cover').hash='napis='+encodeURIComponent(content.join('').trim() || '+USERS')
     word=content.join('').trim() && content.join('')!=='+USERS' ? content : defaultWord
     if (word!==defaultWord && word.length>1 && word.at(-1)==='S' && word.slice(0,-1).includes('S')) word[word.length-1]='S2'
     chosen=-1
@@ -2268,7 +2271,7 @@ function ledStudio(root, asset) {
   const alternate=document.createElement('button')
   alternate.type='button'
   alternate.textContent='S₂'
-  alternate.onclick=()=>{field.value='S';word=['S2'];chosen=0;refresh();draw()}
+  alternate.onclick=()=>{field.value='S';get('make-cover').hash='napis=S';word=['S2'];chosen=0;refresh();draw()}
   get('character-grid').firstChild.append(alternate)
   function load(){
     setScene(0)
@@ -2465,6 +2468,7 @@ class PlusUsers extends HTMLElement {
                 <label for="inscription">Twój napis</label>
                 <div class="input-box"><input id="inscription" autocomplete="off" spellcheck="false" maxlength="14" placeholder="+USERS" aria-describedby="letter-hint"><button id="original" type="button">Logo</button></div>
                 <small id="letter-hint">Do 14 znaków z alfabetu poniżej.</small>
+                <a id="make-cover" href="https://teslaeco.github.io/ChatGpu/blog/letters/#napis=%2BUSERS" target="_blank" rel="noopener noreferrer">Użyj napisu na okładce lub zaproszeniu ↗</a>
                 <div class="options"><button id="shuffle">Losuj znak</button><button id="alphabet" aria-expanded="false" aria-controls="character-grid">Alfabet ↓</button></div>
                 <div class="moments">
                   <button id="drops" type="button">Krople i parasolka</button>

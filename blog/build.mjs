@@ -1,5 +1,6 @@
 // Run with Node.js 24 and Pandoc. Inline the shared form so file:// works offline.
 import { readFileSync, writeFileSync } from 'node:fs'
+import { collection } from './letters/design.mjs'
 import { execFileSync } from 'node:child_process'
 
 const here = name => new URL(name, import.meta.url)
@@ -37,10 +38,17 @@ const figure = `<figure>
 <a href="${image}" referrerpolicy="no-referrer"><img loading="lazy" referrerpolicy="no-referrer" src="${image}" alt="+users — rejestracja wieloosobowa" onerror="this.parentNode.hidden=true"></a>
 <figcaption><a href="${image}" referrerpolicy="no-referrer">Oryginalna grafika +users z repozytorium Terraforming-Planet →</a></figcaption>
 </figure>`
+const gallery = '<div class="letter-samples">' + collection.map(([id,key,name]) =>
+  `<div><a href="letters/index.html#modele-${id}"><img src="letters/art/${id}.webp" loading="lazy" alt="">${key} · ${name}</a><a href="letters/models/${id}.glb" download="Plususers-${key}.glb">Pobierz ${key} · GLB ↓</a></div>`
+).join('') + '</div>'
 const article = html.replace(heading, () => read('templates/calculator.html') + heading)
   .replaceAll('<table>', '<div class="scroll"><table>').replaceAll('</table>', '</table></div>')
   .replace(original[0], () => figure + '\n<plus-users id="plususers"></plus-users>')
   .replace(cta, '')
+  .replaceAll('https://teslaeco.github.io/ChatGpu/blog/letters/#','letters/index.html#')
+  .replace('<!-- LETTER-STUDIO -->',()=>read('templates/letter-studio.html'))
+  .replace('<!-- LETTER-GALLERY -->',()=>gallery)
+if(!article.includes('id="letter-window"')||!article.includes('class="letter-samples"'))throw Error('Brakuje galerii liter.')
 save('article', base + '.html', article)
 save('group', 'Plususers.html')
 save('group', 'Plususers-2023.html', '', 'old')

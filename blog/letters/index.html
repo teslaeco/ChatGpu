@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>Pracownia liter 3D · +USERS</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header><div class="bar">
+  <a target="_top" class="brand" href="https://teslaeco.github.io/ChatGpu/blog/2026-12-29-chatgpu.html#litery-3d"><span>+</span>users</a>
+  <nav aria-label="Pracownia">
+    <a href="#projekt" id="editor-tab" aria-current="page">Projekt</a>
+    <a href="#modele" id="models-tab">Modele 3D</a>
+  </nav>
+  <a target="_top" class="article" href="https://teslaeco.github.io/ChatGpu/blog/2026-12-29-chatgpu.html#litery-3d">← Blog<span> ChatGPU</span></a>
+</div></header>
+<main>
+<section id="editor">
+  <div class="intro">
+    <h1>Pracownia liter <em>3D</em></h1>
+    <div class="switch" id="format" role="group" aria-label="Rodzaj projektu">
+      <button value="cover" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="5"/></svg>Okładka</button>
+      <button value="invite" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Zaproszenie</button>
+    </div>
+  </div>
+  <div class="layout">
+    <div>
+      <div class="worktable">
+        <div class="topline"><span id="dimensions">2400 × 2400</span>
+          <button id="expand" title="Powiększ podgląd" aria-label="Powiększ podgląd"><svg viewBox="0 0 24 24"><path d="M4 10V4H10 M14 4H20V10 M20 14V20H14 M10 20H4V14"/></svg></button>
+        </div>
+        <canvas id="preview" width="1000" height="1000" role="img" aria-label="Podgląd projektu"></canvas>
+        <div id="notice" role="status">Wczytuję litery…</div>
+      </div>
+      <div class="outputs">
+        <button class="primary" id="png" disabled><svg viewBox="0 0 24 24"><path d="M12 3V16 M6 10L12 16L18 10 M4 15V21H20V15"/></svg>Pobierz PNG</button>
+        <button id="plaque" disabled>Projekt 3D · GLB</button>
+        <button id="word" disabled>Napis · GLB</button>
+      </div>
+      <p class="note">PNG to gotowa grafika. Projekt GLB zawiera tabliczkę z wypukłymi literami. Możesz też pobrać sam napis 3D.</p>
+    </div>
+    <div class="panel">
+      <div class="row"><h2>Kompozycja</h2><button id="reset">Przywróć przykład</button></div>
+      <div class="themes" id="themes" role="group" aria-label="Tło">
+        <button value="dunes" aria-pressed="true"><span></span>Wydmy</button>
+        <button value="garden"><span></span>Ogród</button>
+        <button value="orbit"><span></span>Orbita</button>
+        <button value="linen"><span></span>Papier</button>
+        <button id="own-bg" value="user"><span>+</span>Własne</button>
+      </div>
+      <input type="file" id="background" hidden accept="image/png,image/jpeg,image/webp">
+      <label for="headline">Napis 3D</label>
+      <textarea id="headline" rows="2" placeholder="Do 3 wierszy" maxlength="72" spellcheck="false">10 RZEK</textarea>
+      <label for="kicker">Nadtytuł</label>
+      <input id="kicker" maxlength="54" value="TERRAFORMING PLANET">
+      <label id="copy-label" for="copy">Podpis</label>
+      <textarea id="copy" rows="2" placeholder="Do 4 wierszy" maxlength="150">Od iskry do rzek</textarea>
+      <label class="check"><input type="checkbox" id="relief"> Cały tekst w 3D</label>
+      <hr>
+      <h2>Litery</h2>
+      <div class="row">
+        <label>Krój<select id="font"><option value="sans">Sans +USERS</option><option value="serif">Serif</option><option value="mono">Mono</option></select></label>
+        <label>Materiał<select id="finish"><option value="foil">Folia metaliczna</option><option value="matte">Mat</option><option value="mixed">Wzory +USERS</option></select></label>
+      </div>
+      <div class="row shades"><strong>Kolor</strong><div id="colors"></div><input type="color" id="color" title="Własny kolor" aria-label="Własny kolor" value="#ffbd58"></div>
+      <button id="natural" hidden>Przywróć barwy materiału</button>
+      <label class="range" for="depth">Głębokość<input type="range" min="20" max="210" step="5" value="120" id="depth"><output for="depth" id="depth-label">120%</output></label>
+      <label class="range" for="scale">Wielkość<input type="range" min="45" max="110" value="100" id="scale"><output for="scale" id="size-label">100%</output></label>
+      <button id="own-texture">＋ Wczytaj teksturę liter</button>
+      <input type="file" id="texture" hidden accept="image/png,image/jpeg,image/webp">
+      <p class="note">PNG, JPG lub WebP do 12 MB. Własne zdjęcia i tekst pozostają na Twoim urządzeniu. Zapisz pracę przed zamknięciem karty.</p>
+    </div>
+  </div>
+</section>
+<section id="collection" hidden>
+  <div class="intro"><h1>Kolekcja <em>Atelier</em></h1><a class="primary" href="models/atelier.zip" download="Plususers-Atelier.zip">Pobierz 8 modeli ZIP ↓</a></div>
+  <div class="gallery">
+    <div class="worktable">
+      <canvas id="model" width="900" height="720" tabindex="0" role="img" aria-label="Obracany model litery"></canvas>
+      <div id="rotate">Przeciągnij lub użyj strzałek, aby obrócić</div>
+    </div>
+    <div class="panel">
+      <div class="row"><h2 id="sample-name">Malachit i złoto</h2><button id="front">Wyprostuj</button></div>
+      <div id="samples" aria-label="Wybierz model"></div>
+      <button class="primary" id="use">Nałóż materiał na mój napis</button>
+      <a id="single" href="models/A.glb" download>Pobierz literę A · GLB</a>
+    </div>
+  </div>
+  <div class="archive"><h2>Archiwum +USERS</h2>
+  <p>Kontury i wzory logo odtworzyliśmy według ręcznego projektu autora z GIMP-a. Dwa S mają osobne faktury.</p>
+  <a href="../../eplususers/type3d/plus-users.glb" download>Logo +USERS · GLB ↓</a>
+  <a href="../../eplususers/type3d/alphabet.glb" download>Tablica 129 znaków · GLB ↓</a>
+  <a href="../../eplususers/type3d/glyphs.zip" download>129 osobnych modeli · ZIP ↓</a>
+  </div>
+</section>
+<footer>+USERS &nbsp; / &nbsp; ChatGPU <a target="_top" href="https://teslaeco.github.io/ChatGpu/blog/Plususers-LED.html#planeta">Film „Od iskry do rzek” ↗</a><a href="../../eplususers/type3d/LICENSE-DejaVu.txt">Licencja DejaVu</a></footer>
+</main>
+<dialog><button id="close" aria-label="Zamknij podgląd">×</button><img id="large" alt="Powiększony projekt"></dialog>
+<noscript>Włącz JavaScript, aby edytować projekt.</noscript>
+<script type="module" src="studio.mjs"></script>
+</body></html>

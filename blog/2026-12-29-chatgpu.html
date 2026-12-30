@@ -45,6 +45,7 @@ li {padding:0 0 .8em .2em}
 <p>Wyobraźmy sobie, że budujesz grę. Na mapie ma stanąć sto różnych obiektów, od latarni po warsztat z ruchomymi drzwiami. Chcesz jak najszybciej zobaczyć pierwszy z nich w grze. Gdy zauważysz złą skalę albo czarne plamy na teksturze, możliwość zatrzymania pozostałych 99 zadań będzie warta więcej niż kilka sekund zysku na renderowaniu.</p>
 <p>Dlatego w ChatGPU i WORLDIFACT zaczynamy od dwóch pytań. Kiedy można obejrzeć pierwszy model? Ile kosztuje dostarczenie całego zestawu po kontroli jakości?</p>
 <p><a href="#plususers-jeden-formularz-na-100-biletów">Przejdź do Plususers i formularza grupowego</a></p>
+<p><a href="#litery-3d">Przejdź do pracowni liter 3D, okładek i zaproszeń</a></p>
 <h2 id="co-udało-się-zmierzyć">Co udało się zmierzyć</h2>
 <p>Wzięliśmy trzy proceduralne modele owoców i przygotowaliśmy sto wariantów. Zmienialiśmy proporcje, kształt i kolor materiału. Każdy GLB ma własną geometrię, osadzone mapy 512 px i osobną sumę kontrolną. Pracowaliśmy na CPU w środowisku testowym.</p>
 <div class="scroll"><table>
@@ -271,6 +272,69 @@ refresh()
 <p>Na pustej liście możesz też wybrać <strong>Wstaw 100 osób</strong>. Przygotuj zamówienie i otwórz przykładową wiadomość. Potwierdź udział jednej osoby i sprawdź, ile osób pozostało na liście. To lokalna demonstracja na fikcyjnych danych. Formularz nie wysyła e-maili, nie rezerwuje biletów i nie pobiera pieniędzy.</p>
 <p>W przypadku imprez takich jak Tomorrowland potrzebujemy jeszcze uzgodnić z organizatorem zasady sprzedaży grupowej. Nie mamy potwierdzenia warunków na 2027 rok ani integracji z systemem festiwalu.</p>
 <p>Co łączy tę listę z generowaniem modeli 3D? Jeśli przerwiemy pracę po 73 ze 100 zadań, chcemy wiedzieć, które 27 trzeba dokończyć. Przy modelach oszczędza to czas GPU. Przy rejestracji chroni uczestników przed powtórnymi zaproszeniami i podwójną opłatą.</p>
+<h2 id="litery-3d">Litery 3D</h2>
+<p><strong>Wizja artysty + AI</strong></p>
+<p>Gdy rysowałem +USERS w GIMP-ie, dwa razy użyłem litery S. Za pierwszym razem ułożyłem ją z kolorowych kawałków przypominających szkło. Za drugim poprowadziłem po niej zielone i niebieskie linie. Z daleka czytasz jedno słowo. Z bliska każda litera opowiada inną historię.</p>
+<p>Od tego rysunku zaczęła się nasza pracownia liter 3D. Pierwszy projekt i kod strony powstały ręcznie. Dziś z pomocą AI tworzymy nowe materiały, tła i narzędzia. Możesz sam zdecydować, czy napis będzie z kutego metalu, z porcelany, czy z czekolady. Możesz nawet sfotografować fragment własnego obrazu i przenieść jego fakturę na litery.</p>
+<p><a href="letters/index.html#okladka">Zaprojektuj okładkę</a> · <a href="letters/index.html#zaproszenie">Stwórz zaproszenie</a> · <a href="letters/index.html#modele">Obejrzyj modele 3D</a></p>
+<style>
+#litery-3d{scroll-margin-top:20px}
+.letter-pair,.letter-samples{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:20px 0}
+.letter-pair a,.letter-samples a{display:block;text-decoration:none;font-size:15px}
+.letter-pair a{border-radius:15px;color:white;padding:20px;background:#080731}
+.letter-pair a+a{background:#032f28}
+.letter-pair img,.letter-samples img{display:block;width:100%;height:auto;object-fit:contain}
+.letter-pair img{aspect-ratio:1;margin:0 auto 14px}
+.letter-samples{grid-template-columns:repeat(4,1fr)}
+.letter-samples div{background:#edece6;border-radius:12px;text-align:center;padding:6px 8px 14px}
+.letter-samples a:first-child{color:#182724;font-weight:bold;font-size:14px;line-height:1.25;min-height:calc(100% - 32px)}
+.letter-samples a:last-child{margin-top:6px;font-size:13px;text-decoration:underline}
+.letter-samples img{aspect-ratio:1;transition:transform .22s}
+.letter-samples a:hover img{transform:scale(1.07)}
+#letter-window{position:fixed;inset:0;margin:auto;padding:0;border:0;border-radius:14px;width:min(1320px,96vw);max-width:100vw;height:95dvh;max-height:100dvh;background:#f8f7f4;color:#151522}
+#letter-window::backdrop{background:#081d2bd6}
+#letter-window iframe{display:block;border:0;width:100%;height:calc(100% - 43px)}
+#letter-window div{height:43px;display:flex;align-items:center;justify-content:space-between;background:#eae8e4;padding:4px 16px;font-size:14px}
+#letter-window button{font:inherit;background:none;border:0;cursor:pointer;padding:6px 0;color:inherit}
+html:has(#letter-window[open]){overflow:hidden}
+@media(max-width:600px){.letter-pair{gap:7px}.letter-pair a{padding:9px;font-size:13px}.letter-samples{grid-template-columns:repeat(2,1fr)}#letter-window{width:100vw;height:100dvh;border-radius:0}}
+</style>
+<div class="letter-pair">
+<a href="letters/index.html#okladka"><img loading="lazy" src="letters/art/cover.webp" alt="Okładka 10 rzek ze złotymi literami">Zrób okładkę →</a>
+<a href="letters/index.html#zaproszenie"><img loading="lazy" src="letters/art/invite.webp" alt="Zaproszenie Noc w ogrodzie z kwiatową ramą">Zrób zaproszenie →</a>
+</div>
+<dialog id="letter-window" aria-label="Pracownia liter 3D">
+<div><a id="letter-tab" target="_blank" rel="noopener" href="letters/index.html">Otwórz w nowej karcie ↗</a><button id="letter-close" type="button">Wróć do wpisu ×</button></div>
+<iframe title="Pracownia liter 3D"></iframe>
+</dialog>
+<script>
+{
+  const popup=document.getElementById('letter-window')
+  const editor=popup.querySelector('iframe')
+  document.getElementById('letter-close').onclick=()=>popup.close()
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('a[href]')
+    if(!link || link.target || !popup.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || location.protocol==='file:')return
+    if(!/^letters\/index\.html#/.test(link.getAttribute('href')))return
+    event.preventDefault()
+    if(editor.hasAttribute('src'))editor.contentWindow.location.replace(link.href)
+    else editor.src=link.href
+    document.getElementById('letter-tab').href=link.href
+    popup.showModal()
+  })
+}
+</script>
+
+
+<p>Na okładce „10 rzek” złote litery unoszą się nad pustynią. W zaproszeniu „Noc w ogrodzie” ogród otacza napis jak rama. Data i miejsce w przykładzie są fikcyjne. Wybierz projekt, wpisz własny tekst i wypróbuj trzy kroje. Opcja <strong>Cały tekst w 3D</strong> nada głębokość również dacie, miejscu i podpisowi.</p>
+<p>Wybierz <strong>Pobierz PNG</strong>, żeby zapisać kwadratową okładkę 2400 × 2400 px lub pionowe zaproszenie 2160 × 2700 px. <strong>Projekt 3D</strong> zapisze całą kompozycję z wypukłymi literami, a <strong>Napis</strong> zapisze same bryły. Oba modele GLB otworzysz w Blenderze. Edytor działa w przeglądarce. Własne tekstury i treść zaproszenia zostają na Twoim urządzeniu.</p>
+<p><a href="letters/models/10-rzek.glb">Pobierz gotową okładkę „10 rzek” · GLB</a> · <a href="letters/models/noc-w-ogrodzie.glb">Pobierz zaproszenie „Noc w ogrodzie” · GLB</a></p>
+<h3 id="osiem-nowych-modeli-do-pobrania">Osiem nowych modeli do pobrania</h3>
+<p>Pierwsza seria Atelier to <strong>A, Ć, Ł, M, O, R, W i Ż</strong>. Obróć wybraną literę, obejrzyj jej krawędzie i przenieś wykończenie na własny napis.</p>
+<div class="letter-samples"><div><a href="letters/index.html#modele-A"><img src="letters/art/A.webp" loading="lazy" alt="">A · Malachit i złoto</a><a href="letters/models/A.glb" download="Plususers-A.glb">Pobierz A · GLB ↓</a></div><div><a href="letters/index.html#modele-C"><img src="letters/art/C.webp" loading="lazy" alt="">Ć · Marmur Carrara</a><a href="letters/models/C.glb" download="Plususers-Ć.glb">Pobierz Ć · GLB ↓</a></div><div><a href="letters/index.html#modele-L"><img src="letters/art/L.webp" loading="lazy" alt="">Ł · Czekolada ze złotem</a><a href="letters/models/L.glb" download="Plususers-Ł.glb">Pobierz Ł · GLB ↓</a></div><div><a href="letters/index.html#modele-M"><img src="letters/art/M.webp" loading="lazy" alt="">M · Witraż</a><a href="letters/models/M.glb" download="Plususers-M.glb">Pobierz M · GLB ↓</a></div><div><a href="letters/index.html#modele-O"><img src="letters/art/O.webp" loading="lazy" alt="">O · Opal</a><a href="letters/models/O.glb" download="Plususers-O.glb">Pobierz O · GLB ↓</a></div><div><a href="letters/index.html#modele-R"><img src="letters/art/R.webp" loading="lazy" alt="">R · Kuta miedź</a><a href="letters/models/R.glb" download="Plususers-R.glb">Pobierz R · GLB ↓</a></div><div><a href="letters/index.html#modele-W"><img src="letters/art/W.webp" loading="lazy" alt="">W · Kobaltowa porcelana</a><a href="letters/models/W.glb" download="Plususers-W.glb">Pobierz W · GLB ↓</a></div><div><a href="letters/index.html#modele-Z"><img src="letters/art/Z.webp" loading="lazy" alt="">Ż · Zorza polarna</a><a href="letters/models/Z.glb" download="Plususers-Ż.glb">Pobierz Ż · GLB ↓</a></div></div>
+
+<p><a href="letters/models/atelier.zip">Pobierz osiem nowych modeli GLB w ZIP</a> · <a href="../eplususers/type3d/plus-users.glb">Logo +USERS w 3D</a> · <a href="../eplususers/type3d/alphabet.glb">Tablica znaków</a> · <a href="../eplususers/type3d/glyphs.zip">129 osobnych modeli w ZIP</a></p>
+<p>Kontury sześciu elementów +USERS to rekonstrukcja rysunku autora. Pozostałe znaki korzystają z <a href="../eplususers/type3d/LICENSE-DejaVu.txt">krojów DejaVu</a>. Tła ogrodu i wydm powstały w OpenAI ImageGen. <a href="https://github.com/teslaeco/ChatGpu/tree/main/.agents/skills/plususers-3d-type">Umiejętność tworzenia liter 3D i skrypt do własnych projektów</a>.</p>
 
 <footer>ChatGPU · WORLDIFACT · 29–30 grudnia 2026</footer>
 </main>
@@ -822,6 +886,8 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
 #concept-note a {display:inline-block;color:#bafd84;padding:5px 0 9px;text-underline-offset:3px}
 .film-switch {display:flex;justify-content:center}
 :host([data-theme=led]) #other-film {font-size:13px;padding:8px 16px;min-height:38px;color:#a7f2dc;border-radius:22px}
+
+#make-cover {display:block;margin:10px 0;color:#a7f2dc;font-size:14px;text-underline-offset:3px}
 </style></template>
 <script>(() => {
 'use strict'
@@ -2444,6 +2510,7 @@ function ledStudio(root, asset) {
   }
   function changeWord(line) {
     const content=Array.from(line.normalize('NFC')).filter(k=>symbols.some(s=>s.includes(k))||k===' ').slice(0,14)
+    get('make-cover').hash='napis='+encodeURIComponent(content.join('').trim() || '+USERS')
     word=content.join('').trim() && content.join('')!=='+USERS' ? content : defaultWord
     if (word!==defaultWord && word.length>1 && word.at(-1)==='S' && word.slice(0,-1).includes('S')) word[word.length-1]='S2'
     chosen=-1
@@ -2512,7 +2579,7 @@ function ledStudio(root, asset) {
   const alternate=document.createElement('button')
   alternate.type='button'
   alternate.textContent='S₂'
-  alternate.onclick=()=>{field.value='S';word=['S2'];chosen=0;refresh();draw()}
+  alternate.onclick=()=>{field.value='S';get('make-cover').hash='napis=S';word=['S2'];chosen=0;refresh();draw()}
   get('character-grid').firstChild.append(alternate)
   function load(){
     setScene(0)
@@ -2709,6 +2776,7 @@ class PlusUsers extends HTMLElement {
                 <label for="inscription">Twój napis</label>
                 <div class="input-box"><input id="inscription" autocomplete="off" spellcheck="false" maxlength="14" placeholder="+USERS" aria-describedby="letter-hint"><button id="original" type="button">Logo</button></div>
                 <small id="letter-hint">Do 14 znaków z alfabetu poniżej.</small>
+                <a id="make-cover" href="https://teslaeco.github.io/ChatGpu/blog/letters/#napis=%2BUSERS" target="_blank" rel="noopener noreferrer">Użyj napisu na okładce lub zaproszeniu ↗</a>
                 <div class="options"><button id="shuffle">Losuj znak</button><button id="alphabet" aria-expanded="false" aria-controls="character-grid">Alfabet ↓</button></div>
                 <div class="moments">
                   <button id="drops" type="button">Krople i parasolka</button>
