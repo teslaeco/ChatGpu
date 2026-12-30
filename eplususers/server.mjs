@@ -4,9 +4,9 @@ import { Invitations, InputError, sampleCsv, roles, consentText } from './invita
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
-  ...['led-model.mjs','led.mjs'].map(name=>['/'+name,[name,'text/javascript']]),
+  ...['clouds.mjs','fire.mjs','wash.mjs','elements.mjs','led-model.mjs','led.mjs'].map(name=>['/'+name,[name,'text/javascript']]),
   ...['alphabet.glb','plus-users.glb','glyphs.zip'].map(name=>['/'+name,['../type3d/'+name,name.endsWith('.zip')?'application/zip':'model/gltf-binary']]),
-  ['/weather.mp4',['weather.mp4','video/mp4']],
+  ...['weather.mp4','Plususers-Zywioly-HD.mp4'].map(name=>['/'+name,[name,'video/mp4']]),
   ['/poster.webp',['poster.webp','image/webp']],
   ['/plususers-archiwum.png',['plususers-archiwum.png','image/png']],
   ['/contacts.mjs', ['contacts.mjs', 'text/javascript']],

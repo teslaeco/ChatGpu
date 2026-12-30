@@ -53,12 +53,20 @@ async function check(){
       await get('scene').locator('button').nth(num).click()
       console.log('Seeking',num,await vid.evaluate(v=>[v.currentTime,v.seeking,v.readyState,v.duration,v.seekable.length?v.seekable.end(0):'none']))
       await page.waitForFunction(n=>{const v=document.querySelector('plus-users').shadowRoot.getElementById('weather');return !v.seeking && v.readyState>=2 && Math.floor(v.currentTime/3)===n},num)
+      await page.waitForFunction(()=>{const root=document.querySelector('plus-users').shadowRoot;return !root.getElementById('letters').hidden})
       console.log('Scene ready',num)
       const key=await get('selected-letter').getAttribute('data-index')
       assert.notEqual(previous,key)
       assert.notEqual(Number(previous)<6,Number(key)<6)
    }
-   for(const i of [1,2,3,4,5]){await scene(i);if(i===4)await photo('dunes')}
+   for(const i of [1,2,3,4,5]){await scene(i);await photo('phase'+i)}
+   await click('drops')
+   await page.waitForFunction(()=>{const v=document.querySelector('plus-users').shadowRoot.getElementById('weather');return v.paused && !v.seeking && Math.abs(v.currentTime-10.95)<.01})
+   await photo('droplets')
+   await click('effects')
+   assert(await get('elements').isHidden())
+   await click('effects')
+   assert(await get('elements').isVisible())
    await click('alphabet')
    const glyphs=get('character-grid').locator('button')
    assert.equal(await glyphs.count(),129)

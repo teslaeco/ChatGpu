@@ -4,7 +4,7 @@
 
 [Stary](../blog/Plususers-2023.html) odtwarza biały projekt z GIMP-a, [Nowy](../blog/Plususers.html) pokazuje bilet, a [LED 3D](../blog/Plususers-LED.html) dodaje studio liter. Motywy dzielą formularz. W starym motywie i w studiu dwa wiersze pozwalają dodać jedną lub dwie osoby jednocześnie. Błędny adres lub duplikat pozostawia całą listę bez zmian.
 
-W **Historii** porównasz archiwalny rysunek z rekonstrukcją. Możesz też wczytać lokalnie własny obraz PNG, JPEG lub WebP do 16 MiB. W oknie LED 3D wpisz np. `Żywioły 8`, wybierz pustynię lub burzę i obserwuj, jak zmienia się wypełnienie jednego znaku. Włącz **Alfabet**, by wybrać pojedynczy znak. Spacja to odstęp. Po włączeniu systemowej redukcji ruchu odtwarzanie jest wstrzymane.
+W **Historii** porównasz archiwalny rysunek z rekonstrukcją. Możesz też wczytać lokalnie własny obraz PNG, JPEG lub WebP do 16 MiB. W oknie LED 3D wpisz np. `Żywioły 8`, wybierz pustynię lub burzę i obserwuj, jak zmienia się wypełnienie jednego znaku. Włącz **Alfabet**, by wybrać pojedynczy znak. **Krople i parasolka** zatrzymuje pokaz na ujęciu po przejściu fali. Kliknij **Odtwórz**, by zobaczyć dalszy ruch kropel i wschód słońca. Przycisk **Efekty włączone** pozwala ukryć nakładki. W sekcji **Pobierz** znajdziesz też film HD. Spacja to odstęp. Po włączeniu systemowej redukcji ruchu odtwarzanie jest wstrzymane.
 
 [Modele i licencja](type3d/README.md) · [Generowanie animacji](cinema/README.md). Dla pełnej wersji 3D otwórz [stronę](https://teslaeco.github.io/ChatGpu/blog/Plususers-LED.html) w przeglądarce z WebGL 2 lub uruchom lokalny serwer opisany niżej. Studio pobiera model i film pogodowy dopiero po włączeniu motywu. Przy niedostępności WebGL wyświetla uproszczony napis.
 

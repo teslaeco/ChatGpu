@@ -429,3 +429,8 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
   #history {right:auto;left:6px;padding-inline:6px}
   .switcher button {padding-inline:7px}
 }
+
+#elements {pointer-events:none}
+.moments {display:flex;flex-wrap:wrap;gap:0 18px}
+:host([data-theme=led]) #drops,:host([data-theme=led]) #effects {min-height:30px;font-size:12px;background:none;color:#9bf5db;border:0;text-decoration:underline;text-underline-offset:3px;padding:5px 0;margin-top:6px}
+:host([data-theme=led]) #effects[aria-pressed=false] {color:#b5cbde}

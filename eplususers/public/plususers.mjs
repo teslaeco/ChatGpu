@@ -61,6 +61,7 @@ class PlusUsers extends HTMLElement {
                   <video id="weather" loop muted playsinline disablepictureinpicture aria-hidden="true"></video>
                   <img id="poster" alt="+USERS nad krajobrazem">
                   <canvas id="letters" width="1280" height="720" hidden></canvas>
+                  <canvas id="elements" width="1280" height="720" aria-hidden="true"></canvas>
                   <div id="flat" hidden aria-hidden="true"></div>
                   <div class="screen-controls"><button id="screen-pause" aria-label="Odtwórz lub zatrzymaj animację">Ⅱ / ▶</button><button id="screen-exit">Wróć</button></div>
                 </div>
@@ -78,13 +79,18 @@ class PlusUsers extends HTMLElement {
                 <div class="input-box"><input id="inscription" autocomplete="off" spellcheck="false" maxlength="14" placeholder="+USERS" aria-describedby="letter-hint"><button id="original" type="button">Logo</button></div>
                 <small id="letter-hint">Do 14 znaków z alfabetu poniżej.</small>
                 <div class="options"><button id="shuffle">Losuj znak</button><button id="alphabet" aria-expanded="false" aria-controls="character-grid">Alfabet ↓</button></div>
+                <div class="moments">
+                  <button id="drops" type="button">Krople i parasolka</button>
+                  <button id="effects" aria-pressed="true" type="button">Efekty włączone</button>
+                </div>
                 <p id="led-status" role="status"></p>
                 <p id="video-warning" hidden>Nie udało się wczytać krajobrazów. Sprawdź dostęp do pliku weather.mp4.</p>
               </div>
             </div>
             <div id="character-grid" hidden></div>
             <div class="downloads">
-              <span>Pobierz modele 3D</span>
+              <span>Pobierz</span>
+              <a data-model="Plususers-Zywioly-HD.mp4" download>Film HD · 12 s</a>
               <a data-model="plus-users.glb" download>Logo GLB</a>
               <a data-model="alphabet.glb" download>Alfabet GLB</a>
               <a data-model="glyphs.zip" download>129 modeli w ZIP</a>

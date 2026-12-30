@@ -5,6 +5,7 @@ const media = [
   ['public/plususers-archiwum.png','image/png'],
   ['public/poster.webp','image/webp'],
   ['public/weather.mp4','video/mp4'],
+  ['public/Plususers-Zywioly-HD.mp4','video/mp4'],
   ['type3d/alphabet.glb','model/gltf-binary'],
   ['type3d/plus-users.glb','model/gltf-binary'],
   ['type3d/glyphs.zip','application/zip']

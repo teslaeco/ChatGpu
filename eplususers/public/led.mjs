@@ -1,3 +1,4 @@
+import { makeElements } from './elements.mjs'
 import { createLetters } from './led-model.mjs'
 
 const seasons = ['Słońce', 'Burza', 'Huragan', 'Tsunami', 'Pustynia', 'Gwiazdy']
@@ -14,6 +15,15 @@ export function ledStudio(root, asset) {
   const stage = get('display')
   const video = get('weather')
   const canvas = get('letters')
+  const overlay = get('elements')
+  const effects = overlay.getContext('2d')
+  let show = true, animate
+  function sheet(w,h){
+    const layer=document.createElement('canvas')
+    layer.width=w
+    layer.height=h
+    return layer
+  }
   const status = get('led-status')
   const label = get('selected-letter')
   const dial = get('scene')
@@ -21,7 +31,7 @@ export function ledStudio(root, asset) {
   const poster = get('poster')
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   let stopped = reduced.matches, visible = false, animation = null, model
-  let index = -1, chosen = -1, fullscreen = false, lastTime = -1
+  let pendingTime = null, index = -1, chosen = -1, fullscreen = false, lastTime = -1
   let scene = -1, init, fallback = false, restoreTimer
   const defaultWord = ['+','U','S','E','R','S2',...'0123456789']
   let word = defaultWord
@@ -60,8 +70,9 @@ export function ledStudio(root, asset) {
   }
   function jump(n) {
     index=n
+    pendingTime=null
     setScene(n)
-    if (video.readyState>0) video.currentTime=n*3+([.55,1.02,1.32,1.85,1.32,1.30][n])
+    if (video.readyState>0) video.currentTime=n*3+([1.54,.52,1.82,1.06,1.32,1.30][n])
     lastTime=-1
     draw()
   }
@@ -85,6 +96,7 @@ export function ledStudio(root, asset) {
     text.hidden=false
     poster.hidden=true
     canvas.hidden=true
+    effects?.clearRect(0,0,overlay.width,overlay.height)
   }
   function degrade() {
     model?.dispose()
@@ -96,6 +108,8 @@ export function ledStudio(root, asset) {
   function resize() {
     const w = Math.ceil(Math.min(1920,Math.max(320,stage.clientWidth*devicePixelRatio))/16)*16
     if (canvas.width!==w) {
+      overlay.width=Math.min(w,1280)
+      overlay.height=overlay.width*9/16
       canvas.width=w
       canvas.height=w*9/16
       lastTime=-1
@@ -109,7 +123,11 @@ export function ledStudio(root, asset) {
     resize()
     lastTime=time
     try {
-      model.draw({time,word,active:chosen,weather:video})
+      const boxes=model.draw({time,word,active:chosen,weather:video})
+      if (show && boxes && effects) {
+        animate??=makeElements(sheet)
+        animate(effects,time,boxes,canvas,word===defaultWord)
+      }
       canvas.hidden=false
       poster.hidden=true
     } catch {degrade()}
@@ -122,7 +140,7 @@ export function ledStudio(root, asset) {
   }
   function play(){
     cancelAnimationFrame(animation)
-    if (!visible || stopped || document.hidden) video.pause()
+    if (!visible || stopped || document.hidden || (!model && !fallback)) video.pause()
     else {
       video.play().catch(error=>{
         if (error.name!=='AbortError' && visible){
@@ -145,6 +163,24 @@ export function ledStudio(root, asset) {
     draw()
   }
   get('pause').onclick=()=>{stopped=!stopped; play()}
+  get('effects').onclick=()=>{
+    show=!show
+    overlay.hidden=!show
+    get('effects').setAttribute('aria-pressed',String(show))
+    get('effects').textContent=show?'Efekty włączone':'Efekty wyłączone'
+    draw()
+  }
+  get('drops').onclick=()=>{
+    if(!show)get('effects').click()
+    stopped=true
+    play()
+    index=3
+    setScene(index)
+    if(video.readyState>0) video.currentTime=10.95
+    else pendingTime=10.95
+    lastTime=-1
+    stage.scrollIntoView({block:'nearest'})
+  }
   get('shuffle').onclick=()=>{pick();draw()}
   get('original').onclick=()=>{field.value='';changeWord('')}
   field.oninput=()=>changeWord(field.value)
@@ -162,7 +198,8 @@ export function ledStudio(root, asset) {
   get('screen-pause').onclick=get('pause').onclick
   get('screen-exit').onclick=()=>document.exitFullscreen()
   video.addEventListener('loadedmetadata',()=>{
-    if(index>=0)jump(index)
+    if(pendingTime!==null){video.currentTime=pendingTime;pendingTime=null}
+    else if(index>=0)jump(index)
     else if(stopped)jump(0)
   })
   video.addEventListener('seeked',()=>draw())
@@ -191,11 +228,15 @@ export function ledStudio(root, asset) {
   get('character-grid').firstChild.append(alternate)
   function load(){
     setScene(0)
+    video.preload='auto'
     video.src = asset('weather.mp4')
     get('video-warning').hidden=true
     poster.src = asset('poster.webp')
     status.textContent='Wczytuję 129 modeli 3D…'
-    for(const link of root.querySelectorAll('[data-model]')) link.href=asset(link.dataset.model)
+    for(const link of root.querySelectorAll('[data-model]')) {
+      link.href=asset(link.dataset.model)
+      link.download=link.dataset.model
+    }
     resize()
     return (async()=>{
       try {
@@ -203,8 +244,8 @@ export function ledStudio(root, asset) {
         if(!res.ok) throw new Error('GLB')
         model=await createLetters(canvas, await res.arrayBuffer())
         status.textContent=''
-        draw()
       } catch {degrade()}
+      play()
     })()
   }
   return active=>{
@@ -220,6 +261,7 @@ export function ledStudio(root, asset) {
           init=null
           poster.hidden=false
           canvas.hidden=true
+          effects?.clearRect(0,0,overlay.width,overlay.height)
         }
       },60000)
     }

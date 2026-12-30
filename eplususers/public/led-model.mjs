@@ -255,6 +255,11 @@ export async function createLetters(canvas, bytes) {
         gl.drawElements(gl.TRIANGLES,glyph.indices.count,gl.UNSIGNED_SHORT,0)
       }
       gl.bindVertexArray(null)
+      return list.map(({glyph,x,y,size,i})=>({
+        x:640+720*(x+size*glyph.min[0]),
+        y:360-720*(y+size*glyph.max[1]+.004*Math.sin(i*1.42+time*1.24)),
+        w:720*size*glyph.width,h:720*size*(glyph.max[1]-glyph.min[1])
+      }))
     }
     return { draw, dispose }
   } catch (error) {

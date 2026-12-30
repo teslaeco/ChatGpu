@@ -245,6 +245,7 @@ refresh()
 <h3 id="trzy-motywy-tej-samej-strony">Trzy motywy tej samej strony</h3>
 <p><strong>Stary</strong> odtwarza układ z rysunku. Nad czterema parami pól widać plus i pięć liter, a każda ma własną fakturę. To rekonstrukcja według zachowanego obrazu. <strong>Nowy</strong> to formularz z podglądem biletu. Przełączanie motywów zachowuje dane wpisane w otwartym oknie.</p>
 <p>W <a href="https://teslaeco.github.io/ChatGpu/blog/Plususers-LED.html">studiu LED 3D</a> możesz wpisać własny napis. Wypróbuj „Żywioły 8”. Wybierz <strong>Pustynia</strong> i obserwuj, jak wydmy przesuwają się wewnątrz jednego znaku. Po zmianie sceny znak odzyskuje poprzedni wzór. Na kolejnym widać już gwiazdy. Gdy w napisie są litery i cyfry, losujemy je na przemian. Wśród sześciu krajobrazów są też słoneczne niebo, burza z piorunami, huragan i fala tsunami. Wybierz <strong>Pauza</strong>, żeby przyjrzeć się detalom.</p>
+<p>Na początku dwie puszyste chmury lecą ku sobie. Przy zderzeniu błyskawica uderza między E i R, a jej odgałęzienia zapalają kolejne litery. Wiatr porywa parasolkę. Fala gasi płomienie i zostawia na literach srebrzyste krople. Nad wydmami wschodzi słońce. Wybierz <strong>Krople i parasolka</strong>, żeby zatrzymać tę chwilę, lub <strong>Efekty włączone</strong>, żeby ukryć dodatkowe animacje.</p>
 <p>Do stworzenia 129 modeli użyliśmy konturów DejaVu Sans Bold i własnych faktur inspirowanych grafikami autora. Na pierwszym S migocze wielobarwna mozaika, drugie przecinają linie LED. W zakładce <strong>Historia</strong> można porównać rysunek autora z dzisiejszym projektem.</p>
 <h3 id="jak-działa-rejestracja-grupowa">Jak działa rejestracja grupowa</h3>
 <p>Wyobraź sobie, że organizujesz wyjazd stu osób na festiwal. Masz listę uczestników, ale do wystawienia imiennych biletów potrzebne są jeszcze dane, które każdy powinien podać sam. Chcemy, żeby działało to podobnie do <strong>odprawy online przed lotem</strong>. Jedna osoba robi wspólną rezerwację, a każdy pasażer sam kończy odprawę.</p>
@@ -693,6 +694,11 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
   #history {right:auto;left:6px;padding-inline:6px}
   .switcher button {padding-inline:7px}
 }
+
+#elements {pointer-events:none}
+.moments {display:flex;flex-wrap:wrap;gap:0 18px}
+:host([data-theme=led]) #drops,:host([data-theme=led]) #effects {min-height:30px;font-size:12px;background:none;color:#9bf5db;border:0;text-decoration:underline;text-underline-offset:3px;padding:5px 0;margin-top:6px}
+:host([data-theme=led]) #effects[aria-pressed=false] {color:#b5cbde}
 </style></template>
 <script>(() => {
 'use strict'
@@ -775,6 +781,683 @@ function records(csv) {
         group.length > 100 || /[\p{Cc}\uFFFD]/u.test(line)) throw new InputError(`Nieprawidłowe dane w wierszu ${row}.`)
     return { name, email, role, school, group, firstname, lastname, phone }
   })
+}
+
+// Two small, deterministic height fields. All surface lighting is baked once,
+// leaving only sprite motion, the lightning response and the wave per frame.
+function makeClouds() {
+  const width = 760, height = 440
+  const clamp = n => Math.max(0, Math.min(1, n))
+  const ease = n => clamp(n) ** 2 * (3 - 2 * clamp(n))
+  let seed = 7473
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+
+  function bank(direction) {
+    const field = new Float32Array(width * height)
+    function puff(x, y, rx, ry, depth) {
+      const left = Math.max(0, Math.floor(width/2 + 2*(x-rx)))
+      const right = Math.min(width, Math.ceil(width/2 + 2*(x+rx)))
+      const top = Math.max(0, Math.floor(height/2 + 2*(y-ry)))
+      const bottom = Math.min(height, Math.ceil(height/2 + 2*(y+ry)))
+      for (let j=top; j<bottom; j++) {
+        const slice = 1 - ((j/2-height/4-y)/ry) ** 2
+        for (let i=left; i<right; i++) {
+          const z = slice - ((i/2-width/4-x)/rx) ** 2
+          if (z <= 0) continue
+          const k = j*width+i
+          const h = depth*Math.sqrt(z)
+          // A soft union flattens the seams between overlapping billows.
+          const blend = Math.max(0, 1-Math.abs(h-field[k])/9)
+          field[k] = Math.max(h, field[k]) + 2.25*blend*blend
+        }
+      }
+    }
+    const lobes = [
+      [-106,18,38,25],[-65,0,46,41],[-15,-20,54,54],
+      [40,-8,42,39],[85,9,44,33],[120,22,26,20],
+      [-39,23,72,25],[34,25,63,26],
+    ]
+    for (const [cx,cy,rx,ry] of lobes) {
+      const x = direction*cx, y = cy+random()*12-6
+      puff(x,y,rx,ry,ry)
+      for (let i=0; i<15; i++) {
+        const angle = random()*Math.PI*2
+        const size = ry*(.24+random()*.32)
+        const px = x + Math.cos(angle)*rx*.76
+        const py = y + Math.sin(angle)*ry*.78
+        puff(px,py,size*1.05,size,size*.8+ry*.42)
+        for (let j=0; j<10; j++) {
+          const a = random()*Math.PI*2
+          const r = size*(.17+.32*random())
+          puff(px+Math.cos(a)*size*.85,py+Math.sin(a)*size*.85,r,r*.89,r+ry*.28)
+        }
+      }
+    }
+    const layers = Array.from({length:3}, () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const ctx = canvas.getContext('2d')
+      return { canvas, ctx, data:ctx.createImageData(width,height) }
+    })
+    const [day,storm,light] = layers.map(layer=>layer.data.data)
+    for (let j=0; j<height; j++) for (let i=0; i<width; i++) {
+      const k = j*width+i
+      const h = field[k]
+      if (!h) continue
+      const a = 4*k
+      const y = j/2-height/4
+      const slope = h-(field[k-4*width-3] || 0)
+      const relief = h-(field[k-18*width-11] || 0)
+      const sun = clamp(.54-y*.005 + .028*slope + .007*relief + (random()-.5)*.037)
+      const opacity = ease(h/18)*(.72+.28*ease(h/34))
+      day[a] = 127+137*sun
+      day[a+1] = 158+100*sun
+      day[a+2] = 196+53*sun
+      storm[a] = 42+132*sun
+      storm[a+1] = 60+137*sun
+      storm[a+2] = 98+125*sun
+      day[a+3] = storm[a+3] = opacity*255
+      const inner = clamp(.54+direction*(i/2-width/4)/255)
+      const flash = opacity*inner*clamp(.65+y/95-slope*.023)
+      light[a] = 192
+      light[a+1] = 221
+      light[a+2] = 255
+      light[a+3] = flash*255
+    }
+    return layers.map(({ canvas, ctx, data }) => {
+      ctx.putImageData(data,0,0)
+      return canvas
+    })
+  }
+
+  const clouds = [bank(1), bank(-1)]
+  return function drawClouds(ctx,t,x,y,flash=0) {
+    if (!(t>0 && t<1)) return
+    const approach = clamp(t/.61)
+    const after = clamp((t-.61)/.39)
+    const collision = Math.sin(Math.PI*clamp(after*3))
+    const alpha = ease(t/.13)*(1-ease((after-.14)/.86))
+    const dark = ease((t-.52)/.16)
+    const gap = 141+690*(1-approach)*(.97+.21*approach)-66*collision+165*after*after
+    ctx.save()
+    const opacity = ctx.globalAlpha
+    function sprite(image,cx,cy,w,h,amount) {
+      if (amount<=0) return
+      ctx.globalAlpha = opacity*amount
+      ctx.drawImage(image,cx-w/2,cy-h/2,w,h)
+    }
+    for (let i=0; i<2; i++) {
+      const side = i ? 1 : -1
+      const [day,storm,light] = clouds[i]
+      const cx = x+side*gap
+      const cy = y-14 + side*(7+12*Math.sin(approach*Math.PI)) - 65*after
+      const w = 380*(1-.09*collision+.53*after)
+      const h = 220*(1+.17*collision-.28*after)
+      sprite(day,cx,cy,w,h,alpha*(1-dark))
+      sprite(storm,cx,cy,w,h,alpha*dark)
+      if (after>0) {
+        for (let j=0; j<5; j++) {
+          const angle = (j-2)*.49
+          const radius = (92+j*27)*Math.sqrt(after)
+          const size = (53+78*after)*(1+.3*Math.cos(j*8))
+          sprite(storm,x+side*radius*Math.cos(angle),y-12+radius*Math.sin(angle)*.36-50*after,
+            size,size*.68,.24*alpha*ease(after*6))
+        }
+      }
+      if (flash>0) {
+        ctx.globalCompositeOperation='lighter'
+        sprite(light,cx,cy,w,h,alpha*clamp(flash))
+        ctx.globalCompositeOperation='source-over'
+      }
+    }
+    if (after>0 && after<.42) {
+      const f = after/.42
+      ctx.translate(x,y)
+      ctx.scale(1,.39)
+      ctx.globalCompositeOperation='lighter'
+      ctx.beginPath()
+      ctx.arc(0,0,12+310*f*(1.65-.65*f),0,2*Math.PI)
+      ctx.strokeStyle='#b4ddff'
+      ctx.globalAlpha = opacity*(1-f)**2*.15
+      ctx.lineWidth=23+8*f
+      ctx.stroke()
+      ctx.globalAlpha = opacity*(1-f)**2*.83
+      ctx.lineWidth=5-3*f
+      ctx.stroke()
+    }
+    ctx.restore()
+  }
+}
+
+// A time-addressable flame field. No simulation history, timers or asset requests.
+function makeFire() {
+  let state = 1731419
+  function random() {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+    return state / 4294967296
+  }
+  const grain = Float32Array.from({length: 65536}, () => random() * 2 - 1)
+  const specks = Array.from({length: 384}, () => ({
+    start: random(), phase: random() * 6.283, x: random(), drift: random() - .46,
+    life: .49 + random() * 1.04, size: .45 + random() * .85, height: .43 + random()
+  }))
+  const clamp = n => n < 0 ? 0 : n > 1 ? 1 : n
+  function noise(x, y) {
+    const i = Math.floor(x), j = Math.floor(y)
+    let a = x - i, b = y - j
+    a *= a * (3 - 2*a)
+    b *= b * (3 - 2*b)
+    const k = (i + j * 256) & 65535
+    return (grain[k] * (1-a) + grain[(k+1)&65535] * a) * (1-b)
+      + (grain[(k+256)&65535] * (1-a) + grain[(k+257)&65535] * a) * b
+  }
+
+  // Small shared work surfaces, including the soft falloff of each glowing ember.
+  let buffer, pixels, glow, spark
+  const stride = 152
+  function init(ctx) {
+    function surface(w, h) {
+      if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h)
+      if (ctx.canvas.ownerDocument) {
+        const el = ctx.canvas.ownerDocument.createElement('canvas')
+        el.width = w
+        el.height = h
+        return el
+      }
+      return new ctx.canvas.constructor(w, h)
+    }
+    function halo(colors) {
+      const canvas = surface(96, 96)
+      const c = canvas.getContext('2d')
+      const g = c.createRadialGradient(48,48,0,48,48,48)
+      for (const [offset, color] of colors) g.addColorStop(offset, color)
+      c.fillStyle = g
+      c.fillRect(0,0,96,96)
+      return canvas
+    }
+    glow = halo([[0,'#ff8f32ca'],[.29,'#fe43179c'],[.65,'#eb230a40'],[1,'#be100200']])
+    spark = halo([[0,'#ffffed'],[.17,'#fff08c'],[.3,'#ff952fdb'],[.6,'#ff471339'],[1,'#ff330000']])
+    buffer = surface(stride, 154).getContext('2d')
+    pixels = buffer.createImageData(stride, 154)
+  }
+
+  // Three independently advected layers: rising turbulence, fine edges, cooler smoke.
+  function field(nx, ny, width, height, seed, time, heat) {
+    const data = pixels.data
+    const rise = time * (1.46 + heat * .63)
+    const pulse = noise(seed + 15, time * 4.1) * .095
+    const wind = .10 * Math.sin(1.47 * time) + .075 * Math.sin(time * 2.61 + seed)
+    const strength = .44 + .56 * heat
+    for (let row = 0; row < ny; row++) {
+      const y = 1.48 - (row + .5) * height / ny
+      const up = Math.max(y, 0)
+      const t = up / strength
+      const lean = up * wind + .037 * Math.sin(seed + rise*3 - y*5)
+      const tail = clamp((1.48-y)*3.5)
+      const adv = y-rise
+      let k = row * stride * 4
+      for (let col = 0; col < nx; col++, k+=4) {
+        const x = ((col+.5)/nx-.5) * width
+        const edge = Math.abs(x) - (width-.76)*.5
+        if (y < -.09 && Math.abs(edge) > .097) {
+          data[k+3] = 0
+          continue
+        }
+        const f = seed+x
+        const roll = noise(f*3.4,adv*2.15)
+        const warped = x - lean - roll * (.025 + up*.145)
+        const u = seed + warped
+        const tongue = noise(u*6.4,adv*2.56+21)
+        const curl = noise(u*12.1 + roll*1.8,adv*5.5)
+        const thread = noise(u*26 + curl*1.64,adv*11.8)
+        const outer = Math.abs(warped) - (width-.76)*.5
+        const side = clamp(1 - Math.abs(edge - .019 - curl*.018)*15)
+        const heatField = 1.02 + pulse - t*1.37 + roll*.25 + tongue*.47 + curl*.225 + thread*.115
+        const contact = .77 + y*17 + roll*.42 + tongue*.38 + curl*.27
+        const core = Math.min(heatField - Math.max(0, outer+.025)*9, contact)
+        const wisp = side * (.53 - Math.abs(y)*1.46 + tongue*.31 + curl*.23) - .08 - up*1.8
+        const fire = Math.max(core, wisp)
+        const intensity = clamp(fire * .94)
+        const body = clamp((fire+.04)*3.4) * tail
+        const soot = clamp((roll*.48+curl*.24+thread*.12+.34) * 1.5)
+          * clamp(1 - Math.max(0, outer) * 4.8) * clamp((t-.24)*2.6) * tail
+        const haze = (1-body) * soot * .29
+        const opacity = haze + body
+        if (opacity < .004) {
+          data[k+3] = 0
+          continue
+        }
+        const mix = body/opacity
+        data[k] = 43 + (159 + 53*clamp(intensity*3.4+thread*.09))*mix
+        data[k+1] = 37 + (181*intensity + 46*intensity*intensity - 17)*mix
+        data[k+2] = 45 + (9*intensity + 139*intensity*intensity*intensity*intensity - 38)*mix
+        data[k+3] = opacity * 255
+      }
+    }
+    // Transparent gutter keeps filtering independent of the previous letter's size.
+    for (let j = 0; j < ny; j++) data[(j*stride+nx)*4+3] = 0
+    data.fill(0, ny*stride*4, (ny+1)*stride*4)
+    buffer.putImageData(pixels,0,0,0,0,nx+1,ny+1)
+  }
+
+  return (ctx, seconds, glyphs) => {
+    ctx.save()
+    try {
+      const alpha = ctx.globalAlpha
+      const sampleLimit = Math.min(96, Math.sqrt(55296 / Math.max(1, glyphs.length)))
+      ctx.imageSmoothingEnabled = true
+      for (let i = 0; i < glyphs.length; i++) {
+        const {x,y,w,h,heat} = glyphs[i]
+        if (!(heat > 0 && h > 0 && w > 0)) continue
+        if (!buffer) init(ctx)
+        const power = clamp(heat)
+        const unit = Math.min(149, h*.93, w*1.26)
+        const dw = w + .76*unit, dh = 2.17*unit
+        const detail = Math.min(.64, sampleLimit/Math.sqrt(dw*dh))
+        const nx = Math.min(stride-1, Math.max(32, Math.ceil(dw*detail)))
+        const ny = Math.min(153, Math.max(38, Math.ceil(dh*detail)))
+        const seed = 5.711 + i * 13.421
+        const flicker = .89 + noise(seed, seconds*5.5)*.10
+        ctx.globalCompositeOperation = 'source-over'
+        ctx.globalAlpha = alpha * power * flicker * .77
+        ctx.drawImage(glow,x-unit*.54,y-unit*.76,w+unit*1.08,unit*1.27)
+        ctx.globalAlpha *= .38
+        for (const sx of [x,x+w]) ctx.drawImage(glow,sx-unit*.24,y-unit*.2,unit*.48,unit*.97)
+        field(nx, ny, dw/unit, dh/unit, seed, seconds, power)
+        ctx.globalAlpha = alpha * power
+        ctx.drawImage(buffer.canvas,0,0,nx,ny,x-unit*.38,y-unit*1.48,dw,dh)
+        ctx.globalCompositeOperation = 'lighter'
+        const count = Math.min(29, Math.ceil(13 + w/15))
+        for (let j=0; j<count; j++) {
+          const p = specks[(i*31+j)%specks.length]
+          const age = (seconds/p.life + p.start) % 1
+          const a = clamp(6*age) * (1-age*age) * power
+          const lift = (.4+power*.6) * p.height * age
+          const emberX = x + p.x*w + unit*lift*(p.drift*.67+.073*Math.sin(p.phase + age*9))
+          const emberY = y - unit*(.03 + lift*1.62)
+          const r = p.size * Math.min(6.3, 1.9 + unit*.028)
+          ctx.globalAlpha = alpha*a*(.82+.18*Math.sin(p.phase+seconds*19))
+          ctx.drawImage(spark,emberX-r,emberY-r*1.7,r*2,r*3.4)
+        }
+      }
+    } finally {
+      ctx.restore()
+    }
+  }
+}
+
+// The advancing face is shared with the flame cutoff. Coordinates are in the
+// 1280 × 720 stage, independent of the display resolution or playback speed.
+function makeWave() {
+  let seed = 0x23c00de
+  function random() {
+    seed ^= seed << 13
+    seed ^= seed >>> 17
+    seed ^= seed << 5
+    return (seed >>> 0) / 4294967296
+  }
+  const clamp = v => Math.min(1, Math.max(0, v))
+  const ease = v => { v = clamp(v); return v*v*(3-2*v) }
+  const spray = Array.from({length: 880}, () => ({
+    phase: random(), lifetime: .065+.26*random(), spread: random(),
+    reach: random(), speed: random(), size: .65+3.6*random()**3
+  }))
+
+  // Periodic billows. Build a tile once and advect it at different scales
+  // rather than evaluating multiple octaves of noise per frame per pixel.
+  const side = 128
+  const tile = new Float32Array(side*side)
+  function noise(x, y) {
+    const ix = Math.floor(x), iy = Math.floor(y)
+    const a = (iy & 127) << 7, b = ((iy+1) & 127) << 7
+    const left = ix & 127, right = (ix+1) & 127
+    const u = x-ix, v = y-iy
+    return (tile[a+left]*(1-u)+tile[a+right]*u)*(1-v)
+         + (tile[b+left]*(1-u)+tile[b+right]*u)*v
+  }
+  const mobile=typeof matchMedia==='function' && matchMedia('(max-width: 760px)').matches
+  const width=mobile ? 234 : 352, height=mobile ? 144 : 220
+  let sheet, surface, frame
+  function prepare() {
+    const lattice=new Float32Array(tile.length)
+    for (let n=4, amp=.67; n<=128; n*=2, amp*=.68) {
+      for (let k=0;k<n*n;k++) lattice[k]=2*random()-1
+      for (let j=0;j<side;j++) {
+        const y=j*n/side, row=y|0
+        const a=row*n, b=((row+1)%n)*n, v=ease(y-row)
+        for (let i=0;i<side;i++) {
+          const x=i*n/side, l=x|0, r=(l+1)%n, u=ease(x-l)
+          tile[(j<<7)+i]+=amp*((lattice[a+l]*(1-u)+lattice[a+r]*u)*(1-v)
+            +(lattice[b+l]*(1-u)+lattice[b+r]*u)*v)
+        }
+      }
+    }
+    sheet=typeof OffscreenCanvas==='function' ? new OffscreenCanvas(width,height) : document.createElement('canvas')
+    sheet.width=width
+    sheet.height=height
+    surface=sheet.getContext('2d')
+    frame=surface.createImageData(width,height)
+  }
+  // Leave the main animation loop free of one-time setup when supported.
+  if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(() => { if (!sheet) prepare() })
+  }
+  function heightAt(t) {
+    const peak = (t-.44)/.077
+    return 116+37*Math.sin(13*t+2)-81*Math.exp(-peak*peak)+460*ease((t-.71)/.29)
+  }
+  function crest(d, rise) {
+    const x=d-157
+    return rise + (x<0 ? .0049*x*x : 780*x*x/(191000+x*x))
+  }
+
+  return (ctx,t) => {
+    if (!(t>0 && t<1)) return
+    if (!sheet) prepare()
+    const head=1280*(-.20+1.50*Math.min(1,t/.8))
+    const fade=ease(t/.11)*ease((1-t)/.17)
+    const rise=heightAt(t)
+    const pixels=frame.data
+    const span=1160, reach=90
+    // Local coordinates d behind the front, h below the overturning lip.
+    // A fast, thin sheet runs ahead of the mass of the breaker at the base.
+    // Crop the buffer to the visible area before the expensive water pass.
+    const left=head+reach-span
+    const start=Math.max(0,Math.floor(-left*width/span)-1)
+    const end=Math.min(width,Math.ceil((1280-left)*width/span)+1)
+    for (let i=start; i<end; i++) {
+      const d=span*(1-(i+.5)/width)-reach
+      const top=crest(d,rise)+11*Math.sin(.031*d+13*t)
+      const tail=ease((1030-d)/412)
+      for(let j=0;j<height;j++) {
+        const y=720*(j+.5)/height
+        const h=y-top
+        const k=4*(j*width+i)
+        if (h< -82 || d< -70 || d>1030) { pixels[k+3]=0; continue }
+        const curl=clamp((y-rise-130)/295)
+        const edge=d-82*curl*(1-curl)*4+31*ease((y-405)/236)
+        const a=noise(.205*d+66*t,.32*y-132*t)
+        const b=noise(.65*d+140*t+9*a,.74*y-178*t+7*a)
+        const c=noise(2.85*d+409*t+11*b,2.64*y-373*t+7*a)
+        const boundary=Math.min(h,edge*1.3)+28*a+12*b+7*c
+        if (boundary < -46) { pixels[k+3]=0; continue }
+        const water=ease((boundary+13)/24)
+        const flow=d+.28*h-.00051*h*h+7*a+3*b
+        const streak=noise(1.63*flow+53*t,.19*h-99*t)
+        const sun=clamp(1-h/560+.19*streak+.16*a+.063*c)
+        const spec=clamp(.41*streak+.3*b+.23*c+.11)
+        const boil=65+39*a+20*b+19*c+22*streak
+        const foam=clamp(.38+(boil-boundary)/75+.32*b+.25*c)
+        const light=clamp(.79+.22*a+.16*b+.19*c+.14*streak)
+        const froth=foam*(.84+.16*light)
+        const glint=spec*spec*79
+        pixels[k]=(6+21*sun+glint)*(1-froth)+froth*(45+216*light)
+        pixels[k+1]=(60+155*sun+glint)*(1-froth)+froth*(145+120*light)
+        pixels[k+2]=(142+88*sun+glint)*(1-froth)+froth*(183+85*light)
+        const haze=ease((boundary+47)/50)*(.32+.19*b)
+        pixels[k+3]=255*tail*(water*(.54+.19*sun+.17*foam+.09*spec)+(1-water)*haze)
+      }
+    }
+    if(end>start) surface.putImageData(frame,0,0,start,0,end-start,height)
+    ctx.save()
+    ctx.globalAlpha*=fade
+    ctx.imageSmoothingEnabled=true
+    if(end>start) ctx.drawImage(sheet,start,0,end-start,height,left+start*span/width,0,(end-start)*span/width,720)
+
+    // Crest spray, impact splashes and draining droplets. Evaluate the
+    // trajectory at the playhead so seeking or pausing cannot leave trails.
+    for (let band=0;band<3;band++) {
+      ctx.beginPath()
+      for(let i=band; i<spray.length; i+=3) {
+        const p=spray[i]
+        const age=(p.phase+t/p.lifetime)%1
+        const dt=age*p.lifetime
+        const born=t-dt
+        if(born<0) continue
+        const launch=1280*(-.20+1.50*Math.min(1,born/.8))
+        let x,y
+        if (i<428) {
+          const d=p.spread*439-18
+          x=launch-d+(1500+1460*p.speed)*dt
+          y=crest(d,heightAt(born))+dt*(5400*dt-1850*p.reach)
+        } else if (i<710) {
+          x=launch-73*p.spread+dt*(1230+1910*p.reach)
+          y=526+188*p.spread+dt*(5940*dt-1930*p.speed)
+        } else {
+          x=launch-625*p.spread+dt*460
+          y=307+178*p.speed+dt*(305+3310*dt)
+        }
+        if (x<0 || x>1280 || y<0 || y>720) continue
+        const r=p.size*(1-age*age)*ease(age*11)
+        ctx.moveTo(x+r,y)
+        ctx.arc(x,y,r,0,2*Math.PI)
+      }
+      ctx.fillStyle=['#c6f9ff85','#edffffed','#85dfefbf'][band]
+      ctx.fill()
+    }
+    ctx.restore()
+  }
+}
+
+// Animated foreground shared by the browser and the offline film renderer.
+// All positions are expressed in 1280 x 720 logical pixels.
+
+
+
+
+function makeElements(sheet) {
+  const clouds=makeClouds(), fire=makeFire(), wave=makeWave()
+  const tau=Math.PI*2
+  const sat=x=>Math.max(0,Math.min(1,x))
+  const ease=(a,b,x)=>{const t=sat((x-a)/(b-a));return t*t*(3-2*t)}
+  const rand=i=>{const v=Math.sin(i*711.17+47.93)*43111.612;return v-Math.floor(v)}
+  function radial(c,x,y,r,stops){
+    const g=c.createRadialGradient(x,y,0,x,y,r)
+    for(const [n,color] of stops)g.addColorStop(n,color)
+    c.fillStyle=g
+    c.fillRect(x-r,y-r,2*r,2*r)
+  }
+  function branch(c,x,y,X,Y,seed,energy,width){
+    const length=Math.hypot(X-x,Y-y)
+    const n=Math.max(7,Math.floor(length*.17))
+    const px=(y-Y)/(length||1),py=(X-x)/(length||1)
+    c.save()
+    c.globalAlpha*=sat(energy)
+    const ends=[]
+    c.beginPath()
+    c.moveTo(x,y)
+    for(let k=1;k<=n;k++){
+      const q=k/n
+      const off=Math.sin(q*Math.PI)*Math.min(33,length*.085)*(Math.sin(seed+q*17)*.63+rand(seed+k*2)-.45)
+      const u=x+(X-x)*q+px*off,v=y+(Y-y)*q+py*off
+      c.lineTo(u,v)
+      if(k<n && k%5===1 && width>1)ends.push([u,v,seed+k])
+    }
+    c.lineCap='round'
+    c.lineJoin='round'
+    for(const [factor,color] of [[17,'rgba(49,86,255,.11)'],[7,'rgba(92,155,255,.26)'],[2.7,'#7acaff'],[1,'#faffff']]){
+      c.strokeStyle=color;c.lineWidth=factor*width;c.stroke()
+    }
+    for(const [u,v,r] of ends)branch(c,u,v,u+(rand(r)-.5)*110,v+15+rand(r+8)*49,r*2,.69,width*.29)
+    c.restore()
+  }
+  // Draw the curved panels of a turning canopy in back-to-front order.
+  function umbrella(c,t){
+    const q=sat((t-6.68)/5.73)
+    if(!q||q>=1)return
+    c.save()
+    const x=1460-1640*q+38*Math.sin(t*2.7)
+    const y=502-369*Math.sin(Math.PI*q)+44*Math.sin(14*q-1)
+    c.translate(x,y)
+    c.rotate(.24+Math.sin(12*q)*.53+Math.sin(q*tau)*.22)
+    const scale=.75+.36*Math.sin(Math.PI*q)
+    c.scale(scale,scale)
+    c.lineCap='round'
+    c.beginPath()
+    c.moveTo(0,-67);c.lineTo(0,81)
+    c.lineWidth=5;c.strokeStyle='#172848';c.stroke()
+    c.lineWidth=2.4;c.strokeStyle='#e6f5ff';c.stroke()
+    c.beginPath();c.moveTo(0,74);c.lineTo(0,96)
+    c.bezierCurveTo(0,118,-33,119,-32,97)
+    c.strokeStyle='#612519';c.lineWidth=9;c.stroke()
+    c.strokeStyle='#ffbe76';c.lineWidth=3.1;c.stroke()
+    const tilt=.23+.13*Math.cos(t*3.7)
+    const panels=[]
+    for(let i=0;i<10;i++){
+      const a=i*tau/10+t*1.32,b=a+tau/10
+      panels.push([Math.sin((a+b)/2),a,b,i])
+    }
+    for(const [z,a,b,i] of panels.sort((a,b)=>a[0]-b[0])){
+      const ax=99*Math.cos(a),ay=99*Math.sin(a)*tilt
+      const bx=99*Math.cos(b),by=99*Math.sin(b)*tilt
+      const m=(a+b)/2
+      c.beginPath()
+      c.moveTo(0,-58)
+      c.bezierCurveTo(ax*.62,-57+ay*.35,ax*.92,ay-36,ax,ay)
+      c.quadraticCurveTo(100*Math.cos(m),z*100*tilt-15,bx,by)
+      c.bezierCurveTo(bx*.92,by-36,bx*.62,-57+by*.35,0,-58)
+      const shade=c.createLinearGradient(-8,-55,19,25)
+      const tones=i%2?['#fffdf3','#ffd978','#d3792c']:['#ff995f','#fa452f','#981335']
+      shade.addColorStop(0,tones[0]);shade.addColorStop(.49,tones[1]);shade.addColorStop(1,tones[2])
+      c.fillStyle=shade;c.fill()
+      c.strokeStyle='#54284188';c.lineWidth=.95;c.stroke()
+      c.fillStyle='rgba(27,16,52,'+sat(.05-z*.43)+')';c.fill()
+      c.fillStyle='#fce0aa';c.beginPath();c.arc(ax,ay,1.7,0,tau);c.fill()
+    }
+    c.restore()
+  }
+  // A droplet has a dark refracting rim, a second, cool reflection and a lower caustic.
+  const bead=sheet(120,132)
+  {
+    const c=bead.getContext('2d')
+    c.save();c.translate(60,63)
+    c.shadowColor='rgba(0,14,36,.9)';c.shadowBlur=8;c.shadowOffsetY=8
+    c.beginPath();c.ellipse(0,0,48,51,-.12,0,tau)
+    const g=c.createRadialGradient(7,20,8,0,0,55)
+    for(const [p,v] of [[0,'#cdffff58'],[.41,'#7fceef40'],[.83,'#07304c72'],[.95,'#b5edffb0'],[1,'#ecfeffff']])g.addColorStop(p,v)
+    c.fillStyle=g;c.fill()
+    c.shadowColor='transparent'
+    c.lineWidth=2.5;c.strokeStyle='#072946c9';c.stroke()
+    c.beginPath();c.ellipse(0,0,42,45,-.1,.45,2.21)
+    c.strokeStyle='#c3fbffef';c.lineWidth=5;c.stroke()
+    c.beginPath();c.ellipse(-15,-26,16,6,-.54,0,tau)
+    c.fillStyle='white';c.fill()
+    c.beginPath();c.arc(8,-32,3.7,0,tau);c.fill()
+    c.restore()
+  }
+  const wet=sheet(1920,1080)
+  function condensation(c,t,boxes,mask){
+    if(t<9.25||t>17.96||!mask)return
+    const b=wet.getContext('2d')
+    b.save()
+    b.clearRect(0,0,wet.width,wet.height)
+    b.scale(wet.width/1280,wet.height/720)
+    for(let j=0;j<boxes.length;j++){
+      const item=boxes[j],{x,y,w,h}=item
+      const age=t-(9.36+1.47*(x+w*.5)/1280)
+      if(age<=0||h<6)continue
+      b.globalAlpha=ease(0,.42,age)*ease(17.95,15.2,t)
+      const count=Math.min(176,Math.ceil(w*h/200))
+      for(let i=0;i<count;i++){
+        const seed=i+j*407
+        const lane=Math.floor(i/8)
+        const moving=i%8===0
+        const laneSeed=lane*8+j*407
+        const path=u=>2.4*Math.sin(u*17+lane)+1.6*Math.cos(u*28+lane)
+        const center=x+w*(.055+.89*rand(laneSeed+645))
+        const descent=Math.max(0,age-rand(laneSeed+166)*2.65)
+        const offset=rand(laneSeed+72)*.37+descent*.018+Math.max(0,descent-.64)**1.68*.052
+        const sy=moving?offset:rand(seed+555)
+        if(sy>1.08)continue
+        let r=moving?4.1+rand(seed+41)*3.8+Math.min(2.1,descent*.5):1.06+Math.pow(rand(seed+26),2.4)*3.23
+        const px=moving?center+path(sy):x+w*rand(seed+645)
+        const py=y+sy*h
+        if(!moving && Math.abs(px-center-path(sy))<6 && sy<offset+.02 && sy>offset-.38)continue
+        r*=Math.min(1,h/105)
+        const elong=moving?1.05+.21*sat(descent):1
+        if(moving&&descent>.32){
+          b.beginPath();b.moveTo(px,py);b.quadraticCurveTo(center+path(sy-.09),py-9,center+path(sy-.19),py-17)
+          b.strokeStyle='rgba(186,240,255,.35)';b.lineWidth=r*.68;b.stroke()
+          b.strokeStyle='#c6f3ff8a';b.lineWidth=.8;b.stroke()
+        }
+        b.drawImage(bead,px-r*1.25,py-r*1.29*elong,r*2.5,r*2.75*elong)
+      }
+    }
+    b.globalAlpha=1
+    b.globalCompositeOperation='destination-in'
+    b.drawImage(mask,0,0,1280,720)
+    b.restore()
+    c.drawImage(wet,0,0,1280,720)
+  }
+  function sunrise(c,t){
+    if(t<11.88||t>15)return
+    const k=ease(11.88,13.45,t)
+    c.save()
+    c.globalCompositeOperation='lighter'
+    c.globalAlpha=k*ease(15,14.36,t)
+    const phase=sat((t-11.85)/3.3)
+    const x=(.21+.042*phase)*1280,y=(.334-.151*phase)*720
+    c.translate(x,y)
+    radial(c,0,0,231,[[0,'#ffca72d0'],[.46,'#ffbc5c25'],[1,'#ffb25100']])
+    c.fillStyle='#fff1ae'
+    c.beginPath();c.arc(0,0,30,0,tau);c.fill()
+    for(let i=0;i<24;i++){
+      c.rotate(tau/24)
+      c.fillStyle='rgba(253,187,97,.11)'
+      c.beginPath();c.moveTo(-3,30);c.lineTo(1,78+rand(i)*94);c.lineTo(3,30);c.closePath();c.fill()
+    }
+    c.restore()
+  }
+  return (ctx,t,boxes,mask,logo=true)=>{
+    ctx.save()
+    ctx.setTransform(ctx.canvas.width/1280,0,0,ctx.canvas.height/720,0,0)
+    ctx.clearRect(0,0,1280,720)
+    const row=logo?boxes.slice(1,6):boxes
+    if(!row.length){ctx.restore();return}
+    const mid=Math.max(0,Math.ceil(row.length/2)-1),left=row[mid],right=row[mid+1]
+    const x=right?(left.x+left.w+right.x)*.5:left.x+left.w*.5
+    const y=Math.max(97,Math.min(300,left.y-80))
+    const flash=Math.exp(-(((t-3.36)*7)**2))
+    if(t<=5.4)clouds(ctx,t/5.4,x,y,flash)
+    if(t>=3.23&&t<5.62){
+      ctx.save()
+      const energy=ease(3.23,3.36,t)*ease(5.62,4.13,t)
+      ctx.globalAlpha=energy
+      radial(ctx,x,y,163,[[0,'#f9ffffed'],[.19,'#b1edff8d'],[1,'#4284ff00']])
+      const impact=left.y+Math.min(76,left.h*.47)
+      const seed=Math.floor(t*10)*211
+      branch(ctx,x,y,x,impact,seed,1,3.4)
+      for(let i=0;i<boxes.length;i++){
+        const a=boxes[i],u=a.x+a.w*.5
+        const spread=ease(3.30,3.82,t-.39*Math.abs(u-x)/440)
+        if(spread>0)branch(ctx,x,impact,u,a.y+Math.min(31,a.h*.24),seed+i*34+1,spread,a.h<81?1:2)
+      }
+      ctx.restore()
+    }
+    if(t>3.35&&t<11.7) {
+      const front=1280*(-.2+1.5*sat((t-9)/2.16))
+      const fires=boxes.map(a=>{
+        const u=a.x+a.w*.5
+        const heat=ease(3.43,4.11,t-.49*Math.abs(u-x)/440)*(1-ease(u-28,u+55,front))
+        return {...a,heat}
+      })
+      if(logo) {
+        const plus=fires[0]
+        fires[0]={...plus,x:plus.x+plus.w*.43,w:plus.w*.14,h:plus.h*.44}
+        fires.push({...plus,y:plus.y+plus.h*.44,h:plus.h*.13})
+      }
+      fire(ctx,t,fires)
+    }
+    if(t>=9&&t<=11.7)wave(ctx,(t-9)/2.7)
+    condensation(ctx,t,boxes,mask)
+    umbrella(ctx,t)
+    sunrise(ctx,t)
+    ctx.restore()
+  }
 }
 
 // The static, indexed primitives and embedded PNGs written by type3d/glb.py.
@@ -1034,6 +1717,11 @@ async function createLetters(canvas, bytes) {
         gl.drawElements(gl.TRIANGLES,glyph.indices.count,gl.UNSIGNED_SHORT,0)
       }
       gl.bindVertexArray(null)
+      return list.map(({glyph,x,y,size,i})=>({
+        x:640+720*(x+size*glyph.min[0]),
+        y:360-720*(y+size*glyph.max[1]+.004*Math.sin(i*1.42+time*1.24)),
+        w:720*size*glyph.width,h:720*size*(glyph.max[1]-glyph.min[1])
+      }))
     }
     return { draw, dispose }
   } catch (error) {
@@ -1041,6 +1729,7 @@ async function createLetters(canvas, bytes) {
     throw error
   }
 }
+
 
 
 
@@ -1058,6 +1747,15 @@ function ledStudio(root, asset) {
   const stage = get('display')
   const video = get('weather')
   const canvas = get('letters')
+  const overlay = get('elements')
+  const effects = overlay.getContext('2d')
+  let show = true, animate
+  function sheet(w,h){
+    const layer=document.createElement('canvas')
+    layer.width=w
+    layer.height=h
+    return layer
+  }
   const status = get('led-status')
   const label = get('selected-letter')
   const dial = get('scene')
@@ -1065,7 +1763,7 @@ function ledStudio(root, asset) {
   const poster = get('poster')
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   let stopped = reduced.matches, visible = false, animation = null, model
-  let index = -1, chosen = -1, fullscreen = false, lastTime = -1
+  let pendingTime = null, index = -1, chosen = -1, fullscreen = false, lastTime = -1
   let scene = -1, init, fallback = false, restoreTimer
   const defaultWord = ['+','U','S','E','R','S2',...'0123456789']
   let word = defaultWord
@@ -1104,8 +1802,9 @@ function ledStudio(root, asset) {
   }
   function jump(n) {
     index=n
+    pendingTime=null
     setScene(n)
-    if (video.readyState>0) video.currentTime=n*3+([.55,1.02,1.32,1.85,1.32,1.30][n])
+    if (video.readyState>0) video.currentTime=n*3+([1.54,.52,1.82,1.06,1.32,1.30][n])
     lastTime=-1
     draw()
   }
@@ -1129,6 +1828,7 @@ function ledStudio(root, asset) {
     text.hidden=false
     poster.hidden=true
     canvas.hidden=true
+    effects?.clearRect(0,0,overlay.width,overlay.height)
   }
   function degrade() {
     model?.dispose()
@@ -1140,6 +1840,8 @@ function ledStudio(root, asset) {
   function resize() {
     const w = Math.ceil(Math.min(1920,Math.max(320,stage.clientWidth*devicePixelRatio))/16)*16
     if (canvas.width!==w) {
+      overlay.width=Math.min(w,1280)
+      overlay.height=overlay.width*9/16
       canvas.width=w
       canvas.height=w*9/16
       lastTime=-1
@@ -1153,7 +1855,11 @@ function ledStudio(root, asset) {
     resize()
     lastTime=time
     try {
-      model.draw({time,word,active:chosen,weather:video})
+      const boxes=model.draw({time,word,active:chosen,weather:video})
+      if (show && boxes && effects) {
+        animate??=makeElements(sheet)
+        animate(effects,time,boxes,canvas,word===defaultWord)
+      }
       canvas.hidden=false
       poster.hidden=true
     } catch {degrade()}
@@ -1166,7 +1872,7 @@ function ledStudio(root, asset) {
   }
   function play(){
     cancelAnimationFrame(animation)
-    if (!visible || stopped || document.hidden) video.pause()
+    if (!visible || stopped || document.hidden || (!model && !fallback)) video.pause()
     else {
       video.play().catch(error=>{
         if (error.name!=='AbortError' && visible){
@@ -1189,6 +1895,24 @@ function ledStudio(root, asset) {
     draw()
   }
   get('pause').onclick=()=>{stopped=!stopped; play()}
+  get('effects').onclick=()=>{
+    show=!show
+    overlay.hidden=!show
+    get('effects').setAttribute('aria-pressed',String(show))
+    get('effects').textContent=show?'Efekty włączone':'Efekty wyłączone'
+    draw()
+  }
+  get('drops').onclick=()=>{
+    if(!show)get('effects').click()
+    stopped=true
+    play()
+    index=3
+    setScene(index)
+    if(video.readyState>0) video.currentTime=10.95
+    else pendingTime=10.95
+    lastTime=-1
+    stage.scrollIntoView({block:'nearest'})
+  }
   get('shuffle').onclick=()=>{pick();draw()}
   get('original').onclick=()=>{field.value='';changeWord('')}
   field.oninput=()=>changeWord(field.value)
@@ -1206,7 +1930,8 @@ function ledStudio(root, asset) {
   get('screen-pause').onclick=get('pause').onclick
   get('screen-exit').onclick=()=>document.exitFullscreen()
   video.addEventListener('loadedmetadata',()=>{
-    if(index>=0)jump(index)
+    if(pendingTime!==null){video.currentTime=pendingTime;pendingTime=null}
+    else if(index>=0)jump(index)
     else if(stopped)jump(0)
   })
   video.addEventListener('seeked',()=>draw())
@@ -1235,11 +1960,15 @@ function ledStudio(root, asset) {
   get('character-grid').firstChild.append(alternate)
   function load(){
     setScene(0)
+    video.preload='auto'
     video.src = asset('weather.mp4')
     get('video-warning').hidden=true
     poster.src = asset('poster.webp')
     status.textContent='Wczytuję 129 modeli 3D…'
-    for(const link of root.querySelectorAll('[data-model]')) link.href=asset(link.dataset.model)
+    for(const link of root.querySelectorAll('[data-model]')) {
+      link.href=asset(link.dataset.model)
+      link.download=link.dataset.model
+    }
     resize()
     return (async()=>{
       try {
@@ -1247,8 +1976,8 @@ function ledStudio(root, asset) {
         if(!res.ok) throw new Error('GLB')
         model=await createLetters(canvas, await res.arrayBuffer())
         status.textContent=''
-        draw()
       } catch {degrade()}
+      play()
     })()
   }
   return active=>{
@@ -1264,6 +1993,7 @@ function ledStudio(root, asset) {
           init=null
           poster.hidden=false
           canvas.hidden=true
+          effects?.clearRect(0,0,overlay.width,overlay.height)
         }
       },60000)
     }
@@ -1334,6 +2064,7 @@ class PlusUsers extends HTMLElement {
                   <video id="weather" loop muted playsinline disablepictureinpicture aria-hidden="true"></video>
                   <img id="poster" alt="+USERS nad krajobrazem">
                   <canvas id="letters" width="1280" height="720" hidden></canvas>
+                  <canvas id="elements" width="1280" height="720" aria-hidden="true"></canvas>
                   <div id="flat" hidden aria-hidden="true"></div>
                   <div class="screen-controls"><button id="screen-pause" aria-label="Odtwórz lub zatrzymaj animację">Ⅱ / ▶</button><button id="screen-exit">Wróć</button></div>
                 </div>
@@ -1351,13 +2082,18 @@ class PlusUsers extends HTMLElement {
                 <div class="input-box"><input id="inscription" autocomplete="off" spellcheck="false" maxlength="14" placeholder="+USERS" aria-describedby="letter-hint"><button id="original" type="button">Logo</button></div>
                 <small id="letter-hint">Do 14 znaków z alfabetu poniżej.</small>
                 <div class="options"><button id="shuffle">Losuj znak</button><button id="alphabet" aria-expanded="false" aria-controls="character-grid">Alfabet ↓</button></div>
+                <div class="moments">
+                  <button id="drops" type="button">Krople i parasolka</button>
+                  <button id="effects" aria-pressed="true" type="button">Efekty włączone</button>
+                </div>
                 <p id="led-status" role="status"></p>
                 <p id="video-warning" hidden>Nie udało się wczytać krajobrazów. Sprawdź dostęp do pliku weather.mp4.</p>
               </div>
             </div>
             <div id="character-grid" hidden></div>
             <div class="downloads">
-              <span>Pobierz modele 3D</span>
+              <span>Pobierz</span>
+              <a data-model="Plususers-Zywioly-HD.mp4" download>Film HD · 12 s</a>
               <a data-model="plus-users.glb" download>Logo GLB</a>
               <a data-model="alphabet.glb" download>Alfabet GLB</a>
               <a data-model="glyphs.zip" download>129 modeli w ZIP</a>

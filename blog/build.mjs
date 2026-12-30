@@ -7,7 +7,7 @@ const read = name => readFileSync(here(name), 'utf8')
 const base = '2026-12-29-chatgpu'
 const assets = '../eplususers/public/'
 const parser = read(assets + 'contacts.mjs').replace(/^export /gm, '')
-const form = ['led-model.mjs','led.mjs','plususers.mjs'].map(name=>
+const form = ['clouds.mjs','fire.mjs','wash.mjs','elements.mjs','led-model.mjs','led.mjs','plususers.mjs'].map(name=>
   read(assets + name).replace(/^import .* from .*$/gm,'').replace(/^export /gm,'')
 ).join('\n')
 const shared = `<template id="plus-style"><style>${read(assets + 'plususers.css')}</style></template>
