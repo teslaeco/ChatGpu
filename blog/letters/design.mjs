@@ -1,4 +1,4 @@
-import {canvas,surface,loadGeometry,materialOf,foil,raster,resource} from './sculpt.mjs'
+import {canvas,surface,loadGeometry,materialOf,foil,raster,resource,galleryGlyph} from './sculpt.mjs'
 
 export const collection=[
   ['A','A','Malachit i złoto'],['C','Ć','Marmur Carrara'],['L','Ł','Czekolada ze złotem'],
@@ -10,8 +10,9 @@ export async function featured(id){
   return {mesh,source:await materialOf(mesh)}
 }
 export function sample({mesh,source},yaw,pitch,w,h) {
-  const size=.72*Math.min(h/w/(mesh.max[1]-mesh.min[1]),1/(mesh.max[0]-mesh.min[0]))
-  return raster([{mesh,source,x:.5,y:h/w*.5+size*(mesh.min[1]+mesh.max[1])/2,
+  const dx=mesh.max[0]-mesh.min[0],dy=mesh.max[1]-mesh.min[1]
+  const size=Math.min(.72*h/w/dy,.72/dx,.92*h/w/Math.hypot(dx,dy,.18))
+  return raster([{mesh,source,x:.5,y:h/w*.5+size*Math.cos(pitch)*(mesh.min[1]+mesh.max[1])/2,
     size,depth:1}],w,h,{yaw,pitch})
 }
 const tints=new WeakMap()
@@ -32,6 +33,11 @@ function tint(original,hex){
 }
 let lastFinish,coating
 async function surfaces(opts) {
+  if(opts.finish.startsWith('#alfabet-')){
+    const [,code,second]=opts.finish.split('-')
+    const key=second?'S2':String.fromCodePoint(parseInt(code,16))
+    return tint((await galleryGlyph(key)).source,opts.color)
+  }
   if(opts.finish==='user')return tint(opts.texture,opts.color)
   if(opts.finish==='mixed')return null
   if(opts.finish.length===1)return tint((await featured(opts.finish)).source,opts.color)

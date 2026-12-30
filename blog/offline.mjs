@@ -20,7 +20,6 @@ const media = [
   ['public/Plususers-Trailer.mp4','video/mp4'],
   ['type3d/alphabet.glb','model/gltf-binary'],
   ['type3d/plus-users.glb','model/gltf-binary'],
-  ['type3d/glyphs.zip','application/zip']
 ]
 const contents = Object.fromEntries(media.map(([path,type])=>[
   path.replace(/^(public|type3d)\//,''), [type,readFileSync(root('../eplususers/'+path)).toString('base64')]

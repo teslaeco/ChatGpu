@@ -119,3 +119,41 @@ dialog::backdrop{background:#050410dd}
   #notice:not(:empty){bottom:4px}
 }
 @media(max-width:385px){.bar,nav{gap:10px}.panel{padding:14px}.themes{gap:6px}.shades{gap:7px}#colors{gap:5px}}
+
+/* Keep the model in view while moving through the contact sheet. */
+.gallery{grid-template-columns:minmax(0,1.16fr) minmax(370px,1fr)}
+.gallery .worktable{min-height:0;padding:49px 9% 46px}
+.viewer,.gallery .panel{min-width:0}
+.gallery .panel{padding:18px}
+.viewer .topline,#counter{font:13px ui-monospace,monospace;color:#535062}
+#retry{position:absolute}
+.slider{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;margin:14px 0;text-align:center}
+.slider h2{font-size:24px;letter-spacing:-.025em;margin-bottom:3px}
+.slider button{height:44px;font-size:23px;font-weight:400;padding:0;border-radius:50%}
+#alphabet-filters{display:flex;gap:5px;margin:0 0 11px;flex-wrap:wrap}
+#alphabet-filters button{font-size:14px;padding:8px 6px;flex:auto;background:#f5f4f1;border:1px solid transparent;min-width:35px}
+#alphabet-filters button[aria-pressed=true]{background:var(--blue);color:white}
+#alphabet-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:4px;height:clamp(295px,43vh,480px);align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#b5b0ce transparent;scrollbar-width:thin}
+#alphabet-grid button{display:grid;justify-items:center;grid-template-columns:100%;gap:3px;padding:5px 2px 3px;background:var(--paper);border:1px solid transparent}
+#alphabet-grid button[hidden]{display:none}
+#alphabet-grid button:hover{background:#eeecff}
+#alphabet-grid button[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue);color:var(--blue);background:#efedff}
+#alphabet-grid span{background-image:url(art/alphabet.webp);background-size:1200% 1100%;background-repeat:no-repeat;width:94%;display:block;aspect-ratio:1}
+#alphabet-grid small{font-size:13px;line-height:1.2}
+#atelier{text-align:center}
+#use{margin-top:15px}
+@media(max-width:850px){
+  .gallery{grid-template-columns:1fr;gap:0}
+  #collection .intro{margin:13px 0}
+  .gallery .panel{padding:12px}
+  .gallery .worktable{padding:30px 5% 29px}
+  .gallery .topline{left:14px;right:14px}
+  #model{max-width:min(350px,34svh)}
+  .slider{margin:7px 0}
+  .slider h2{font-size:19px;margin:0}
+  #alphabet-grid{height:clamp(196px,30svh,334px);grid-template-columns:repeat(auto-fill,minmax(51px,1fr));gap:6px}
+  #alphabet-filters{gap:3px;margin:0 0 6px}
+  #alphabet-filters button{font-size:13px;min-width:31px;padding:9px 4px}
+  #use{margin-top:9px}
+  .gallery .worktable #rotate{bottom:8px}
+}

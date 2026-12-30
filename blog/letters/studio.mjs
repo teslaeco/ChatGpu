@@ -1,5 +1,6 @@
-import {design,render,collection,featured,sample} from './design.mjs'
+import {design,render,collection} from './design.mjs'
 import {canvas,texture,resource} from './sculpt.mjs'
+import {initGallery} from './gallery.mjs'
 import {makeGLB} from './export.mjs'
 
 const $=id=>document.getElementById(id)
@@ -168,77 +169,23 @@ for(const id of targets)$(id).onclick=async()=>{
 $('close').onclick=()=>document.querySelector('dialog').close()
 document.querySelector('dialog').onclose=()=>URL.revokeObjectURL($('large').src)
 
-const model=$('model')
-let selected='A',glyph,yaw=-.43,pitch=.15,frame,drag
-function redraw(){
-  if(!glyph||frame)return
-  frame=requestAnimationFrame(()=>{
-    frame=0
-    if(!glyph)return
-    const ctx=model.getContext('2d')
-    ctx.clearRect(0,0,model.width,model.height)
-    ctx.drawImage(sample(glyph,yaw,pitch,model.width,model.height),0,0)
-  })
-}
-async function showcase(id){
-  const [code,key,name]=collection.find(([value])=>value===id)||collection[0]
-  selected=code
-  glyph=null
-  pressed('samples',selected)
-  $('sample-name').textContent=name
-  model.setAttribute('aria-label',key+' · '+name)
-  $('single').href=globalThis.embedded?.['models/'+code+'.glb']||'models/'+code+'.glb'
-  $('single').download='Atelier-'+key+'.glb'
-  $('single').textContent='Pobierz literę '+key+' · GLB ↓'
-  try{
-    const object=await featured(code)
-    if(code!==selected)return
-    glyph=object
-    yaw=-.43
-    pitch=.15
-    redraw()
-    $('rotate').textContent='Przeciągnij lub użyj strzałek, aby obrócić'
-  }catch(e){$('rotate').textContent=e.message}
-}
-for(const [code,key,name] of collection){
-  const b=document.createElement('button')
-  b.value=code
-  b.title=name
-  const icon=new Image()
-  icon.alt=key+' · '+name
-  icon.src=globalThis.embedded?.['art/'+code+'.webp']||'art/'+code+'.webp'
-  b.append(icon)
-  b.onclick=()=>{location.hash='modele-'+code}
-  $('samples').append(b)
-}
-$('front').onclick=()=>{pitch=yaw=0;redraw()}
-model.onpointerdown=e=>{model.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]}
-model.onpointermove=e=>{
-  if(!drag||!model.hasPointerCapture(e.pointerId))return
-  yaw=drag[2]+(e.clientX-drag[0])*.012
-  pitch=drag[3]+(e.clientY-drag[1])*.012
-  redraw()
-}
-model.onkeydown=e=>{
-  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
-  e.preventDefault()
-  yaw+=e.key==='ArrowRight'?.16:e.key==='ArrowLeft'?-.16:0
-  pitch+=e.key==='ArrowDown'?.16:e.key==='ArrowUp'?-.16:0
-  redraw()
-}
-$('use').onclick=()=>{
-  $('finish').value=selected
+const showGallery=initGallery(entry=>{
+  if(!visited.has(format))display()
+  const finish=$('finish')
+  const value=entry.id || entry.link
+  if(!Array.from(finish.options).some(o=>o.value===value)){
+    finish.add(new Option('Wzór · '+entry.name,value))
+  }
+  finish.value=value
   $('color').value='#ffffff'
   location.hash='projekt'
   refresh()
-}
+})
 function route(){
-  const match=location.hash.match(/^#modele(?:-([ACLMORWZ]))?$/)
-  $('collection').hidden=!match
-  $('editor').hidden=!!match
+  const match=showGallery(location.hash)
+  if(!match && !visited.has(format))display()
   $(match?'editor-tab':'models-tab').removeAttribute('aria-current')
   $(match?'models-tab':'editor-tab').setAttribute('aria-current','page')
-  if(match)showcase(match[1]||selected)
   if(location.hash==='#okladka')$('format').querySelector('[value=cover]').click()
   if(location.hash==='#zaproszenie')$('format').querySelector('[value=invite]').click()
   window.scrollTo(0,0)
@@ -250,6 +197,5 @@ if(hash.has('napis')){
   states.cover.color='#ffffff'
 }
 if(hash.has('zaproszenie'))format='invite'
-display()
 window.addEventListener('hashchange',route)
 route()

@@ -7,7 +7,15 @@ export function canvas(w,h=w) {
   return c
 }
 const cache=new Map()
+const galleryFile='../../eplususers/type3d/alphabet.glb'
+let galleryIndex
 export function resource(path) {
+  // A range probe may already be receiving the whole file on a static host.
+  if(path===galleryFile && galleryIndex && !cache.has(path))
+    return galleryIndex.then(()=>wholeFile(path))
+  return wholeFile(path)
+}
+function wholeFile(path) {
   if (!cache.has(path)) {
     const url=globalThis.embedded?.[path] || path
     cache.set(path,fetch(url).then(r=>{
@@ -17,33 +25,127 @@ export function resource(path) {
   }
   return cache.get(path)
 }
+
+// The local type3d writer packs each glyph into consecutive, aligned views.
+// Both complete GLBs and partial responses use this same decoder.
+function glyphLayout(doc,node){
+  const {attributes:a,indices,material}=doc.meshes[node.mesh].primitives[0]
+  const {min,max}=doc.accessors[a.POSITION]
+  const mat=doc.materials?.[material]?.pbrMetallicRoughness
+  const map=mat?.baseColorTexture
+  const png=map ? doc.images[doc.textures[map.index].source].bufferView : null
+  const fields={position:a.POSITION,normal:a.NORMAL,uv:a.TEXCOORD_0,indices}
+  const views=Object.values(fields).map(i=>doc.bufferViews[doc.accessors[i].bufferView])
+  if(png!==null)views.push(doc.bufferViews[png])
+  return {
+    start:Math.min(...views.map(v=>v.byteOffset||0)),
+    end:Math.max(...views.map(v=>(v.byteOffset||0)+v.byteLength)),
+    read(bytes,offset){
+      function view(index,Type){
+        const v=doc.bufferViews[index]
+        return new Type(bytes,offset+(v.byteOffset||0),v.byteLength/Type.BYTES_PER_ELEMENT)
+      }
+      const mesh={min,max,advance:node.extras.advance,metal:mat?.metallicFactor,
+        rough:mat?.roughnessFactor,png:png===null?null:view(png,Uint8Array)}
+      for(const [field,i] of Object.entries(fields)){
+        const acc=doc.accessors[i]
+        mesh[field]=view(acc.bufferView,acc.componentType===5126?Float32Array:Uint16Array)
+      }
+      return mesh
+    }
+  }
+}
+function geometryHeader(bytes){
+  const header=new DataView(bytes)
+  const size=header.getUint32(12,true)
+  if(header.getUint32(0,true)!==0x46546c67 || header.getUint32(4,true)!==2 ||
+     header.getUint32(16,true)!==0x4e4f534a || size+28>header.getUint32(8,true))
+    throw Error('Nieprawidłowy plik GLB.')
+  return size
+}
+function geometryDocument(bytes,size){
+  return JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,size)))
+}
 const fonts=new Map()
 export async function loadGeometry(file) {
-  if(fonts.has(file)) return fonts.get(file)
-  const bytes=await (await resource(file)).arrayBuffer()
-  const size=new DataView(bytes).getUint32(12,true)
-  const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,size)))
-  function view(index,Type=Uint8Array) {
-    const v=doc.bufferViews[index]
-    return new Type(bytes,size+28+(v.byteOffset||0),v.byteLength/Type.BYTES_PER_ELEMENT)
+  if(!fonts.has(file)){
+    const pending=resource(file).then(blob=>blob.arrayBuffer()).then(bytes=>{
+      const size=geometryHeader(bytes),doc=geometryDocument(bytes,size)
+      return new Map(doc.nodes.map(node=>[
+        node.extras.glyph,glyphLayout(doc,node).read(bytes,size+28)
+      ]))
+    }).catch(e=>{fonts.delete(file);cache.delete(file);throw e})
+    fonts.set(file,pending)
   }
-  function attr(i){
-    const a=doc.accessors[i]
-    return view(a.bufferView, a.componentType===5126?Float32Array:Uint16Array)
+  return fonts.get(file)
+}
+
+// The end offset is exclusive, unlike the inclusive HTTP Range syntax.
+async function galleryRange(start,end){
+  const r=await fetch(galleryFile,{headers:{Range:'bytes='+start+'-'+(end-1)}})
+  if(r.status===200){
+    if(!cache.has(galleryFile)){
+      cache.set(galleryFile,r.blob().catch(e=>{cache.delete(galleryFile);throw e}))
+      await cache.get(galleryFile)
+    }else await r.body?.cancel()
+    return null
   }
-  const glyphs=new Map()
-  for(const node of doc.nodes){
-    const {attributes:a,indices,material}=doc.meshes[node.mesh].primitives[0]
-    const {min,max}=doc.accessors[a.POSITION]
-    const mat=doc.materials?.[material]?.pbrMetallicRoughness
-    const map=mat?.baseColorTexture
-    const png=map?view(doc.images[doc.textures[map.index].source].bufferView):null
-    glyphs.set(node.extras.glyph,{min,max,advance:node.extras.advance,position:attr(a.POSITION),
-      normal:attr(a.NORMAL),uv:attr(a.TEXCOORD_0),indices:attr(indices),png,
-      metal:mat?.metallicFactor,rough:mat?.roughnessFactor})
+  if(r.status===416)return null
+  if(r.status!==206)throw Error('Nie udało się pobrać modelu 3D.')
+  const range=r.headers.get('Content-Range')
+  const bytes=await r.arrayBuffer()
+  if(bytes.byteLength!==end-start || (range && !range.startsWith('bytes '+start+'-'+(end-1)+'/')))
+    throw Error('Niepełne dane modelu 3D.')
+  return bytes
+}
+async function galleryHeader(){
+  // One request normally covers the directory, even if the file is regenerated.
+  let head=await galleryRange(0,192*1024)
+  if(!head)return null
+  const size=geometryHeader(head)
+  if(size+20>head.byteLength){
+    const tail=await galleryRange(head.byteLength,size+20)
+    if(!tail)return null
+    head=await new Blob([head,tail]).arrayBuffer()
   }
-  fonts.set(file,glyphs)
-  return glyphs
+  const doc=geometryDocument(head,size)
+  return {offset:size+28,layouts:new Map(doc.nodes.map(node=>[node.extras.glyph,glyphLayout(doc,node)]))}
+}
+async function galleryMesh(key){
+  if(!cache.has(galleryFile) && !globalThis.embedded?.[galleryFile]){
+    galleryIndex??=galleryHeader().catch(e=>{galleryIndex=undefined;throw e})
+    const index=await galleryIndex
+    if(index && !cache.has(galleryFile)){
+      const layout=index.layouts.get(key)
+      if(!layout)throw Error('Nie znaleziono wybranego znaku.')
+      const data=await galleryRange(index.offset+layout.start,index.offset+layout.end)
+      if(data)return layout.read(data,-layout.start)
+    }
+  }
+  const mesh=(await loadGeometry(galleryFile)).get(key)
+  if(!mesh)throw Error('Nie znaleziono wybranego znaku.')
+  // Keep decoded canvases off the persistent full-font map.
+  return {...mesh}
+}
+
+const galleryRecent=new Map(), galleryPending=new Map()
+export async function galleryGlyph(key){
+  if(galleryRecent.has(key)){
+    const result=galleryRecent.get(key)
+    galleryRecent.delete(key)
+    galleryRecent.set(key,result)
+    return result
+  }
+  if(!galleryPending.has(key)){
+    const pending=galleryMesh(key).then(async mesh=>{
+      const result={mesh,source:await materialOf(mesh)}
+      galleryRecent.set(key,result)
+      if(galleryRecent.size>6)galleryRecent.delete(galleryRecent.keys().next().value)
+      return result
+    }).finally(()=>galleryPending.delete(key))
+    galleryPending.set(key,pending)
+  }
+  return galleryPending.get(key)
 }
 export function surface(c,metal,rough) {
   const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data

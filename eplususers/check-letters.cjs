@@ -144,6 +144,7 @@ async function check() {
     verifyGLB(await download(page,'#word'), title, false)
 
     await page.click('#models-tab')
+    await page.click('#atelier-tab')
     await page.waitForSelector('#samples button')
     const samples = page.locator('#samples button')
     assert.equal(await samples.count(),8)

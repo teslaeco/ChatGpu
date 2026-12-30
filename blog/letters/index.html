@@ -77,25 +77,48 @@
   </div>
 </section>
 <section id="collection" hidden>
-  <div class="intro"><h1>Kolekcja <em>Atelier</em></h1><a class="primary" href="models/atelier.zip" download="Plususers-Atelier.zip">Pobierz 8 modeli ZIP ↓</a></div>
+  <div class="intro">
+    <h1>Galeria <em>3D</em></h1>
+    <div class="switch" role="group" aria-label="Kolekcja">
+      <button id="alphabet-tab" aria-pressed="true">Alfabet · 129</button>
+      <button id="atelier-tab" aria-pressed="false">Atelier · 8</button>
+    </div>
+  </div>
   <div class="gallery">
-    <div class="worktable">
-      <canvas id="model" width="900" height="720" tabindex="0" role="img" aria-label="Obracany model litery"></canvas>
-      <div id="rotate">Przeciągnij lub użyj strzałek, aby obrócić</div>
+    <div class="viewer">
+      <div class="worktable">
+        <div class="topline"><span id="code"></span><button id="front">Wyprostuj</button></div>
+        <canvas id="model" width="960" height="720" tabindex="0" role="img" aria-label="Obracany model litery"></canvas>
+        <button id="retry" hidden>Spróbuj ponownie</button>
+        <div id="rotate" role="status"></div>
+      </div>
+      <div class="slider">
+        <button id="previous" aria-label="Poprzedni model">←</button>
+        <div aria-live="polite"><h2 id="sample-name"></h2><span id="counter"></span></div>
+        <button id="next" aria-label="Następny model">→</button>
+      </div>
     </div>
     <div class="panel">
-      <div class="row"><h2 id="sample-name">Malachit i złoto</h2><button id="front">Wyprostuj</button></div>
-      <div id="samples" aria-label="Wybierz model"></div>
-      <button class="primary" id="use">Nałóż materiał na mój napis</button>
-      <a id="single" href="models/A.glb" download>Pobierz literę A · GLB</a>
+      <div id="atlas">
+        <div id="alphabet-filters" role="group" aria-label="Pokaż znaki">
+          <button value="all">Wszystkie</button>
+          <button value="upper" aria-label="Wielkie litery">A–Z</button>
+          <button value="lower" aria-label="Małe litery">a–z</button>
+          <button value="pl" aria-label="Polskie litery">Ąę</button>
+          <button value="digits" aria-label="Cyfry">0–9</button>
+          <button value="symbols" aria-label="Znaki specjalne">#★</button>
+        </div>
+        <div id="alphabet-grid" role="group" aria-label="Alfabet +USERS"></div>
+      </div>
+      <div id="atelier" hidden>
+        <div id="samples" aria-label="Wybierz model"></div>
+        <a href="models/atelier.zip" download="Plususers-Atelier.zip">Pobierz 8 modeli Atelier · ZIP ↓</a>
+      </div>
+      <button class="primary" id="use" disabled>Nałóż materiał na mój napis</button>
+      <a id="single" hidden download></a>
     </div>
   </div>
-  <div class="archive"><h2>Archiwum +USERS</h2>
-  <p>Kontury i wzory logo odtworzyliśmy według ręcznego projektu autora z GIMP-a. Dwa S mają osobne faktury.</p>
-  <a href="../../eplususers/type3d/plus-users.glb" download>Logo +USERS · GLB ↓</a>
-  <a href="../../eplususers/type3d/alphabet.glb" download>Tablica 129 znaków · GLB ↓</a>
-  <a href="../../eplususers/type3d/glyphs.zip" download>129 osobnych modeli · ZIP ↓</a>
-  </div>
+  <p class="note">Kontury i wzory logo odtworzyliśmy według ręcznego projektu autora z GIMP-a. S₁ ma mozaikę, S₂ ma siatkę. <a href="../../eplususers/type3d/plus-users.glb" download>Logo +USERS · GLB ↓</a></p>
 </section>
 <footer>+USERS &nbsp; / &nbsp; ChatGPU <a target="_top" href="https://teslaeco.github.io/ChatGpu/blog/Plususers-LED.html#planeta">Film „Od iskry do rzek” ↗</a><a href="../../eplususers/type3d/LICENSE-DejaVu.txt">Licencja DejaVu</a></footer>
 </main>

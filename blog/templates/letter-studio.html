@@ -7,6 +7,11 @@
 .letter-pair img,.letter-samples img{display:block;width:100%;height:auto;object-fit:contain}
 .letter-pair img{aspect-ratio:1;margin:0 auto 14px}
 .letter-samples{grid-template-columns:repeat(4,1fr)}
+.alphabet-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:7px;padding:5px;max-height: min(64vh,580px);overflow-y:auto;border-block:1px solid #c5d3ca;scrollbar-color:#8aafa5 #fafaf6}
+.alphabet-shelf a{background:#eeefea;border-radius:8px;padding:4px;text-decoration:none;text-align:center;color:#172f35;font:600 14px/1.25 system-ui,sans-serif}
+.alphabet-shelf span{display:block;aspect-ratio:1;margin-bottom:3px;background-image:url(letters/art/alphabet.webp);background-size:1200% 1100%;background-repeat:no-repeat}
+.alphabet-shelf a:is(:hover,:focus-visible){background:#e0f2da;outline:2px solid #00866e}
+@media(max-width:480px){.alphabet-shelf{grid-template-columns:repeat(5,1fr);gap:5px}}
 .letter-samples div{background:#edece6;border-radius:12px;text-align:center;padding:6px 8px 14px}
 .letter-samples a:first-child{color:#182724;font-weight:bold;font-size:14px;line-height:1.25;min-height:calc(100% - 32px)}
 .letter-samples a:last-child{margin-top:6px;font-size:13px;text-decoration:underline}
