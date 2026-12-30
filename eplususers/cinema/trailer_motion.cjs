@@ -38,7 +38,7 @@ function orbit(t,key,i,birth,main){
 function storm(t){
  const out=[]
  const dive=fog(t),settle=smooth(0,3.35,t)
- const zoom=.86+.14*settle+1.44*dive
+ const zoom=.69+.31*settle+1.44*dive
  const focus=mix(640,732,dive)
  for(let i=0;i<logo.length;i++){
    const key=logo[i],u=home[i]
@@ -50,7 +50,8 @@ function storm(t){
    const bob=6*Math.sin(4*t+i*1.42)
    const drift=1-Math.exp(-2.97*Math.max(0,offset))
    const heat=smooth(6.63,7.4,t-.43*Math.abs(u-729)/490)*(1-smooth(-.035,.29,offset))
-   const y0=i===0?205:471
+   const reveal=smooth(.32+.062*i,1.81+.058*i,t)
+   const y0=(i===0?205:471)+(1-reveal)*(i===0?54:72)
    const x0=640+(u-focus)*zoom-62*dive*(t-4.87)
    const base=mix(570,445,dive)
    const above=base+(y0-base)*zoom
@@ -61,7 +62,7 @@ function storm(t){
      rx:tip*(1.2+bob*.023)+.08*(1-settle),ry:(1-settle)*(.59-.15*i)+drift*(.17-.055*i),
      rz:-tip*(.29+.27*rand(i))-.05*dive,
      shine:.22+.6*dive+.58*heat+.39*float+.78*flare(t,6.58,.16),
-     hot:heat,fade:1,z:mix(0,14*Math.cos(i*3.4),land)}
+     hot:heat,fade:reveal,z:mix(0,14*Math.cos(i*3.4),land)}
    if(t>lift){
      const vortex=orbit(t,key,i,lift,true)
      const k=smooth(0,1,t-lift)

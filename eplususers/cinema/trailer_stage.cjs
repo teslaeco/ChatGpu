@@ -1,6 +1,6 @@
 const fs=require('node:fs')
-const {createCanvas}=require('@napi-rs/canvas')
-const {sat,smooth,mix,rand,tau,flare}=require('./trailer_motion.cjs')
+const {createCanvas,loadImage}=require('@napi-rs/canvas')
+const {sat,smooth,fog,mix,rand,tau,flare}=require('./trailer_motion.cjs')
 const sheet=(w,h)=>createCanvas(w,h).getContext('2d')
 function glow(c,x,y,r,light,opacity=1,squash=1){
  if(opacity<.005||r<1)return
@@ -21,7 +21,7 @@ function gradient(c,y,h,colors){
  colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v))
  c.fillStyle=g;c.fillRect(0,y,1280,h)
 }
-function makeStage(dir){
+async function makeStage(dir){
  const src=fs.openSync(dir+'/weather.rgb','r'),cache=new Map()
  const bytes=Buffer.alloc(1280*720*3)
  // A small ring of decoded plates. Interpolate at the shutter time, independent
@@ -54,52 +54,60 @@ function makeStage(dir){
    if(f>.001){c.globalAlpha=opacity*f;c.drawImage(fetch(a+1).c.canvas,x,y,w,h)}
    c.restore()
  }
+ const horizon=453
+ const plateSky=await loadImage(__dirname+'/north-atlantic.png')
  const ocean=fs.readFileSync(dir+'/sea.raw'),water=sheet(1280,292),image=water.createImageData(1280,292)
- const lut=new Uint8ClampedArray(1024)
- function sea(c,t,dark){
-   const spray=flare(t,6.59,.14)*.66
-   for(let i=0;i<256;i++){
-     const u=i/255,q=u**2,v=1-dark,s=130*q*q+spray*130*q
-     lut[4*i]=3+18*u+22*v*u+41*v*q+s
-     lut[4*i+1]=13+76*u+19*v+42*v*u+30*q+s
-     lut[4*i+2]=20+93*u+32*v+52*v*u+11*q+s
-   }
+ function sea(c,t,dark,bolt){
+   // Re-evaluate glints and shade from a cyclic normal field, with a warmer
+   // path under the low sun, where the crests pick up the last direct light.
    const p=image.data
-   let j=Math.floor(t*24)%144*1280*292
-   for(let i=0;i<p.length;i+=4){
-     const id=ocean[j++]*4
-     p[i]=lut[id];p[i+1]=lut[id+1];p[i+2]=lut[id+2];p[i+3]=255
+   let j=Math.round(t*24)%144*1280*292,k=0
+   for(let y=0;y<292;y++){
+     const q=y/292
+     for(let x=0;x<1280;x++){
+       const a=ocean[j++]/255
+       const s=a*a,crest=156*s*s+117*s*bolt
+       const west=Math.max(0,1-Math.abs(x-69)/(145+q*131))*(1-dark)
+       const warm=(s*164+crest)*west*west
+       p[k++]=4+19*a+crest+warm+bolt*14
+       p[k++]=14+56*a+crest+warm*.57+bolt*28
+       p[k++]=20+64*a+crest+warm*.17+bolt*50
+       p[k++]=Math.min(215,y*5)*(.6+q*.39)
+     }
    }
    water.putImageData(image,0,0)
-   c.drawImage(water.canvas,0,428)
-   c.save();c.globalAlpha=1-dark
-   gradient(c,306,214,['#ffe5c400','#ffe5c44a','#ffe6c9ca','#8cacbf2c','#8cacbf00'])
-   c.restore()
-   c.save();c.globalAlpha=dark
-   gradient(c,304,201,['#5598b400','#7da5d121','#77bfca80','#33789c28','#224c7000'])
-   c.restore()
-   gradient(c,606,114,['#011c3500','#02091b5e'])
+   c.drawImage(water.canvas,0,horizon,1280,720-horizon)
+   gradient(c,630,90,['#02152000','#030e1d47'])
  }
  function coast(c,t){
-   const dark=smooth(2.74,5.91,t)
-   gradient(c,0,720,['#1667ab','#76c5f1','#ffe4ba','#346498'])
-   plate(c,Math.min(2.33,t*.48),.46*(1-dark),-127,-88,1536,719)
-   if(dark>0){
+   const dark=smooth(1.99,5.8,t)
+   const bolt=flare(t,6.56,.093)+.36*flare(t,6.9,.14)+.18*flare(t,5.63,.24)
+   // Far field, a digital matte at infinity. A slow change of lens and
+   // heading reveals more of the rain shafts as the camera enters the mist.
+   const dolly=smooth(0,6.4,t)
+   const drift=smooth(5.6,18,t)
+   const zoom=1.014+.045*dolly+.10*drift+.068*fog(t)
+   const pan=4+34*dolly+142*drift
+   c.drawImage(plateSky,-pan,horizon*(1-zoom),1280*zoom,720*zoom+.6)
+   if(dark){
      c.save();c.globalAlpha=dark
-     gradient(c,0,720,['#020918','#162d44','#599bb0','#0a2539'])
+     gradient(c,0,720,['#0306177a','#0414264d','#0920313d','#02142263'])
      c.restore()
-     plate(c,4.41+.149*Math.sin(.67*t+.31),.78*dark,-36+18*Math.cos(t*.53),-51,1386,554)
    }
-   sea(c,t,dark)
-   const roll=smooth(9.25,10.76,t)*smooth(12.89,11.68,t)
+   if(bolt>.001){
+     glow(c,741,162,498,'#6494ff',bolt,.78)
+     glow(c,723,182,227,'#defbff',bolt*1.2,.63)
+   }
+   sea(c,t,dark,bolt)
+   if(t<4){
+     const k=smooth(4,1.32,t)
+     glow(c,52,396,311,'#ff9440',.32*k,.61)
+     glow(c,78,399,385,'#ffca63',.25*k,.03)
+   }
+   const roll=smooth(9.65,10.91,t)*smooth(12.83,11.48,t)
    if(roll>0){
      const rel=sat((t-9.3)/3.25)
-     plate(c,9.09+2.62*rel,roll*.93,-461+559*rel,-30,1734,788)
-   }
-   if(t>12){
-     c.save();c.globalAlpha=.36*smooth(12,13.8,t)
-     gradient(c,0,720,['#000c1f','#0a3f5b22','#1a899633','#0a5b7700'])
-     c.restore()
+     plate(c,9.09+2.62*rel,roll*.52,-461+559*rel,-30,1734,788)
    }
    if(t>17.68){
      const phase=smooth(17.68,19.33,t)

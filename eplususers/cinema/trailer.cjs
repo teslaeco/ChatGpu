@@ -15,7 +15,7 @@ function bloomSource(){
  const blur=createCanvas(320,180).getContext('2d')
  return (c,img,objs,t)=>{
    const veil=fog(t),final=t>=19.43
-   const gain=final?.48:veil>0?.36*veil:.18+.18*smooth(12.8,14.55,t)
+   const gain=final?.34:veil>0?.33*veil:.11+.18*smooth(12.8,14.55,t)
    layer.clearRect(0,0,320,180)
    layer.drawImage(img,0,0,320,180)
    const sample=layer.getImageData(0,0,320,180),p=sample.data
@@ -42,7 +42,7 @@ function bloomSource(){
      blur.filter='blur('+r+'px)'
      blur.drawImage(layer.canvas,0,0)
      blur.filter='none'
-     c.globalAlpha=gain*a
+     c.globalAlpha=gain*a*smooth(.34,1.68,t)
      c.drawImage(blur.canvas,0,0,1280,720)
    }
    c.restore()
@@ -157,7 +157,7 @@ async function main(){
  if(width%16||width<320)throw Error('Width must be a multiple of 16')
  const ticks=stills?times.map(Number):Array.from({length:Number(times[0]||576)-Number(action)},(_,i)=>(i+Number(action))/24)
  const mirror=createCanvas(640,360).getContext("2d")
- const stage=makeStage(dir),canvas=createCanvas(width,height),c=canvas.getContext('2d')
+ const stage=await makeStage(dir),canvas=createCanvas(width,height),c=canvas.getContext('2d')
  c.scale(r,r)
  const meshes=await readGlyphs(path.join(__dirname,'../type3d/alphabet.glb'),keys)
  for(const key of keys)if(!meshes[key])throw Error('Unknown glyph '+key)
@@ -165,9 +165,9 @@ async function main(){
  const {makeElements}=await import('../public/elements.mjs')
  const {makeFire}=await import('../public/fire.mjs')
  const {makeWave}=await import('../public/wash.mjs')
- const {buildClouds}=await import('./trailer_clouds.mjs')
+ const {atmosphere,rain}=require('./trailer_mist.cjs')
  const {buildVortex}=await import('./trailer_vortex.mjs')
- const clouds=ticks.some(t=>t<9.4)?buildClouds(createCanvas):()=>{}
+ const mist=atmosphere(dir)
  const vortex=buildVortex(createCanvas)
  const fx=makeElements(createCanvas,true),fire=makeFire({scale:1.72,feather:2.13,samples:152}),wash=makeWave()
  const vignette=c.createRadialGradient(640,340,290,640,340,772)
@@ -183,7 +183,6 @@ async function main(){
    })
    c.save()
    stage(c,t)
-   clouds(c,t,'back')
    vortex(c,t,'back')
    buf.clear()
    for(const o of objs)buf.draw(o,t)
@@ -217,7 +216,7 @@ async function main(){
      c.restore()
    }
    c.drawImage(ink,0,0,1280,720)
-   clouds(c,t,'front')
+   mist(c,t)
    bloom(c,ink,objs,t)
    if(!final){
      ignition(c,t,boxes,fx,fire)
@@ -231,6 +230,7 @@ async function main(){
      vortex(c,t,'front')
      fx.umbrella(c,t-1.37)
    }
+   rain(c,t)
    c.fillStyle=vignette;c.fillRect(0,0,1280,720)
    c.restore()
    if(stills)fs.writeFileSync(path.join(dir,'shot-'+t+'.png'),canvas.toBuffer('image/png'))

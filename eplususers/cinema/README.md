@@ -25,9 +25,9 @@ bash compose.sh /tmp/mesh.json /tmp/plususers-film/Plususers-8K.mp4 /tmp/plususe
 
 Efekty powstają na przezroczystej warstwie 1280 × 720. Program nakłada ją na film 8K i tworzy jednocześnie wersję 1280 × 720 do szybkiego odtwarzania. Obie wersje mają po 144 klatki. Animacja nie zawiera dźwięku.
 
-## Zwiastun z dźwiękiem
+## Zwiastun z polskim lektorem
 
-[Litery i żywioły](../public/Plususers-Trailer.mp4) trwa 24 sekundy. Wideo Full HD zawiera 576 klatek przy 24 kl./s. Sterowanie odtwarzaniem w studiu jest niezależne od interaktywnej pętli. Film zawiera rozbłyski, grzmoty i inne syntetyzowane efekty stereo.
+[Litery i żywioły](../public/Plususers-Trailer.mp4) trwa 24 sekundy. Wideo Full HD zawiera 576 klatek przy 24 kl./s. Sterowanie odtwarzaniem w studiu jest niezależne od interaktywnej pętli. Film zawiera błyski i grzmoty. Ma [polskie napisy](../public/trailer-pl.vtt), głos syntetyczny Piper i efekty stereo z [ośmioma nagraniami terenowymi](TRAILER-CREDITS.md).
 
 Poza narzędziami z poprzedniej sekcji potrzebne są Python 3 z NumPy i SciPy oraz plik `../type3d/alphabet.glb`. Z tego katalogu wykonaj poniższe polecenia.
 
@@ -36,6 +36,8 @@ bash trailer.sh /tmp/plususers-trailer
 node trailer.cjs /tmp/plususers-trailer 960 --stills 2.4 4.8 8.3 11.2 15.6 22.4
 ```
 
-Wynik trafi do `/tmp/plususers-trailer/Plususers-Trailer.mp4`. Aby go udostępnić w studiu, skopiuj plik do `../public`. Opcjonalny drugi argument skryptu to ścieżka do surowego pliku `weather.rgb` z pierwszej sekcji. Bez tego argumentu program dekoduje tło z dostarczonego `weather.mp4`. Wymagane jest około 1 GB miejsca roboczego. Cztery równoległe procesy obliczają osobne zakresy klatek.
+Wynik trafi do `/tmp/plususers-trailer/Plususers-Trailer.mp4`. Aby go udostępnić w studiu, skopiuj plik do `../public`. Skrypt pobiera nagrania z wersji wskazanych w wykazie źródeł i weryfikuje ich sumy. Głos jest dołączony w pliku `voice-pl.wav`. Do ponownego montażu z gotowych plików weather.rgb, mist.raw, sea.raw i mix.wav w katalogu roboczym użyj opcji `--prepared`. Zapewnij około 2 GB przestrzeni roboczej. Cztery procesy obliczają osobne zakresy klatek.
 
-Ruch i oświetlenie brył są wyliczane z geometrii GLB dla każdej klatki. Wzory obu S i pozostałych elementów logo pochodzą z archiwum. Chmury korzystają z dwóch proceduralnych pól gęstości i rozpraszania światła. Skrypt generuje oddzielnie powierzchnię wody, wir i rozbryzgi. Ścieżka 48 kHz powstaje z syntezy efektów w `trailer_sound.py`. Nie wymaga plików audio ani usług w chmurze.
+Tło dalekiego planu `north-atlantic.png` wygenerowano w OpenAI ImageGen. Mgłę, wiatr w chmurach, zmienne odbicia fal i błyskawice oblicza renderer. Program w `mist.cpp` całkuje światło rozproszone i tłumienie w trójwymiarowym polu gęstości. Zmiana kierunku wiatru z głębokością pozwala mgle płynąć przed literami w inną stronę niż za nimi. Film stanowi wizję artystyczną. Modele liter korzystają z rekonstrukcji wektorowej wzorów +USERS. Ich geometrię, światło i widoczność program oblicza dla każdej klatki.
+
+Plakat i pasek rozdziałów można odtworzyć poleceniem `bash trailer_posters.sh ../public/Plususers-Trailer.mp4 ../public`. Aby ponownie zmontować tło interaktywne, uruchom `node interactive_weather.cjs /tmp/plususers-trailer poprzednia-pogoda.mp4 wynik.mp4`. W katalogu roboczym potrzebny jest plik weather.rgb z tej samej poprzedniej wersji filmu pogodowego. Za materiał wejściowy służy `eplususers/public/weather.mp4` z wersji `65317ea`. Montaż zastępuje klatki od 16 do 92. Druga część, z huraganem, falą, pustynią i gwiazdami, pozostaje bez zmian.

@@ -73,10 +73,19 @@ class PlusUsers extends HTMLElement {
             <h2 tabindex="-1" id="archive-title">Od EPLUSUSER do +users</h2>
             <p>Na zrzucie z Instagrama widać napis EPLUSUSER i opis „Wieloosobowa rejestracja użytkowników”. Autor wspomina, że obie grafiki narysował w GIMP-ie, a kod pierwszej strony napisał sam, bez pomocy AI.</p>
             <p>Na białym projekcie widać znak plus nad napisem USERS, cztery pary pól i małe kolorowe kwadraty. W lipcu 2024 r. opis +users pojawił się też w repozytorium ChatGpu.</p>
-            <p>W motywie Stary znak +USERS, próbki pod polami i mały plus pochodzą z rysunku autora. Bez dostępu do oryginału na GitHubie strona korzysta z mniejszej kopii archiwalnej. Dwa wiersze formularza służą do wpisania dwóch osób. Baner EPLUSUSER powyżej jest rekonstrukcją. Pierwotnego pliku HTML nie udało się dotąd odnaleźć.</p>
+            <p>Motyw Stary korzysta z oryginału na GitHubie, gdy jest dostępny. Do powiększeń i modeli 3D odtworzyliśmy wzory w grafice wektorowej. Przyjrzyj się cyfrom na R i porównaj oba S. Baner EPLUSUSER jest rekonstrukcją. Pierwotnego HTML nie udało się dotąd odnaleźć.</p>
+            <p id="art-source" role="status"></p>
+            <label id="detail-choice" hidden><input type="checkbox" id="detail-mode"> Użyj wersji wektorowej w formularzu</label>
+            <details id="macro" hidden>
+              <summary>Obejrzyj detale liter</summary>
+              <div id="macro-keys" role="group" aria-label="Wybierz element logo"></div>
+              <div id="macro-plate"><span data-art="r" role="img" aria-label="Litera R"></span></div>
+              <p id="macro-info" aria-live="polite"></p>
+            </details>
+            <a id="vector-link" download="Plususers-rekonstrukcja.svg" hidden>Pobierz rekonstrukcję SVG</a>
             <details id="source"><summary>Zobacz archiwalny rysunek +USERS</summary>
-              <img id="evidence" width="576" height="325" alt="Zachowany na zrzucie ekranu projekt z czterema parami pól">
-              <p>Fragment zrzutu repozytorium Terraforming-Planet. <a id="original-art" referrerpolicy="no-referrer" href="https://github.com/user-attachments/assets/67fbe3db-515d-4576-ab0d-1536004077e3" target="_blank" rel="noreferrer">Otwórz grafikę na GitHubie ↗</a></p>
+              <img id="evidence" width="576" height="325" alt="Archiwalny projekt z czterema parami pól">
+              <p><span id="evidence-info"></span> <a id="original-art" referrerpolicy="no-referrer" href="https://github.com/user-attachments/assets/67fbe3db-515d-4576-ab0d-1536004077e3" target="_blank" rel="noreferrer">Otwórz grafikę na GitHubie ↗</a></p>
             </details>
             <details id="load-art">
               <summary>Pokaż własne pliki z GIMP-a</summary>
@@ -95,12 +104,16 @@ class PlusUsers extends HTMLElement {
           <section id="led-studio" aria-label="Studio liter 3D" hidden>
             <div class="studio-top"><b>+USERS</b> <span>Studio liter 3D</span></div>
             <section id="trailer-panel" aria-label="Zwiastun +USERS" hidden>
-              <video id="trailer" controls playsinline preload="none" aria-label="Litery i żywioły. Zwiastun z dźwiękiem, 24 sekundy"></video>
+              <div class="film-heading"><h3>Litery i żywioły</h3><span>24 s · Full HD</span></div>
+              <video id="trailer" controls playsinline preload="none" aria-label="Litery i żywioły. Zwiastun z polskim lektorem i napisami, 24 sekundy"></video>
               <div class="trailer-tools">
                 <button id="trailer-back" type="button">← Wróć do studia</button>
                 <button id="trailer-replay" type="button">↻ Od początku</button>
+                <button id="trailer-captions" type="button" aria-pressed="false">Napisy PL</button>
                 <a id="trailer-download" download="Plususers-Trailer.mp4">Pobierz zwiastun MP4</a>
               </div>
+              <nav id="chapters" aria-label="Przejdź do sceny"></nav>
+              <p class="screening-info">Polski lektor syntetyczny · Stereo · Film zawiera błyski i grzmoty. &nbsp; <a href="https://github.com/teslaeco/ChatGpu/blob/main/eplususers/cinema/TRAILER-CREDITS.md" target="_blank" rel="noreferrer">Autorzy dźwięków</a></p>
               <p id="trailer-error" hidden role="status">Nie udało się odtworzyć zwiastuna. Spróbuj ponownie lub pobierz plik MP4.</p>
             </section>
             <div class="studio-main">
@@ -121,8 +134,8 @@ class PlusUsers extends HTMLElement {
               <div class="editor">
                 <div class="overline">+users &nbsp; / &nbsp; 129 modeli</div>
                 <h3>Litery i żywioły</h3>
-                <button id="open-trailer" class="primary" type="button" aria-expanded="false" aria-controls="trailer-panel" aria-describedby="trailer-hint">▶ Zwiastun z dźwiękiem · 24 s</button>
-                <small id="trailer-hint">W filmie są błyski i odgłosy burzy.</small>
+                <button id="open-trailer" class="primary" type="button" aria-expanded="false" aria-controls="trailer-panel" aria-describedby="trailer-hint">▶ Zwiastun z lektorem · 24 s</button>
+                <small id="trailer-hint">Polski głos i napisy. Film zawiera błyski i grzmoty.</small>
                 <p>Co trzy sekundy kolejny znak pokazuje krajobraz, a poprzedni odzyskuje swoją fakturę.</p>
                 <div id="scene" role="group" aria-label="Pogoda"></div>
                 <label for="inscription">Twój napis</label>
@@ -140,8 +153,8 @@ class PlusUsers extends HTMLElement {
             <div id="character-grid" hidden></div>
             <div class="downloads">
               <span>Pobierz</span>
-              <a data-model="Plususers-Zywioly-HD.mp4" download>Film HD · 12 s</a>
-              <a data-model="plus-users.glb" download>+USERS · rysunek autora w 3D (GLB)</a>
+              <a data-model="Plususers-Zywioly-HD.mp4" download>Etiuda bez lektora · 12 s</a>
+              <a data-model="plus-users.glb" download>+USERS · rekonstrukcja 3D (GLB)</a>
               <a data-model="alphabet.glb" download>Alfabet GLB</a>
               <a data-model="glyphs.zip" download>129 modeli w ZIP</a>
             </div>
@@ -296,21 +309,15 @@ class PlusUsers extends HTMLElement {
       const dir=name.endsWith('.glb')||name.endsWith('.zip')?'type3d/':'public/'
       return inline?'../eplususers/'+dir+name:'/'+name
     }
-    get('source').ontoggle=()=>{if(get('source').open)get('evidence').src=asset('plususers-archiwum.png')}
     get('alphabet').onclick=()=>{
       get('character-grid').hidden=!get('character-grid').hidden
       get('alphabet').setAttribute('aria-expanded',String(!get('character-grid').hidden))
       get('alphabet').textContent=get('character-grid').hidden?'Alfabet ↓':'Zwiń ↑'
     }
     // Pixel rectangles [left, top, width, height] measured separately on both images.
-    const archiveCrops = {
-      logo:[146,0,289,199], one:[56,258,13,14], two:[207,258,27,14],
-      three:[347,258,28,26], four:[495,259,26,26], corner:[0,300,25,25],
-      grid:[58,260,9,10], u:[147,129,54,67], circuit:[383,131,51,67],
-      mosaic:[208,129,51,68], e:[267,133,43,63], r:[319,133,59,64]
-    }
+    const archiveCrops = {logo:[146,0,289,199]}
     const originalCrops = {
-      logo:[491,0,952,656], one:[190,861,37,37], two:[691,862,82,37],
+      plus:[735,1,424,414], logo:[491,0,952,656], one:[190,861,37,37], two:[691,862,82,37],
       three:[1159,862,82,80], four:[1648,864,80,80], corner:[3,996,82,82],
       grid:[192,863,33,33], u:[491,431,176,219], circuit:[1274,438,169,218],
       mosaic:[692,430,168,222], e:[889,442,144,210], r:[1063,443,194,210]
@@ -321,28 +328,79 @@ class PlusUsers extends HTMLElement {
       image.style.width = 100*width/w+'%'
       image.style.height = 100*height/h+'%'
     }
+    let original, vector
+    function displayArt(image) {
+      for (const part of root.querySelectorAll('[data-art]')) {
+        const tile=image.cloneNode()
+        crop(tile,originalCrops[part.dataset.art],1920,1080)
+        part.replaceChildren(tile)
+      }
+      get('art-source').textContent=image===original
+        ? 'W formularzu widzisz oryginalny rysunek z GitHuba.'
+        : 'W formularzu widzisz rekonstrukcję wektorową.'
+    }
+    const enlarged=get('macro-plate').firstElementChild
+    const faces=[
+      ['+','plus','Trzy odblaski i barwna spirala'],
+      ['U','u','Turkusowa ścieżka wokół granatowego wnętrza'],
+      ['S₁','mosaic','Mozaika w odcieniach błękitu i zieleni'],
+      ['E','e','Białe, przerywane pasma na czarnym tle'],
+      ['R','r','Naprzemienne rzędy 01010 i 10101'],
+      ['S₂','circuit','Niebiesko-zielona siatka']
+    ]
+    const macroButtons=faces.map(([letter,kind,description])=>{
+      const button=document.createElement('button')
+      button.type='button'
+      button.textContent=letter
+      button.setAttribute('aria-label',letter+' · '+description)
+      button.onclick=()=>{
+        const bounds=originalCrops[kind]
+        enlarged.dataset.art=kind
+        enlarged.setAttribute('aria-label',letter+' · '+description)
+        enlarged.style.aspectRatio=bounds[2]+'/'+bounds[3]
+        if(enlarged.firstElementChild) crop(enlarged.firstElementChild,bounds,1920,1080)
+        for (const key of macroButtons) key.setAttribute('aria-pressed',String(key===button))
+        get('macro-info').textContent=description
+      }
+      get('macro-keys').append(button)
+      return button
+    })
+    macroButtons[4].click()
+    function evidence() {
+      if (get('source').open) {
+        get('evidence').src=original?.src || asset('plususers-archiwum.png')
+        get('evidence-info').textContent=original?'Oryginalny plik z GitHuba.':'Kopia archiwalna ze zrzutu repozytorium Terraforming-Planet.'
+      }
+    }
+    get('source').ontoggle=evidence
+    get('detail-mode').onchange=event=>displayArt(event.target.checked?vector:original)
     async function loadArtwork() {
-      // Show the bundled copy while loading. A blocked or unavailable original leaves it intact.
-      let upgraded=false
-      async function show(url, rectangles, width, height) {
-        const image = new Image()
+      // The small historical screenshot is for comparison only, never a logo texture.
+      async function prepare(url,isOriginal) {
+        const image=new Image()
         image.referrerPolicy='no-referrer'
         image.alt=''
         image.src=url
         try { await image.decode() } catch { return }
-        if (upgraded || image.naturalWidth!==width || image.naturalHeight!==height) return
-        upgraded=rectangles===originalCrops
-        for (const part of root.querySelectorAll('[data-art]')) {
-          crop(image, rectangles[part.dataset.art])
-          part.replaceChildren(image.cloneNode())
+        if (image.naturalWidth<1800 || Math.abs(image.naturalWidth/image.naturalHeight-16/9)>.005) return
+        if (isOriginal) {
+          original=image
+          evidence()
+        } else {
+          vector=image
+          get('vector-link').href=url
+          get('vector-link').hidden=false
         }
+        if (original && vector) get('detail-choice').hidden=false
+        displayArt(original || vector)
+        get('macro').hidden=false
       }
-      const backup=show(asset('plususers-archiwum.png'), archiveCrops, 576, 325)
+      const bundled=prepare(asset('plususers-detail.svg'),false)
       const hosted=inline && location.protocol==='https:' && !/^(localhost|127\.|\[::1\])/.test(location.hostname)
       if (hosted && navigator.onLine && typeof embeddedAsset!=='function') {
-        await show(get('original-art').href, originalCrops, 1920, 1080)
+        await prepare(get('original-art').href,true)
       }
-      await backup
+      await bundled
     }
     let studio, artwork, mistReady=false
     function theme(old, led=false) {
@@ -363,7 +421,7 @@ class PlusUsers extends HTMLElement {
     get('modern').onclick = () => setTheme(false)
     get('classic').onclick = () => setTheme(true)
     get('led').onclick = () => setTheme(false,true)
-    const chosen = ({'#stary':'old','#nowy':'new','#led':'led'})[location.hash] || this.dataset.theme
+    const chosen = ({'#stary':'old','#nowy':'new','#led':'led','#film':'led','#detale':'old'})[location.hash] || this.dataset.theme
     setTheme(chosen==='old',chosen==='led')
     const syncPlayer = () => studio?.(this.isConnected && this.dataset.theme==='led' && dialog.open && get('archive').hidden && !dialog.classList.contains('reviewing'))
     this.syncPlayer = syncPlayer
@@ -431,12 +489,14 @@ class PlusUsers extends HTMLElement {
         if (container === cover) cover.setAttribute('aria-label','EPLUSUSER, wczytany baner')
         container.append(image)
         get('remove-art').hidden = false
+        if(container===logo) get('art-source').hidden=true
         get('art-status').textContent = container === logo ? 'Projekt wczytany. Wróć do formularza i wybierz Stary.' : 'Baner wczytany. Zobacz go u góry.'
       }
     }
     get('remove-art').onclick = () => {
       restore(logo)
       restore(cover)
+      get('art-source').hidden=false
       get('art-status').textContent = 'Przywrócono rysunek +USERS i domyślny baner.'
       get('remove-art').hidden = true
     }
@@ -882,6 +942,12 @@ class PlusUsers extends HTMLElement {
     dialog.onclose = () => { if (!get('archive').hidden) history(false); syncPlayer() }
     count()
     if (this.hasAttribute('autostart') || location.hash === '#plususers') this.open()
+    if (this.hasAttribute('autostart') && location.hash==='#detale') {
+      history(true)
+      get('macro').open=true
+      get('macro').hidden=false
+      get('macro').scrollIntoView({block:'center'})
+    }
   }
   disconnectedCallback() {
     this.syncPlayer?.()

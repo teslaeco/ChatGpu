@@ -9,6 +9,9 @@ const assets = new Map([
   ...['groups.mjs','scan.mjs','clouds.mjs','fire.mjs','wash.mjs','elements.mjs','led-model.mjs','led.mjs'].map(name=>['/'+name,[name,'text/javascript']]),
   ...['alphabet.glb','plus-users.glb','glyphs.zip'].map(name=>['/'+name,['../type3d/'+name,name.endsWith('.zip')?'application/zip':'model/gltf-binary']]),
   ...['weather.mp4','Plususers-Zywioly-HD.mp4','Plususers-Trailer.mp4'].map(name=>['/'+name,[name,'video/mp4']]),
+  ['/plususers-detail.svg',['plususers-detail.svg','image/svg+xml']],
+  ['/trailer-pl.vtt',['trailer-pl.vtt','text/vtt']],
+  ['/scenes.webp',['scenes.webp','image/webp']],
   ['/poster.webp',['poster.webp','image/webp']],
   ['/plususers-archiwum.png',['plususers-archiwum.png','image/png']],
   ['/contacts.mjs', ['contacts.mjs', 'text/javascript']],
@@ -24,7 +27,7 @@ export function createDemo() {
   let lastImport = null
   const server = createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store')
-    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self' blob:; img-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; media-src 'self' blob:; connect-src 'self' blob:; img-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Referrer-Policy', 'no-referrer')
     const reply = (code, data) => {

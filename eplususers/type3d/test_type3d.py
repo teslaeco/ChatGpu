@@ -93,6 +93,8 @@ class TypeTests(unittest.TestCase):
                 for payload in (face,led):
                     with Image.open(BytesIO(payload)) as img:
                         self.assertEqual(img.format,'PNG')
+                        edge = 1024 if key in ('+','U','S','E','R','S2') else 384
+                        self.assertEqual(img.size, (edge,edge))
                         self.assertIsNotNone(img.getbbox())
 
     def test_logo_and_archive_match_table(self):

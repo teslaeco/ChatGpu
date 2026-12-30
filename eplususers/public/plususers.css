@@ -186,7 +186,7 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
 :host([data-theme=old]) dialog.reviewing .classic-logo { width:154px }
 :host([data-theme=old]) dialog.reviewing #title { position:static;clip-path:none;width:auto;height:auto;text-align:center;margin-inline:0 }
 
-/* Clip the original image at the six measured rectangles, without redrawing the letters. */
+/* Clip either the GIMP original or the matching vector sheet. */
 .classic-logo { position:relative;margin:auto;width:min(49.5833vw,88.15vh,1020px);aspect-ratio:952/656;overflow:hidden }
 [data-art] { position:relative;overflow:hidden }
 [data-art="logo"] { display:block;width:100%;height:100%;font:bold 7vw Arial,sans-serif }
@@ -316,7 +316,7 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
 /* Theme controls, the historical screenshot and the live 3D typesetter. */
 #history {right:285px}
 .archive-text a {color:#115448;text-underline-offset:3px}
-#evidence {display:block;width:min(100%,576px);height:auto;margin:20px auto 0}
+#evidence {display:block;width:100%;max-width:100%;height:auto;margin:20px auto 0}
 .l-P {background-image:repeating-linear-gradient(135deg,#070d42 0 2px,#16669d 3px,#1a2435 4px 6px)}
 :host([data-theme=led]) {--ink:#e9f4ff;--muted:#aec1d5;--line:#26374e;--mint:#9bf5db}
 :host([data-theme=led]) dialog:not(:has(#archive:not([hidden]))) {
@@ -358,13 +358,32 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
 #open-trailer {margin:5px 0 0;padding-inline:10px}
 #trailer-hint {margin:6px 0 14px;text-align:center;color:var(--muted)}
 :host([data-theme=led]) #open-trailer:hover {background:#cefff3}
+#led-studio:has(#trailer-panel:not([hidden])) ~ *,
 #trailer-panel:not([hidden]) ~ * {display:none!important}
-#trailer {display:block;width:100%;aspect-ratio:16/9;object-fit:contain;max-height:calc(100dvh - 160px);min-height:144px;background:#000;border-radius:14px}
+#trailer {display:block;width:100%;aspect-ratio:16/9;object-fit:contain;max-height:calc(100dvh - 243px);min-height:144px;background:#000;border-radius:14px}
 .trailer-tools {display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.film-heading {display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:15px}
+.film-heading h3 {font-size:clamp(20px,3vw,28px);margin:0;line-height:1.1;letter-spacing:-.04em}
+.film-heading span {font-size:13px;color:var(--muted);white-space:nowrap}
+#chapters {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.4vw,18px);margin:16px 0}
+:host([data-theme=led]) #chapters button {background:none;border:0;text-align:left;font-size:14px;padding:0;color:#e9f2fb}
+#chapters button span {display:block;position:relative;aspect-ratio:16/9;border-radius:8px;background:var(--strip) no-repeat;background-size:600% 100%;margin:0 0 6px;box-shadow:inset 0 0 0 1px #ffffff15}
+#chapters small {position:absolute;bottom:5px;right:5px;color:white;font:600 11px system-ui;font-variant-numeric:tabular-nums;background:#010713c9;padding:1px 5px;border-radius:4px}
+#chapters button:is([aria-current=true],:hover) span {box-shadow:inset 0 0 0 2px #a7f2dc}
+:host([data-theme=led]) #chapters button[aria-current=true] {color:#a7f2dc}
+#trailer:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
+@media (max-width:720px){#chapters{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:15px}}
+#trailer::cue {font-size:115%;color:#fff;background-color:rgba(3,13,27,.76)}
 #trailer-download {color:var(--mint);text-underline-offset:4px;font-size:14px;margin-left:auto}
+.screening-info {color:var(--muted);text-align:center;font-size:13px;line-height:1.7}
+.screening-info a {color:var(--mint);white-space:nowrap;text-underline-offset:3px}
+#detail-choice {margin-bottom:10px}
+#detail-choice input {accent-color:#0f3937}
+#vector-link {font-size:15px;text-underline-offset:3px}
 #trailer-error {color:#f7d586}
 @media(max-width:520px) {
-  .trailer-tools button {flex:1;padding-inline:4px;font-size:13px}
+  .trailer-tools {gap:6px}
+  .trailer-tools button {flex:1 1 auto;min-width:0;padding-inline:5px;font-size:12px}
   #trailer-download {width:100%;text-align:center;padding:5px}
 }
 .studio-main {display:grid;grid-template-columns:minmax(0,1fr) minmax(282px,29%);gap:clamp(16px,2.3vw,40px);align-items:center}
@@ -511,3 +530,12 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
   #group-nav {grid-template-columns:1fr}
   .rosters summary {font-size:13px}
 }
+
+/* Letter studies use the same unscaled vector drawing as the form. */
+#macro-keys {display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:16px auto;max-width:480px}
+#macro-keys button {height:42px;min-width:0;padding:0;color:#103b39;background:#f3f7f5;border:1px solid #cfded9;font-size:17px}
+#macro-keys button[aria-pressed=true] {background:#103b39;color:#c6ff84}
+#macro-plate {display:grid;place-items:center;background:#fff}
+#macro-plate span {width:min(100%,360px,39vh);display:block}
+#macro-info {text-align:center;color:#435b58}
+#vector-link {display:inline-block;margin-top:14px}

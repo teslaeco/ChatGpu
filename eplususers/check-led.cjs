@@ -9,14 +9,17 @@ async function check(){
  const server=createServer((req,res)=>{
    const file=req.url==='/blog/Plususers-LED.html'?docs:{
      '/eplususers/public/Plususers-Trailer.mp4':path.join(__dirname,'public/Plususers-Trailer.mp4'),
+     '/eplususers/public/plususers-detail.svg':path.join(__dirname,'public/plususers-detail.svg'),
+     '/eplususers/public/trailer-pl.vtt':path.join(__dirname,'public/trailer-pl.vtt'),
      '/eplususers/public/weather.mp4':path.join(__dirname,'public/weather.mp4'),
      '/eplususers/public/plususers-archiwum.png':path.join(__dirname,'public/plususers-archiwum.png'),
+     '/eplususers/public/scenes.webp':path.join(__dirname,'public/scenes.webp'),
      '/eplususers/public/poster.webp':path.join(__dirname,'public/poster.webp'),
      '/eplususers/type3d/alphabet.glb':path.join(__dirname,'type3d/alphabet.glb')
    }[req.url]
    if(req.url==='/favicon.ico'){res.writeHead(204);return res.end()}
    if(!file){res.writeHead(404);return res.end()}
-   const type={'.html':'text/html; charset=utf-8','.mp4':'video/mp4','.webp':'image/webp','.png':'image/png','.glb':'model/gltf-binary'}[path.extname(file)]
+   const type={'.vtt':'text/vtt','.svg':'image/svg+xml','.html':'text/html; charset=utf-8','.mp4':'video/mp4','.webp':'image/webp','.png':'image/png','.glb':'model/gltf-binary'}[path.extname(file)]
    res.setHeader('Content-Type',type)
    const size=fs.statSync(file).size
    const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'')

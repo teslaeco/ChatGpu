@@ -1,6 +1,6 @@
 # +USERS · alfabet 3D
 
-Zestaw powstał na podstawie wyglądu logo +USERS. Kontury sześciu elementów logo odtworzono z rysunku autora, z zachowaniem odrębnych kształtów obu S. Wzory na powierzchniach tych brył pochodzą z archiwalnego obrazu. Pozostałe znaki wykorzystują kontury DejaVu Sans Bold i proceduralne wzory. Modele można otworzyć w Blenderze przez import glTF 2.0. W trybie podglądu materiałów widać kolor oraz światło linii LED.
+Zestaw powstał na podstawie wyglądu logo +USERS. Kontury sześciu elementów logo odtworzono z rysunku autora, z zachowaniem odrębnych kształtów obu S. Wzory tych brył odtworzono wektorowo według rysunku autora. Pozostałe znaki wykorzystują kontury DejaVu Sans Bold i proceduralne wzory. Modele można otworzyć w Blenderze przez import glTF 2.0. W trybie podglądu materiałów widać kolor oraz światło linii LED.
 
 | Plik | Zawartość |
 | --- | --- |
@@ -10,11 +10,11 @@ Zestaw powstał na podstawie wyglądu logo +USERS. Kontury sześciu elementów l
 
 Zestaw obejmuje 94 widoczne znaki ASCII, 18 polskich liter, 16 dodatkowych symboli (€£§©®°±×÷…—„”→♥★) oraz drugi wariant S. Spacja oznacza odstęp. Nazwa każdego pliku w ZIP-ie odpowiada numerowi Unicode, np. `U+0104.glb` oznacza Ą. Pierwsze S ma mozaikę, a końcowe S (`S2`, plik `U+0053-2.glb`) ma niebiesko-zieloną siatkę.
 
-Każdy znak ma osobną mapę koloru i emisji PNG wbudowaną w GLB. Użyto rozdzielczości 512 × 512 dla logo i 384 × 384 dla pozostałych znaków. Obrzeża są fazowane z obu stron. Litery z kropkami i część innych znaków mają kilka odrębnych, szczelnych brył. Przy druku trzeba dobrać skalę i sposób mocowania drobnych elementów. Testy obejmują cyfrową geometrię.
+Każdy znak ma osobną mapę koloru i emisji PNG wbudowaną w GLB. Użyto rozdzielczości 1024 × 1024 dla logo i 384 × 384 dla pozostałych znaków. Obrzeża są fazowane z obu stron. Litery z kropkami i część innych znaków mają kilka odrębnych, szczelnych brył. Przy druku trzeba dobrać skalę i sposób mocowania drobnych elementów. Testy obejmują cyfrową geometrię.
 
 ## Odtwarzanie
 
-Do przygotowania materiałów logo potrzebne są Node.js i @napi-rs/canvas. Domyślnie projektor pobiera wzory z lokalnej kopii 576 × 325. Tekstura 512 × 512 zachowuje szczegóły dostępne w tej kopii. Aby użyć oryginału, ustaw zmienną `PLUSUSERS_ART` na ścieżkę do rysunku PNG 1920 × 1080 przed uruchomieniem generatora. W katalogu tego pliku uruchom poniższe polecenia. Sprawdzone środowisko to Python 3.12 z fontem DejaVu Sans Bold 2.37 oraz Shapely z GEOS 3.13. Do samego oglądania plików GLB nie potrzeba Pythona ani fontu.
+Do przygotowania materiałów logo potrzebne są Node.js i @napi-rs/canvas. Domyślnie projektor renderuje każdy znak wprost z `../public/plususers-detail.svg`. Plik SVG można odtworzyć poleceniem `python3 -B detail.py` z tego katalogu. Aby użyć oryginału, ustaw zmienną `PLUSUSERS_ART` na ścieżkę do rysunku PNG 1920 × 1080 przed uruchomieniem generatora. W katalogu tego pliku uruchom poniższe polecenia. Sprawdzone środowisko to Python 3.12 z fontem DejaVu Sans Bold 2.37 oraz Shapely z GEOS 3.13. Do samego oglądania plików GLB nie potrzeba Pythona ani fontu.
 
 ```sh
 npm install --no-save --package-lock=false @napi-rs/canvas@0.1.100

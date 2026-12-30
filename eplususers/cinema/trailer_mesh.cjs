@@ -42,7 +42,19 @@ async function readGlyphs(path,keys) {
    const light=await plate(material.emissiveTexture.index)
    const texels=tex.data, emission=light.data
    for(let i=0;i<texels.length;i+=4)texels[i+3]=Math.max(emission[i],emission[i+1],emission[i+2])
-   output[key]={position,normal,uv,texels,N:tex.width,f:read(face.indices),tint:color(key),
+   // Downfilter in object space before sampling each triangle. The fine lines
+   // on R and the mesh on S2 otherwise shimmer as the camera approaches.
+   const levels=[{tex:texels,N:tex.width}]
+   while(levels.at(-1).N>=64){
+     const {tex:src,N}=levels.at(-1)
+     const dst=new Uint8ClampedArray(N*N)
+     for(let y=0,k=0;y<N;y+=2)for(let x=0;x<N;x+=2){
+       const j=(y*N+x)*4
+       for(let h=j;h<j+4;h++)dst[k++]=(src[h]+src[h+4]+src[h+N*4]+src[h+N*4+4])*.25
+     }
+     levels.push({tex:dst,N:N>>1})
+   }
+   output[key]={position,normal,uv,levels,f:read(face.indices),tint:color(key),
      min:bounds.min,max:bounds.max,advance:node.extras.advance}
  }
  return output
@@ -64,7 +76,9 @@ class GlyphBuffer{
    const {key,x,y,size,rx=0,ry=0,rz=0,z=0,shine=0,hot=0,fade=1}=o
    const mesh=this.models[key]
    if(!mesh || size<1 || fade<.005)return
-   const {position:v,uv,normal:vn,texels:tex,N,f,tint}=mesh
+   const {position:v,uv,normal:vn,levels,f,tint}=mesh
+   const level=Math.floor(Math.log2(levels[0].N/(size*this.r*.88)))
+   const {tex,N}=levels[Math.min(levels.length-1,Math.max(0,level))]
    const {w,h,r,depth,points:p}=this,buf=this.image.data
    const co=Math.cos(rx),so=Math.sin(rx),ca=Math.cos(ry),sa=Math.sin(ry),cb=Math.cos(rz),sb=Math.sin(rz)
    const xx=cb*ca,xy=cb*sa*so-sb*co,xz=cb*sa*co+sb*so
@@ -109,17 +123,19 @@ class GlyphBuffer{
           const U=p[A+3]*a+p[B+3]*m+p[C+3]*n, V=p[A+4]*a+p[B+4]*m+p[C+4]*n
           const light=p[A+5]*a+p[B+5]*m+p[C+5]*n, glint=p[A+6]*a+p[B+6]*m+p[C+6]*n
           const bevel=p[A+7]*a+p[B+7]*m+p[C+7]*n
-          const idx=4*((V+.5|0)*N+(U+.5|0))
+          const ix=Math.min(U|0,N-2),iy=Math.min(V|0,N-2)
+          const fx=U-ix,fy=V-iy,idx=4*(iy*N+ix),below=idx+4*N
+          const aa=(1-fx)*(1-fy),ab=fx*(1-fy),ba=(1-fx)*fy,bb=fx*fy
           const shineLine=Math.max(0,1-Math.abs(U/N+V/N*.23-scroll)*8)
-          const emit=tex[idx+3]/255
+          const emit=(aa*tex[idx+3]+ab*tex[idx+7]+ba*tex[below+3]+bb*tex[below+7])/255
           const led=(.29+shine*.94+emit*.49)*bevel+shine*(.043+.29*emit)
           const metal=(.49+light*.89+shine*.11+shineLine*.15)*(1-bevel*.49)
           const spec=glint*84+shineLine*shineLine*36+bevel*light*27
           const l=(.62+.34*shine)*emit*pulse
           const offset=K*4
-          buf[offset]=tex[idx]*(metal+l)+spec+tr*led+hot*102
-          buf[offset+1]=tex[idx+1]*(metal+l)+spec+tg*led+hot*27
-          buf[offset+2]=tex[idx+2]*(metal+l)+spec+tb*led+hot*4
+          buf[offset]=(aa*tex[idx+0]+ab*tex[idx+4]+ba*tex[below+0]+bb*tex[below+4])*(metal+l)+spec+tr*led+hot*102
+          buf[offset+1]=(aa*tex[idx+1]+ab*tex[idx+5]+ba*tex[below+1]+bb*tex[below+5])*(metal+l)+spec+tg*led+hot*27
+          buf[offset+2]=(aa*tex[idx+2]+ab*tex[idx+6]+ba*tex[below+2]+bb*tex[below+6])*(metal+l)+spec+tb*led+hot*4
           buf[offset+3]=alpha
         }
      }

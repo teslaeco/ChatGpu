@@ -161,7 +161,7 @@ def export(scene, font_path, out):
         index = []
         for key in scene:
             shape, _ = outline(font,key)
-            glyph = prepare(key,scene[key],shape,512 if key in FEATURES else 384)
+            glyph = prepare(key,scene[key],shape,1024 if key in FEATURES else 384)
             code = 'U+%04X' % ord(key[0]) + ('-2' if key=='S2' else '')
             name = code+'.glb'
             archive.writestr(info(name),encode([(key,glyph,0,0,1)],code))

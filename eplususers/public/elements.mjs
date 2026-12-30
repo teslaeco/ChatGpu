@@ -167,7 +167,10 @@ export function makeElements(sheet, effectsOnly=false) {
     c.restore()
   }
   if(effectsOnly)return {branch,umbrella,condensation}
-  const clouds=makeClouds(), fire=makeFire(), wave=makeWave()
+  // The interactive weather video already contains the volumetric front.
+  // Keep sprites only for the separate Node overlay on the legacy 8K export.
+  const clouds=typeof window==='undefined' ? makeClouds() : null
+  const fire=makeFire(), wave=makeWave()
   return (ctx,t,boxes,mask,logo=true)=>{
     ctx.save()
     ctx.setTransform(ctx.canvas.width/1280,0,0,ctx.canvas.height/720,0,0)
@@ -177,8 +180,7 @@ export function makeElements(sheet, effectsOnly=false) {
     const mid=Math.max(0,Math.ceil(row.length/2)-1),left=row[mid],right=row[mid+1]
     const x=right?(left.x+left.w+right.x)*.5:left.x+left.w*.5
     const y=Math.max(97,Math.min(300,left.y-80))
-    const flash=Math.exp(-(((t-3.36)*7)**2))
-    if(t<=5.4)clouds(ctx,t/5.4,x,y,flash)
+    if(clouds && t<=5.4)clouds(ctx,t/5.4,x,y,Math.exp(-(((t-3.36)*7)**2)))
     if(t>=3.23&&t<5.62){
       ctx.save()
       const energy=ease(3.23,3.36,t)*ease(5.62,4.13,t)

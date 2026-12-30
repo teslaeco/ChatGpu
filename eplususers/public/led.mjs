@@ -21,6 +21,7 @@ export function ledStudio(root, asset) {
   const overlay = get('elements')
   const effects = overlay.getContext('2d')
   let show = true, animate
+  let filmLink = location.hash==='#film'
   function sheet(w,h){
     const layer=document.createElement('canvas')
     layer.width=w
@@ -161,35 +162,87 @@ export function ledStudio(root, asset) {
     draw()
   }
   // Only a direct click starts audio, including when the tab becomes visible again.
-  function showTrailer(){
+  const chapters=get('chapters')
+  const cues=[['Rysunek',0],['Mgła',3],['Piorun',6],['Fala',10],['Wir',13],['Kosmos',18]]
+  const jumps=cues.map(([title,at],i)=>{
+    const b=document.createElement('button')
+    b.type='button'
+    const time='0:'+String(at).padStart(2,'0')
+    b.setAttribute('aria-label',title+' · '+time)
+    const still=document.createElement('span')
+    still.style.backgroundPosition=i*20+'% 0'
+    const label=document.createElement('small')
+    label.textContent=time
+    still.append(label)
+    b.append(still,title)
+    b.onclick=()=>showTrailer(true,at)
+    chapters.append(b)
+    return b
+  })
+  let currentScene=-1
+  trailer.ontimeupdate=()=>{
+    const scene=cues.findLastIndex(([,start])=>trailer.currentTime>=start)
+    if(scene!==currentScene){
+      currentScene=scene
+      jumps.forEach((jump,n)=>jump.setAttribute('aria-current',String(n===scene)))
+    }
+  }
+  function showTrailer(start=true,at=0){
     if(!visible || document.hidden) return
     trailerPanel.hidden=false
     openTrailer.setAttribute('aria-expanded','true')
     play()
     get('trailer-error').hidden=true
     if(!trailer.hasAttribute('src') || trailer.error){
+      trailer.poster=asset('poster.webp')
+      const strip=asset('scenes.webp')
+      chapters.style.setProperty('--strip','url("'+strip+'")')
+      if(!trailer.querySelector('track')){
+        const track=document.createElement('track')
+        track.kind='captions'
+        track.srclang='pl'
+        track.label='Polski'
+        track.src=asset('trailer-pl.vtt')
+        trailer.append(track)
+      }
       trailer.src=asset('Plususers-Trailer.mp4')
       get('trailer-download').href=trailer.src
-    } else trailer.currentTime=0
-    trailer.play().catch(error=>{
+    }
+    if(start) trailer.currentTime=at
+    get('trailer-replay').textContent=start?'↻ Od początku':'▷ Odtwórz'
+    if(start) trailer.play().catch(error=>{
       if(error.name!=='AbortError' && !trailerPanel.hidden) get('trailer-error').hidden=false
     })
     root.querySelector('dialog').scrollTop=0
-    trailer.focus({preventScroll:true})
+    if(start) trailer.focus({preventScroll:true})
   }
   function hideTrailer(){
     trailer.pause()
     trailerPanel.hidden=true
     openTrailer.setAttribute('aria-expanded','false')
   }
+  const captionButton=get('trailer-captions')
+  const polishTrack=()=>Array.from(trailer.textTracks).find(t=>t.kind==='captions' && t.language==='pl')
+  trailer.textTracks.onchange=()=>{
+    captionButton.setAttribute('aria-pressed',String(polishTrack()?.mode==='showing'))
+  }
+  captionButton.onclick=()=>{
+    const track=polishTrack()
+    if(!track) return
+    const enable=track.mode!=='showing'
+    for(const t of trailer.textTracks) t.mode='disabled'
+    track.mode=enable?'showing':'disabled'
+  }
   trailer.onplay=()=>{
+    get('trailer-replay').textContent='↻ Od początku'
     if(!trailerVisible()) trailer.pause()
     else get('trailer-error').hidden=true
   }
-  openTrailer.onclick=showTrailer
-  get('trailer-replay').onclick=showTrailer
+  openTrailer.onclick=()=>showTrailer()
+  get('trailer-replay').onclick=()=>showTrailer()
   get('trailer-back').onclick=()=>{
     hideTrailer()
+    init??=load()
     play()
     openTrailer.focus()
   }
@@ -292,7 +345,12 @@ export function ledStudio(root, asset) {
     if (!visible && !trailerPanel.hidden) hideTrailer()
     if (active) {
       clearTimeout(restoreTimer)
-      init??=load()
+      if(filmLink && !document.hidden){
+        filmLink=false
+        showTrailer(false)
+        return
+      }
+      if(trailerPanel.hidden) init??=load()
     }else if(init){
       restoreTimer=setTimeout(()=>{
         if (!visible && model) {

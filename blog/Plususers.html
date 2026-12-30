@@ -218,7 +218,7 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
 :host([data-theme=old]) dialog.reviewing .classic-logo { width:154px }
 :host([data-theme=old]) dialog.reviewing #title { position:static;clip-path:none;width:auto;height:auto;text-align:center;margin-inline:0 }
 
-/* Clip the original image at the six measured rectangles, without redrawing the letters. */
+/* Clip either the GIMP original or the matching vector sheet. */
 .classic-logo { position:relative;margin:auto;width:min(49.5833vw,88.15vh,1020px);aspect-ratio:952/656;overflow:hidden }
 [data-art] { position:relative;overflow:hidden }
 [data-art="logo"] { display:block;width:100%;height:100%;font:bold 7vw Arial,sans-serif }
@@ -348,7 +348,7 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
 /* Theme controls, the historical screenshot and the live 3D typesetter. */
 #history {right:285px}
 .archive-text a {color:#115448;text-underline-offset:3px}
-#evidence {display:block;width:min(100%,576px);height:auto;margin:20px auto 0}
+#evidence {display:block;width:100%;max-width:100%;height:auto;margin:20px auto 0}
 .l-P {background-image:repeating-linear-gradient(135deg,#070d42 0 2px,#16669d 3px,#1a2435 4px 6px)}
 :host([data-theme=led]) {--ink:#e9f4ff;--muted:#aec1d5;--line:#26374e;--mint:#9bf5db}
 :host([data-theme=led]) dialog:not(:has(#archive:not([hidden]))) {
@@ -390,13 +390,32 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
 #open-trailer {margin:5px 0 0;padding-inline:10px}
 #trailer-hint {margin:6px 0 14px;text-align:center;color:var(--muted)}
 :host([data-theme=led]) #open-trailer:hover {background:#cefff3}
+#led-studio:has(#trailer-panel:not([hidden])) ~ *,
 #trailer-panel:not([hidden]) ~ * {display:none!important}
-#trailer {display:block;width:100%;aspect-ratio:16/9;object-fit:contain;max-height:calc(100dvh - 160px);min-height:144px;background:#000;border-radius:14px}
+#trailer {display:block;width:100%;aspect-ratio:16/9;object-fit:contain;max-height:calc(100dvh - 243px);min-height:144px;background:#000;border-radius:14px}
 .trailer-tools {display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.film-heading {display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:15px}
+.film-heading h3 {font-size:clamp(20px,3vw,28px);margin:0;line-height:1.1;letter-spacing:-.04em}
+.film-heading span {font-size:13px;color:var(--muted);white-space:nowrap}
+#chapters {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.4vw,18px);margin:16px 0}
+:host([data-theme=led]) #chapters button {background:none;border:0;text-align:left;font-size:14px;padding:0;color:#e9f2fb}
+#chapters button span {display:block;position:relative;aspect-ratio:16/9;border-radius:8px;background:var(--strip) no-repeat;background-size:600% 100%;margin:0 0 6px;box-shadow:inset 0 0 0 1px #ffffff15}
+#chapters small {position:absolute;bottom:5px;right:5px;color:white;font:600 11px system-ui;font-variant-numeric:tabular-nums;background:#010713c9;padding:1px 5px;border-radius:4px}
+#chapters button:is([aria-current=true],:hover) span {box-shadow:inset 0 0 0 2px #a7f2dc}
+:host([data-theme=led]) #chapters button[aria-current=true] {color:#a7f2dc}
+#trailer:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
+@media (max-width:720px){#chapters{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:15px}}
+#trailer::cue {font-size:115%;color:#fff;background-color:rgba(3,13,27,.76)}
 #trailer-download {color:var(--mint);text-underline-offset:4px;font-size:14px;margin-left:auto}
+.screening-info {color:var(--muted);text-align:center;font-size:13px;line-height:1.7}
+.screening-info a {color:var(--mint);white-space:nowrap;text-underline-offset:3px}
+#detail-choice {margin-bottom:10px}
+#detail-choice input {accent-color:#0f3937}
+#vector-link {font-size:15px;text-underline-offset:3px}
 #trailer-error {color:#f7d586}
 @media(max-width:520px) {
-  .trailer-tools button {flex:1;padding-inline:4px;font-size:13px}
+  .trailer-tools {gap:6px}
+  .trailer-tools button {flex:1 1 auto;min-width:0;padding-inline:5px;font-size:12px}
   #trailer-download {width:100%;text-align:center;padding:5px}
 }
 .studio-main {display:grid;grid-template-columns:minmax(0,1fr) minmax(282px,29%);gap:clamp(16px,2.3vw,40px);align-items:center}
@@ -543,6 +562,15 @@ progress { width:100%; height:13px; accent-color:#217b50; margin:10px 0 15px }
   #group-nav {grid-template-columns:1fr}
   .rosters summary {font-size:13px}
 }
+
+/* Letter studies use the same unscaled vector drawing as the form. */
+#macro-keys {display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:16px auto;max-width:480px}
+#macro-keys button {height:42px;min-width:0;padding:0;color:#103b39;background:#f3f7f5;border:1px solid #cfded9;font-size:17px}
+#macro-keys button[aria-pressed=true] {background:#103b39;color:#c6ff84}
+#macro-plate {display:grid;place-items:center;background:#fff}
+#macro-plate span {width:min(100%,360px,39vh);display:block}
+#macro-info {text-align:center;color:#435b58}
+#vector-link {display:inline-block;margin-top:14px}
 </style></template>
 <script>(() => {
 'use strict'
@@ -1565,7 +1593,10 @@ function makeElements(sheet, effectsOnly=false) {
     c.restore()
   }
   if(effectsOnly)return {branch,umbrella,condensation}
-  const clouds=makeClouds(), fire=makeFire(), wave=makeWave()
+  // The interactive weather video already contains the volumetric front.
+  // Keep sprites only for the separate Node overlay on the legacy 8K export.
+  const clouds=typeof window==='undefined' ? makeClouds() : null
+  const fire=makeFire(), wave=makeWave()
   return (ctx,t,boxes,mask,logo=true)=>{
     ctx.save()
     ctx.setTransform(ctx.canvas.width/1280,0,0,ctx.canvas.height/720,0,0)
@@ -1575,8 +1606,7 @@ function makeElements(sheet, effectsOnly=false) {
     const mid=Math.max(0,Math.ceil(row.length/2)-1),left=row[mid],right=row[mid+1]
     const x=right?(left.x+left.w+right.x)*.5:left.x+left.w*.5
     const y=Math.max(97,Math.min(300,left.y-80))
-    const flash=Math.exp(-(((t-3.36)*7)**2))
-    if(t<=5.4)clouds(ctx,t/5.4,x,y,flash)
+    if(clouds && t<=5.4)clouds(ctx,t/5.4,x,y,Math.exp(-(((t-3.36)*7)**2)))
     if(t>=3.23&&t<5.62){
       ctx.save()
       const energy=ease(3.23,3.36,t)*ease(5.62,4.13,t)
@@ -1907,6 +1937,7 @@ function ledStudio(root, asset) {
   const overlay = get('elements')
   const effects = overlay.getContext('2d')
   let show = true, animate
+  let filmLink = location.hash==='#film'
   function sheet(w,h){
     const layer=document.createElement('canvas')
     layer.width=w
@@ -2047,35 +2078,87 @@ function ledStudio(root, asset) {
     draw()
   }
   // Only a direct click starts audio, including when the tab becomes visible again.
-  function showTrailer(){
+  const chapters=get('chapters')
+  const cues=[['Rysunek',0],['Mgła',3],['Piorun',6],['Fala',10],['Wir',13],['Kosmos',18]]
+  const jumps=cues.map(([title,at],i)=>{
+    const b=document.createElement('button')
+    b.type='button'
+    const time='0:'+String(at).padStart(2,'0')
+    b.setAttribute('aria-label',title+' · '+time)
+    const still=document.createElement('span')
+    still.style.backgroundPosition=i*20+'% 0'
+    const label=document.createElement('small')
+    label.textContent=time
+    still.append(label)
+    b.append(still,title)
+    b.onclick=()=>showTrailer(true,at)
+    chapters.append(b)
+    return b
+  })
+  let currentScene=-1
+  trailer.ontimeupdate=()=>{
+    const scene=cues.findLastIndex(([,start])=>trailer.currentTime>=start)
+    if(scene!==currentScene){
+      currentScene=scene
+      jumps.forEach((jump,n)=>jump.setAttribute('aria-current',String(n===scene)))
+    }
+  }
+  function showTrailer(start=true,at=0){
     if(!visible || document.hidden) return
     trailerPanel.hidden=false
     openTrailer.setAttribute('aria-expanded','true')
     play()
     get('trailer-error').hidden=true
     if(!trailer.hasAttribute('src') || trailer.error){
+      trailer.poster=asset('poster.webp')
+      const strip=asset('scenes.webp')
+      chapters.style.setProperty('--strip','url("'+strip+'")')
+      if(!trailer.querySelector('track')){
+        const track=document.createElement('track')
+        track.kind='captions'
+        track.srclang='pl'
+        track.label='Polski'
+        track.src=asset('trailer-pl.vtt')
+        trailer.append(track)
+      }
       trailer.src=asset('Plususers-Trailer.mp4')
       get('trailer-download').href=trailer.src
-    } else trailer.currentTime=0
-    trailer.play().catch(error=>{
+    }
+    if(start) trailer.currentTime=at
+    get('trailer-replay').textContent=start?'↻ Od początku':'▷ Odtwórz'
+    if(start) trailer.play().catch(error=>{
       if(error.name!=='AbortError' && !trailerPanel.hidden) get('trailer-error').hidden=false
     })
     root.querySelector('dialog').scrollTop=0
-    trailer.focus({preventScroll:true})
+    if(start) trailer.focus({preventScroll:true})
   }
   function hideTrailer(){
     trailer.pause()
     trailerPanel.hidden=true
     openTrailer.setAttribute('aria-expanded','false')
   }
+  const captionButton=get('trailer-captions')
+  const polishTrack=()=>Array.from(trailer.textTracks).find(t=>t.kind==='captions' && t.language==='pl')
+  trailer.textTracks.onchange=()=>{
+    captionButton.setAttribute('aria-pressed',String(polishTrack()?.mode==='showing'))
+  }
+  captionButton.onclick=()=>{
+    const track=polishTrack()
+    if(!track) return
+    const enable=track.mode!=='showing'
+    for(const t of trailer.textTracks) t.mode='disabled'
+    track.mode=enable?'showing':'disabled'
+  }
   trailer.onplay=()=>{
+    get('trailer-replay').textContent='↻ Od początku'
     if(!trailerVisible()) trailer.pause()
     else get('trailer-error').hidden=true
   }
-  openTrailer.onclick=showTrailer
-  get('trailer-replay').onclick=showTrailer
+  openTrailer.onclick=()=>showTrailer()
+  get('trailer-replay').onclick=()=>showTrailer()
   get('trailer-back').onclick=()=>{
     hideTrailer()
+    init??=load()
     play()
     openTrailer.focus()
   }
@@ -2178,7 +2261,12 @@ function ledStudio(root, asset) {
     if (!visible && !trailerPanel.hidden) hideTrailer()
     if (active) {
       clearTimeout(restoreTimer)
-      init??=load()
+      if(filmLink && !document.hidden){
+        filmLink=false
+        showTrailer(false)
+        return
+      }
+      if(trailerPanel.hidden) init??=load()
     }else if(init){
       restoreTimer=setTimeout(()=>{
         if (!visible && model) {
@@ -2270,10 +2358,19 @@ class PlusUsers extends HTMLElement {
             <h2 tabindex="-1" id="archive-title">Od EPLUSUSER do +users</h2>
             <p>Na zrzucie z Instagrama widać napis EPLUSUSER i opis „Wieloosobowa rejestracja użytkowników”. Autor wspomina, że obie grafiki narysował w GIMP-ie, a kod pierwszej strony napisał sam, bez pomocy AI.</p>
             <p>Na białym projekcie widać znak plus nad napisem USERS, cztery pary pól i małe kolorowe kwadraty. W lipcu 2024 r. opis +users pojawił się też w repozytorium ChatGpu.</p>
-            <p>W motywie Stary znak +USERS, próbki pod polami i mały plus pochodzą z rysunku autora. Bez dostępu do oryginału na GitHubie strona korzysta z mniejszej kopii archiwalnej. Dwa wiersze formularza służą do wpisania dwóch osób. Baner EPLUSUSER powyżej jest rekonstrukcją. Pierwotnego pliku HTML nie udało się dotąd odnaleźć.</p>
+            <p>Motyw Stary korzysta z oryginału na GitHubie, gdy jest dostępny. Do powiększeń i modeli 3D odtworzyliśmy wzory w grafice wektorowej. Przyjrzyj się cyfrom na R i porównaj oba S. Baner EPLUSUSER jest rekonstrukcją. Pierwotnego HTML nie udało się dotąd odnaleźć.</p>
+            <p id="art-source" role="status"></p>
+            <label id="detail-choice" hidden><input type="checkbox" id="detail-mode"> Użyj wersji wektorowej w formularzu</label>
+            <details id="macro" hidden>
+              <summary>Obejrzyj detale liter</summary>
+              <div id="macro-keys" role="group" aria-label="Wybierz element logo"></div>
+              <div id="macro-plate"><span data-art="r" role="img" aria-label="Litera R"></span></div>
+              <p id="macro-info" aria-live="polite"></p>
+            </details>
+            <a id="vector-link" download="Plususers-rekonstrukcja.svg" hidden>Pobierz rekonstrukcję SVG</a>
             <details id="source"><summary>Zobacz archiwalny rysunek +USERS</summary>
-              <img id="evidence" width="576" height="325" alt="Zachowany na zrzucie ekranu projekt z czterema parami pól">
-              <p>Fragment zrzutu repozytorium Terraforming-Planet. <a id="original-art" referrerpolicy="no-referrer" href="https://github.com/user-attachments/assets/67fbe3db-515d-4576-ab0d-1536004077e3" target="_blank" rel="noreferrer">Otwórz grafikę na GitHubie ↗</a></p>
+              <img id="evidence" width="576" height="325" alt="Archiwalny projekt z czterema parami pól">
+              <p><span id="evidence-info"></span> <a id="original-art" referrerpolicy="no-referrer" href="https://github.com/user-attachments/assets/67fbe3db-515d-4576-ab0d-1536004077e3" target="_blank" rel="noreferrer">Otwórz grafikę na GitHubie ↗</a></p>
             </details>
             <details id="load-art">
               <summary>Pokaż własne pliki z GIMP-a</summary>
@@ -2292,12 +2389,16 @@ class PlusUsers extends HTMLElement {
           <section id="led-studio" aria-label="Studio liter 3D" hidden>
             <div class="studio-top"><b>+USERS</b> <span>Studio liter 3D</span></div>
             <section id="trailer-panel" aria-label="Zwiastun +USERS" hidden>
-              <video id="trailer" controls playsinline preload="none" aria-label="Litery i żywioły. Zwiastun z dźwiękiem, 24 sekundy"></video>
+              <div class="film-heading"><h3>Litery i żywioły</h3><span>24 s · Full HD</span></div>
+              <video id="trailer" controls playsinline preload="none" aria-label="Litery i żywioły. Zwiastun z polskim lektorem i napisami, 24 sekundy"></video>
               <div class="trailer-tools">
                 <button id="trailer-back" type="button">← Wróć do studia</button>
                 <button id="trailer-replay" type="button">↻ Od początku</button>
+                <button id="trailer-captions" type="button" aria-pressed="false">Napisy PL</button>
                 <a id="trailer-download" download="Plususers-Trailer.mp4">Pobierz zwiastun MP4</a>
               </div>
+              <nav id="chapters" aria-label="Przejdź do sceny"></nav>
+              <p class="screening-info">Polski lektor syntetyczny · Stereo · Film zawiera błyski i grzmoty. &nbsp; <a href="https://github.com/teslaeco/ChatGpu/blob/main/eplususers/cinema/TRAILER-CREDITS.md" target="_blank" rel="noreferrer">Autorzy dźwięków</a></p>
               <p id="trailer-error" hidden role="status">Nie udało się odtworzyć zwiastuna. Spróbuj ponownie lub pobierz plik MP4.</p>
             </section>
             <div class="studio-main">
@@ -2318,8 +2419,8 @@ class PlusUsers extends HTMLElement {
               <div class="editor">
                 <div class="overline">+users &nbsp; / &nbsp; 129 modeli</div>
                 <h3>Litery i żywioły</h3>
-                <button id="open-trailer" class="primary" type="button" aria-expanded="false" aria-controls="trailer-panel" aria-describedby="trailer-hint">▶ Zwiastun z dźwiękiem · 24 s</button>
-                <small id="trailer-hint">W filmie są błyski i odgłosy burzy.</small>
+                <button id="open-trailer" class="primary" type="button" aria-expanded="false" aria-controls="trailer-panel" aria-describedby="trailer-hint">▶ Zwiastun z lektorem · 24 s</button>
+                <small id="trailer-hint">Polski głos i napisy. Film zawiera błyski i grzmoty.</small>
                 <p>Co trzy sekundy kolejny znak pokazuje krajobraz, a poprzedni odzyskuje swoją fakturę.</p>
                 <div id="scene" role="group" aria-label="Pogoda"></div>
                 <label for="inscription">Twój napis</label>
@@ -2337,8 +2438,8 @@ class PlusUsers extends HTMLElement {
             <div id="character-grid" hidden></div>
             <div class="downloads">
               <span>Pobierz</span>
-              <a data-model="Plususers-Zywioly-HD.mp4" download>Film HD · 12 s</a>
-              <a data-model="plus-users.glb" download>+USERS · rysunek autora w 3D (GLB)</a>
+              <a data-model="Plususers-Zywioly-HD.mp4" download>Etiuda bez lektora · 12 s</a>
+              <a data-model="plus-users.glb" download>+USERS · rekonstrukcja 3D (GLB)</a>
               <a data-model="alphabet.glb" download>Alfabet GLB</a>
               <a data-model="glyphs.zip" download>129 modeli w ZIP</a>
             </div>
@@ -2493,21 +2594,15 @@ class PlusUsers extends HTMLElement {
       const dir=name.endsWith('.glb')||name.endsWith('.zip')?'type3d/':'public/'
       return inline?'../eplususers/'+dir+name:'/'+name
     }
-    get('source').ontoggle=()=>{if(get('source').open)get('evidence').src=asset('plususers-archiwum.png')}
     get('alphabet').onclick=()=>{
       get('character-grid').hidden=!get('character-grid').hidden
       get('alphabet').setAttribute('aria-expanded',String(!get('character-grid').hidden))
       get('alphabet').textContent=get('character-grid').hidden?'Alfabet ↓':'Zwiń ↑'
     }
     // Pixel rectangles [left, top, width, height] measured separately on both images.
-    const archiveCrops = {
-      logo:[146,0,289,199], one:[56,258,13,14], two:[207,258,27,14],
-      three:[347,258,28,26], four:[495,259,26,26], corner:[0,300,25,25],
-      grid:[58,260,9,10], u:[147,129,54,67], circuit:[383,131,51,67],
-      mosaic:[208,129,51,68], e:[267,133,43,63], r:[319,133,59,64]
-    }
+    const archiveCrops = {logo:[146,0,289,199]}
     const originalCrops = {
-      logo:[491,0,952,656], one:[190,861,37,37], two:[691,862,82,37],
+      plus:[735,1,424,414], logo:[491,0,952,656], one:[190,861,37,37], two:[691,862,82,37],
       three:[1159,862,82,80], four:[1648,864,80,80], corner:[3,996,82,82],
       grid:[192,863,33,33], u:[491,431,176,219], circuit:[1274,438,169,218],
       mosaic:[692,430,168,222], e:[889,442,144,210], r:[1063,443,194,210]
@@ -2518,28 +2613,79 @@ class PlusUsers extends HTMLElement {
       image.style.width = 100*width/w+'%'
       image.style.height = 100*height/h+'%'
     }
+    let original, vector
+    function displayArt(image) {
+      for (const part of root.querySelectorAll('[data-art]')) {
+        const tile=image.cloneNode()
+        crop(tile,originalCrops[part.dataset.art],1920,1080)
+        part.replaceChildren(tile)
+      }
+      get('art-source').textContent=image===original
+        ? 'W formularzu widzisz oryginalny rysunek z GitHuba.'
+        : 'W formularzu widzisz rekonstrukcję wektorową.'
+    }
+    const enlarged=get('macro-plate').firstElementChild
+    const faces=[
+      ['+','plus','Trzy odblaski i barwna spirala'],
+      ['U','u','Turkusowa ścieżka wokół granatowego wnętrza'],
+      ['S₁','mosaic','Mozaika w odcieniach błękitu i zieleni'],
+      ['E','e','Białe, przerywane pasma na czarnym tle'],
+      ['R','r','Naprzemienne rzędy 01010 i 10101'],
+      ['S₂','circuit','Niebiesko-zielona siatka']
+    ]
+    const macroButtons=faces.map(([letter,kind,description])=>{
+      const button=document.createElement('button')
+      button.type='button'
+      button.textContent=letter
+      button.setAttribute('aria-label',letter+' · '+description)
+      button.onclick=()=>{
+        const bounds=originalCrops[kind]
+        enlarged.dataset.art=kind
+        enlarged.setAttribute('aria-label',letter+' · '+description)
+        enlarged.style.aspectRatio=bounds[2]+'/'+bounds[3]
+        if(enlarged.firstElementChild) crop(enlarged.firstElementChild,bounds,1920,1080)
+        for (const key of macroButtons) key.setAttribute('aria-pressed',String(key===button))
+        get('macro-info').textContent=description
+      }
+      get('macro-keys').append(button)
+      return button
+    })
+    macroButtons[4].click()
+    function evidence() {
+      if (get('source').open) {
+        get('evidence').src=original?.src || asset('plususers-archiwum.png')
+        get('evidence-info').textContent=original?'Oryginalny plik z GitHuba.':'Kopia archiwalna ze zrzutu repozytorium Terraforming-Planet.'
+      }
+    }
+    get('source').ontoggle=evidence
+    get('detail-mode').onchange=event=>displayArt(event.target.checked?vector:original)
     async function loadArtwork() {
-      // Show the bundled copy while loading. A blocked or unavailable original leaves it intact.
-      let upgraded=false
-      async function show(url, rectangles, width, height) {
-        const image = new Image()
+      // The small historical screenshot is for comparison only, never a logo texture.
+      async function prepare(url,isOriginal) {
+        const image=new Image()
         image.referrerPolicy='no-referrer'
         image.alt=''
         image.src=url
         try { await image.decode() } catch { return }
-        if (upgraded || image.naturalWidth!==width || image.naturalHeight!==height) return
-        upgraded=rectangles===originalCrops
-        for (const part of root.querySelectorAll('[data-art]')) {
-          crop(image, rectangles[part.dataset.art])
-          part.replaceChildren(image.cloneNode())
+        if (image.naturalWidth<1800 || Math.abs(image.naturalWidth/image.naturalHeight-16/9)>.005) return
+        if (isOriginal) {
+          original=image
+          evidence()
+        } else {
+          vector=image
+          get('vector-link').href=url
+          get('vector-link').hidden=false
         }
+        if (original && vector) get('detail-choice').hidden=false
+        displayArt(original || vector)
+        get('macro').hidden=false
       }
-      const backup=show(asset('plususers-archiwum.png'), archiveCrops, 576, 325)
+      const bundled=prepare(asset('plususers-detail.svg'),false)
       const hosted=inline && location.protocol==='https:' && !/^(localhost|127\.|\[::1\])/.test(location.hostname)
       if (hosted && navigator.onLine && typeof embeddedAsset!=='function') {
-        await show(get('original-art').href, originalCrops, 1920, 1080)
+        await prepare(get('original-art').href,true)
       }
-      await backup
+      await bundled
     }
     let studio, artwork, mistReady=false
     function theme(old, led=false) {
@@ -2560,7 +2706,7 @@ class PlusUsers extends HTMLElement {
     get('modern').onclick = () => setTheme(false)
     get('classic').onclick = () => setTheme(true)
     get('led').onclick = () => setTheme(false,true)
-    const chosen = ({'#stary':'old','#nowy':'new','#led':'led'})[location.hash] || this.dataset.theme
+    const chosen = ({'#stary':'old','#nowy':'new','#led':'led','#film':'led','#detale':'old'})[location.hash] || this.dataset.theme
     setTheme(chosen==='old',chosen==='led')
     const syncPlayer = () => studio?.(this.isConnected && this.dataset.theme==='led' && dialog.open && get('archive').hidden && !dialog.classList.contains('reviewing'))
     this.syncPlayer = syncPlayer
@@ -2628,12 +2774,14 @@ class PlusUsers extends HTMLElement {
         if (container === cover) cover.setAttribute('aria-label','EPLUSUSER, wczytany baner')
         container.append(image)
         get('remove-art').hidden = false
+        if(container===logo) get('art-source').hidden=true
         get('art-status').textContent = container === logo ? 'Projekt wczytany. Wróć do formularza i wybierz Stary.' : 'Baner wczytany. Zobacz go u góry.'
       }
     }
     get('remove-art').onclick = () => {
       restore(logo)
       restore(cover)
+      get('art-source').hidden=false
       get('art-status').textContent = 'Przywrócono rysunek +USERS i domyślny baner.'
       get('remove-art').hidden = true
     }
@@ -3079,6 +3227,12 @@ class PlusUsers extends HTMLElement {
     dialog.onclose = () => { if (!get('archive').hidden) history(false); syncPlayer() }
     count()
     if (this.hasAttribute('autostart') || location.hash === '#plususers') this.open()
+    if (this.hasAttribute('autostart') && location.hash==='#detale') {
+      history(true)
+      get('macro').open=true
+      get('macro').hidden=false
+      get('macro').scrollIntoView({block:'center'})
+    }
   }
   disconnectedCallback() {
     this.syncPlayer?.()
